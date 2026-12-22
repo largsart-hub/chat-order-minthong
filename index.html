@@ -175,20 +175,12 @@
 
     .print-report { display: none; }
 
-    /* ซ่อนส่วนระบบคิวทั้งหมดเมื่อปิดโหมดคิว */
     body.queue-mode-off #btnAutoAssign,
     body.queue-mode-off .queue-only,
     body.queue-mode-off .queue-pill.is-pending-queue { display: none !important; }
 
-    @media (max-width: 1360px) {
-      .workspace { grid-template-columns: minmax(0, 1fr) 210px; }
-      .wall-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    }
-    @media (max-width: 820px) {
-      .workspace { grid-template-columns: 1fr; }
-      .sidebar { position: static; }
-      .wall-grid { grid-template-columns: 1fr; }
-    }
+    @media (max-width: 1360px) { .workspace { grid-template-columns: minmax(0, 1fr) 210px; } .wall-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 820px) { .workspace { grid-template-columns: 1fr; } .sidebar { position: static; } .wall-grid { grid-template-columns: 1fr; } }
 
     @media print {
       @page { size: A4 landscape; margin: 10mm; }
@@ -210,10 +202,7 @@
       .print-table th, .print-table td { border: 1px solid #cbd5e1; padding: 5px 7px; text-align: left; vertical-align: top; }
       .print-table th { background: #f1f5f9; font-weight: 700; }
       .print-table tr { break-inside: avoid; }
-
-      body.printing-coverage .kpi-grid,
-      body.printing-coverage .admin-summary-strip,
-      body.printing-coverage #printReportSection { display: none !important; }
+      body.printing-coverage .kpi-grid, body.printing-coverage .admin-summary-strip, body.printing-coverage #printReportSection { display: none !important; }
       body.printing-coverage #printCoverageReport { display: flex !important; }
     }
   </style>
@@ -281,16 +270,7 @@
         <div class="print-meta" id="printMeta">พิมพ์เมื่อ: -</div>
       </div>
       <table class="print-table">
-        <thead>
-          <tr>
-            <th style="width:36px;">#</th>
-            <th style="width:170px;">กลุ่ม / ลูกค้า</th>
-            <th style="width:95px;">สถานะ</th>
-            <th style="width:120px;">คิว / ผู้ตอบ</th>
-            <th style="width:85px;">เวลาล่าสุด</th>
-            <th>ข้อความล่าสุด / คำตอบล่าสุด</th>
-          </tr>
-        </thead>
+        <thead><tr><th style="width:36px;">#</th><th style="width:170px;">กลุ่ม / ลูกค้า</th><th style="width:95px;">สถานะ</th><th style="width:120px;">คิว / ผู้ตอบ</th><th style="width:85px;">เวลาล่าสุด</th><th>ข้อความล่าสุด / คำตอบล่าสุด</th></tr></thead>
         <tbody id="printCasesBody"></tbody>
       </table>
     </section>
@@ -305,16 +285,7 @@
       </div>
       <div class="row-time" id="printCoverageSummary"></div>
       <table class="print-table">
-        <thead>
-          <tr>
-            <th style="width:36px;">#</th>
-            <th style="width:90px;">รหัส</th>
-            <th style="width:240px;">ลูกค้า / กลุ่ม</th>
-            <th style="width:95px;">ภาค</th>
-            <th style="width:110px;">สถานะ</th>
-            <th style="width:140px;">ทักล่าสุด</th>
-          </tr>
-        </thead>
+        <thead><tr><th style="width:36px;">#</th><th style="width:90px;">รหัส</th><th style="width:240px;">ลูกค้า / กลุ่ม</th><th style="width:95px;">ภาค</th><th style="width:110px;">สถานะ</th><th style="width:140px;">ทักล่าสุด</th></tr></thead>
         <tbody id="printCoverageBody"></tbody>
       </table>
     </section>
@@ -324,7 +295,7 @@
         <button class="btn btn-sm" type="button" data-scope="all" onclick="setScope('all')">ทุกช่องทาง</button>
         <button class="btn btn-sm" type="button" data-scope="group" onclick="setScope('group')">กลุ่ม</button>
         <button class="btn btn-sm" type="button" data-scope="dm" onclick="setScope('dm')">1:1</button>
-        <select id="dealFilterSelect" onchange="setDealFilter(this.value)" title="กรองผลปิดเคสตามคีย์เวิร์ด">
+        <select id="dealFilterSelect" onchange="setDealFilter(this.value)">
           <option value="all">ผลปิดเคส: ทั้งหมด</option>
           <option value="won">ขายได้ (ขอบคุณครับ, ขอบคุณค่ะ)</option>
           <option value="lost">ขายไม่ได้ (ของหมด, ไม่มีของ, ไม่มีข้อมูล, ไม่มีการ์ด)</option>
@@ -341,7 +312,7 @@
       <div class="filter-group">
         <button class="btn btn-sm" id="btnAutoSlide" type="button" onclick="toggleAutoSlide()">เล่นสไลด์: OFF</button>
         <button class="btn btn-sm active" id="btnSlideLoop" type="button" onclick="toggleSlideLoop()">วนลูป: ON</button>
-        <select class="slide-speed-select" id="slideSpeedSelect" onchange="setSlideSpeed(this.value)" title="ความเร็วในการสไลด์">
+        <select class="slide-speed-select" id="slideSpeedSelect" onchange="setSlideSpeed(this.value)">
           <option value="3000">3 วิ</option>
           <option value="5000" selected>5 วิ</option>
           <option value="8000">8 วิ</option>
@@ -355,54 +326,19 @@
     <div class="workspace">
       <section class="wall-grid">
         <div class="lane lane-new">
-          <div class="lane-head">
-            <h3>มาใหม่</h3>
-            <div class="lane-controls">
-              <span class="badge warn" id="badgeNew">0 / 5</span>
-              <button class="btn btn-icon" id="prevNew" type="button" onclick="stepLanePage('new', -1)" title="ย้อนกลับ">‹</button>
-              <span class="lane-page-info" id="pageNew">1/1</span>
-              <button class="btn btn-icon" id="nextNew" type="button" onclick="stepLanePage('new', 1)" title="ถัดไป">›</button>
-            </div>
-          </div>
+          <div class="lane-head"><h3>มาใหม่</h3><div class="lane-controls"><span class="badge warn" id="badgeNew">0 / 5</span><button class="btn btn-icon" id="prevNew" type="button" onclick="stepLanePage('new', -1)">‹</button><span class="lane-page-info" id="pageNew">1/1</span><button class="btn btn-icon" id="nextNew" type="button" onclick="stepLanePage('new', 1)">›</button></div></div>
           <div class="lane-cards" id="laneNew"></div>
         </div>
-
         <div class="lane lane-overdue">
-          <div class="lane-head">
-            <h3>เกิน 5 นาที</h3>
-            <div class="lane-controls">
-              <span class="badge danger" id="badgeOverdue">0 / 5</span>
-              <button class="btn btn-icon" id="prevOverdue" type="button" onclick="stepLanePage('overdue', -1)" title="ย้อนกลับ">‹</button>
-              <span class="lane-page-info" id="pageOverdue">1/1</span>
-              <button class="btn btn-icon" id="nextOverdue" type="button" onclick="stepLanePage('overdue', 1)" title="ถัดไป">›</button>
-            </div>
-          </div>
+          <div class="lane-head"><h3>เกิน 5 นาที</h3><div class="lane-controls"><span class="badge danger" id="badgeOverdue">0 / 5</span><button class="btn btn-icon" id="prevOverdue" type="button" onclick="stepLanePage('overdue', -1)">‹</button><span class="lane-page-info" id="pageOverdue">1/1</span><button class="btn btn-icon" id="nextOverdue" type="button" onclick="stepLanePage('overdue', 1)">›</button></div></div>
           <div class="lane-cards" id="laneOverdue"></div>
         </div>
-
         <div class="lane lane-done">
-          <div class="lane-head">
-            <h3>ตอบแล้ว</h3>
-            <div class="lane-controls">
-              <span class="badge ok" id="badgeDone">0 / 5</span>
-              <button class="btn btn-icon" id="prevDone" type="button" onclick="stepLanePage('done', -1)" title="ย้อนกลับ">‹</button>
-              <span class="lane-page-info" id="pageDone">1/1</span>
-              <button class="btn btn-icon" id="nextDone" type="button" onclick="stepLanePage('done', 1)" title="ถัดไป">›</button>
-            </div>
-          </div>
+          <div class="lane-head"><h3>ตอบแล้ว</h3><div class="lane-controls"><span class="badge ok" id="badgeDone">0 / 5</span><button class="btn btn-icon" id="prevDone" type="button" onclick="stepLanePage('done', -1)">‹</button><span class="lane-page-info" id="pageDone">1/1</span><button class="btn btn-icon" id="nextDone" type="button" onclick="stepLanePage('done', 1)">›</button></div></div>
           <div class="lane-cards" id="laneDone"></div>
         </div>
-
         <div class="lane lane-closed">
-          <div class="lane-head">
-            <h3>ปิดเคส</h3>
-            <div class="lane-controls">
-              <span class="badge closed" id="badgeClosed">0 / 5</span>
-              <button class="btn btn-icon" id="prevClosed" type="button" onclick="stepLanePage('closed', -1)" title="ย้อนกลับ">‹</button>
-              <span class="lane-page-info" id="pageClosed">1/1</span>
-              <button class="btn btn-icon" id="nextClosed" type="button" onclick="stepLanePage('closed', 1)" title="ถัดไป">›</button>
-            </div>
-          </div>
+          <div class="lane-head"><h3>ปิดเคส</h3><div class="lane-controls"><span class="badge closed" id="badgeClosed">0 / 5</span><button class="btn btn-icon" id="prevClosed" type="button" onclick="stepLanePage('closed', -1)">‹</button><span class="lane-page-info" id="pageClosed">1/1</span><button class="btn btn-icon" id="nextClosed" type="button" onclick="stepLanePage('closed', 1)">›</button></div></div>
           <div class="lane-cards" id="laneClosed"></div>
         </div>
       </section>
@@ -443,9 +379,7 @@
             <option value="unmapped">ยังไม่ผูก ID</option>
             <option value="extra">กลุ่มนอก Customers</option>
           </select>
-          <select id="covRegionFilter" onchange="renderGroupCoverageModal()">
-            <option value="all">ทุกภาค</option>
-          </select>
+          <select id="covRegionFilter" onchange="renderGroupCoverageModal()"><option value="all">ทุกภาค</option></select>
           <select id="covDaysSelect" onchange="refreshGroupCoverage(this.value)">
             <option value="7">7 วัน</option>
             <option value="14">14 วัน</option>
@@ -455,16 +389,7 @@
       </div>
       <div style="overflow-x:auto; max-height:420px; border:1px solid var(--border); border-radius:10px;">
         <table class="summary-table">
-          <thead>
-            <tr>
-              <th>รหัส</th>
-              <th>ลูกค้า / กลุ่ม</th>
-              <th>ภาค</th>
-              <th>สถานะ</th>
-              <th>ทักล่าสุด</th>
-              <th>จัดการ</th>
-            </tr>
-          </thead>
+          <thead><tr><th>รหัส</th><th>ลูกค้า / กลุ่ม</th><th>ภาค</th><th>สถานะ</th><th>ทักล่าสุด</th><th>จัดการ</th></tr></thead>
           <tbody id="groupCoverageTableBody"></tbody>
         </table>
       </div>
@@ -482,7 +407,7 @@
     <div class="modal">
       <div class="modal-header"><h2>ตั้งค่า Web App</h2><button class="modal-close" type="button" onclick="closeSettings()">×</button></div>
       <div><label for="inputWebAppUrl">Web App URL (/exec)</label><input type="url" id="inputWebAppUrl" /></div>
-      <div><label for="inputRefreshSec">รีเฟรชทุก (วินาที)</label><input type="number" id="inputRefreshSec" min="2" max="60" value="4" /></div>
+      <div><label for="inputRefreshSec">รีเฟรชทุก (วินาที)</label><input type="number" id="inputRefreshSec" min="2" max="60" value="2" /></div>
       <div class="modal-footer"><div></div><div style="display:flex; gap:8px;"><button class="btn" type="button" onclick="closeSettings()">ยกเลิก</button><button class="btn btn-primary" type="button" onclick="saveSettings()">บันทึก</button></div></div>
     </div>
   </div>
@@ -498,42 +423,22 @@
 
   <div class="modal-backdrop" id="confirmModal" onclick="if(event.target===this) resolveConfirmModal(false)" style="z-index: 150;">
     <div class="modal" style="max-width: 440px;">
-      <div class="modal-header">
-        <h2 id="confirmModalTitle">ยืนยันการส่งข้อความ</h2>
-        <button class="modal-close" type="button" onclick="resolveConfirmModal(false)">×</button>
-      </div>
+      <div class="modal-header"><h2 id="confirmModalTitle">ยืนยันการส่งข้อความ</h2><button class="modal-close" type="button" onclick="resolveConfirmModal(false)">×</button></div>
       <div id="confirmModalBody" style="font-size: 0.94rem; line-height: 1.5; color: #e2e8f0;"></div>
-      <div class="modal-footer" style="justify-content: flex-end;">
-        <button class="btn" type="button" onclick="resolveConfirmModal(false)">ยกเลิก</button>
-        <button class="btn btn-primary" id="confirmModalOkBtn" type="button" onclick="resolveConfirmModal(true)">ยืนยันส่งเข้า LINE</button>
-      </div>
+      <div class="modal-footer" style="justify-content: flex-end;"><button class="btn" type="button" onclick="resolveConfirmModal(false)">ยกเลิก</button><button class="btn btn-primary" id="confirmModalOkBtn" type="button" onclick="resolveConfirmModal(true)">ยืนยันส่งเข้า LINE</button></div>
     </div>
   </div>
 
   <div class="modal-backdrop" id="loginModal" style="z-index: 200;">
     <div class="modal" style="max-width: 400px;">
-      <div class="modal-header">
-        <h2>เข้าสู่ระบบ Wallboard</h2>
-      </div>
+      <div class="modal-header"><h2>เข้าสู่ระบบ Wallboard</h2></div>
       <div style="display:flex; flex-direction:column; gap:10px;">
-        <div>
-          <label for="loginAdminSelect">เลือกแอดมิน</label>
-          <select id="loginAdminSelect" style="width:100%;"></select>
-        </div>
-        <div>
-          <label for="loginPasswordInput">รหัสผ่าน / PIN</label>
-          <input type="password" id="loginPasswordInput" placeholder="กรอกรหัสผ่าน..." onkeydown="if(event.key==='Enter') submitLogin()" />
-        </div>
-        <label style="display:flex; align-items:center; gap:8px; font-size:0.8rem; color:var(--muted); cursor:pointer;">
-          <input type="checkbox" id="chkFirstSetup" style="width:auto;" />
-          ตั้งรหัสผ่านใหม่ (กรณีเข้าใช้งานบัญชีนี้ครั้งแรก)
-        </label>
+        <div><label for="loginAdminSelect">เลือกแอดมิน</label><select id="loginAdminSelect" style="width:100%;"></select></div>
+        <div><label for="loginPasswordInput">รหัสผ่าน / PIN</label><input type="password" id="loginPasswordInput" placeholder="กรอกรหัสผ่าน..." onkeydown="if(event.key==='Enter') submitLogin()" /></div>
+        <label style="display:flex; align-items:center; gap:8px; font-size:0.8rem; color:var(--muted); cursor:pointer;"><input type="checkbox" id="chkFirstSetup" style="width:auto;" />ตั้งรหัสผ่านใหม่ (กรณีเข้าใช้งานบัญชีนี้ครั้งแรก)</label>
         <div id="loginErrorText" style="color:#fca5a5; font-size:0.84rem; min-height:18px;"></div>
       </div>
-      <div class="modal-footer" style="justify-content:space-between;">
-        <button class="btn btn-sm" type="button" onclick="openSettings()">ตั้งค่า URL</button>
-        <button class="btn btn-primary" id="btnLoginSubmit" type="button" onclick="submitLogin()">เข้าสู่ระบบ</button>
-      </div>
+      <div class="modal-footer" style="justify-content:space-between;"><button class="btn btn-sm" type="button" onclick="openSettings()">ตั้งค่า URL</button><button class="btn btn-primary" id="btnLoginSubmit" type="button" onclick="submitLogin()">เข้าสู่ระบบ</button></div>
     </div>
   </div>
 
@@ -552,89 +457,53 @@
     let closedCasesMap = loadClosedCases();
     let authSession = loadAuthSession();
     let confirmModalResolver = null;
+    let isFetchingChats = false;
 
     let state = {
       webAppUrl: localStorage.getItem("mt_webapp_url") || DEFAULT_WEB_APP_URL,
-      refreshSec: Number(localStorage.getItem("mt_refresh_sec")) || 4,
+      refreshSec: Number(localStorage.getItem("mt_refresh_sec")) || 2,
       selectedAdmin: localStorage.getItem("mt_admin_name") || "",
       heartbeatEnabled: localStorage.getItem("mt_heartbeat") === "true",
       adminSummaryHidden: localStorage.getItem("mt_admin_summary_hidden") === "true",
       sidebarCollapsed: localStorage.getItem("mt_sidebar_collapsed") === "true",
       queueModeEnabled: localStorage.getItem("mt_queue_mode") === "true",
-      adminFilter: "all",
-      dealFilter: "all",
-      dateMode: "today",
-      selectedDate: getLocalTodayYmd(),
-      laneFocus: "all",
-      scope: "all",
-      search: "",
-      activeCaseKey: "",
-      modalThreadOpen: true,
+      adminFilter: "all", dealFilter: "all", dateMode: "today", selectedDate: getLocalTodayYmd(),
+      laneFocus: "all", scope: "all", search: "", activeCaseKey: "", modalThreadOpen: true,
       lanePages: { new: 0, overdue: 0, done: 0, closed: 0 },
       autoSlideEnabled: localStorage.getItem("mt_auto_slide") === "true",
       slideLoop: localStorage.getItem("mt_slide_loop") !== "false",
       slideIntervalMs: Number(localStorage.getItem("mt_slide_speed")) || 5000,
-      chats: [],
+      chats: [], lastRowIndex: 1,
       admins: [...DEFAULT_ADMINS],
       allAdmins: DEFAULT_ADMINS.map(name => ({ name, active: true, aliases: "" })),
-      onlineAdmins: [],
-      draftAdmins: [],
-      autoReplyEnabled: false,
-      groupCoverage: null,
-      timerId: null,
-      hbTimerId: null,
-      slideTimerId: null
+      onlineAdmins: [], draftAdmins: [], autoReplyEnabled: false, groupCoverage: null,
+      timerId: null, hbTimerId: null, slideTimerId: null
     };
 
     function syncQueueModeUi() {
       document.body.classList.toggle("queue-mode-off", !state.queueModeEnabled);
       const btn = document.getElementById("btnToggleQueueMode");
-      if (btn) {
-        btn.textContent = state.queueModeEnabled ? "ระบบคิว: ON" : "ระบบคิว: OFF";
-        btn.className = state.queueModeEnabled ? "btn auto-on" : "btn auto-off";
-      }
+      if (btn) { btn.textContent = state.queueModeEnabled ? "ระบบคิว: ON" : "ระบบคิว: OFF"; btn.className = state.queueModeEnabled ? "btn auto-on" : "btn auto-off"; }
     }
-
     function toggleQueueMode() {
       state.queueModeEnabled = !state.queueModeEnabled;
       localStorage.setItem("mt_queue_mode", String(state.queueModeEnabled));
-      syncQueueModeUi();
-      renderAll();
+      syncQueueModeUi(); renderAll();
       showToast(state.queueModeEnabled ? "เปิดระบบรันคิวแล้ว" : "ปิดระบบรันคิวแล้ว", state.queueModeEnabled ? "ok" : "warn");
     }
 
-    function loadAuthSession() {
-      try {
-        const raw = JSON.parse(localStorage.getItem(AUTH_SESSION_KEY) || "null");
-        if (!raw || !raw.token) return null;
-        return raw;
-      } catch (_) {
-        return null;
-      }
-    }
-
+    function loadAuthSession() { try { const r = JSON.parse(localStorage.getItem(AUTH_SESSION_KEY) || "null"); return r && r.token ? r : null; } catch (_) { return null; } }
     function syncAuthUi() {
-      const modal = document.getElementById("loginModal");
-      const badge = document.getElementById("authUserBadge");
-      const btnLogout = document.getElementById("btnLogout");
+      const modal = document.getElementById("loginModal"), badge = document.getElementById("authUserBadge"), btnLogout = document.getElementById("btnLogout");
       const loggedIn = Boolean(authSession && authSession.token);
-
       if (modal) modal.classList.toggle("open", !loggedIn);
-      if (badge) {
-        badge.style.display = loggedIn ? "inline-block" : "none";
-        badge.textContent = loggedIn ? `${authSession.adminName} (${authSession.role || "staff"})` : "";
-      }
+      if (badge) { badge.style.display = loggedIn ? "inline-block" : "none"; badge.textContent = loggedIn ? `${authSession.adminName} (${authSession.role || "staff"})` : ""; }
       if (btnLogout) btnLogout.style.display = loggedIn ? "inline-flex" : "none";
-
       const isAdmin = loggedIn && authSession.role === "admin";
-      document.querySelectorAll('[onclick="openAdminModal()"], [onclick="repairAdminsSheet()"]').forEach(el => {
-        el.style.display = isAdmin ? "" : "none";
-      });
-
+      document.querySelectorAll('[onclick="openAdminModal()"], [onclick="repairAdminsSheet()"]').forEach(el => { el.style.display = isAdmin ? "" : "none"; });
       const globalSel = document.getElementById("globalAdminSelect");
       if (globalSel && loggedIn) globalSel.disabled = !isAdmin;
     }
-
     function populateLoginAdminSelect() {
       const sel = document.getElementById("loginAdminSelect");
       if (!sel) return;
@@ -642,87 +511,42 @@
       const preferred = state.selectedAdmin && names.includes(state.selectedAdmin) ? state.selectedAdmin : names[0];
       sel.innerHTML = names.map(n => `<option value="${escapeHtml(n)}" ${n === preferred ? "selected" : ""}>${escapeHtml(n)}</option>`).join("");
     }
-
     async function fetchAdminListForLogin() {
       if (!isValidUrl(state.webAppUrl)) return;
-      const errEl = document.getElementById("loginErrorText");
       try {
-        const qs = new URLSearchParams({ action: "getChats", mode: "login", t: String(Date.now()) });
-        const res = await fetch(`${state.webAppUrl}?${qs.toString()}`);
+        const res = await fetch(`${state.webAppUrl}?action=getChats&mode=login&t=${Date.now()}`);
         const json = await res.json();
         if (!json.ok) return;
         if (Array.isArray(json.admins) && json.admins.length > 0) state.admins = json.admins;
         if (Array.isArray(json.allAdmins) && json.allAdmins.length > 0) state.allAdmins = json.allAdmins;
         renderAdminOptions();
-      } catch (_) {
-        if (errEl && !errEl.textContent) {
-          errEl.textContent = "โหลดรายชื่อแอดมินไม่สำเร็จ กรุณาตรวจ Web App URL";
-        }
-      }
+      } catch (_) {}
     }
-
     async function submitLogin() {
-      const adminName = document.getElementById("loginAdminSelect").value;
-      const password = document.getElementById("loginPasswordInput").value;
-      const setupIfMissing = document.getElementById("chkFirstSetup").checked;
-      const errEl = document.getElementById("loginErrorText");
-      const btn = document.getElementById("btnLoginSubmit");
-
+      const adminName = document.getElementById("loginAdminSelect").value, password = document.getElementById("loginPasswordInput").value;
+      const setupIfMissing = document.getElementById("chkFirstSetup").checked, errEl = document.getElementById("loginErrorText"), btn = document.getElementById("btnLoginSubmit");
       errEl.textContent = "";
-      if (!adminName || !password) {
-        errEl.textContent = "กรุณาเลือกแอดมินและกรอกรหัสผ่าน";
-        return;
-      }
-
+      if (!adminName || !password) { errEl.textContent = "กรุณาเลือกแอดมินและกรอกรหัสผ่าน"; return; }
       btn.disabled = true;
       try {
-        const res = await fetch(state.webAppUrl, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ action: "login", adminName, password, setupIfMissing })
-        });
+        const res = await fetch(state.webAppUrl, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "login", adminName, password, setupIfMissing }) });
         const json = await res.json();
         if (!json.ok) throw new Error(json.error || "เข้าสู่ระบบไม่สำเร็จ");
-
-        authSession = {
-          token: json.token,
-          adminName: json.adminName,
-          role: json.role || "staff"
-        };
+        authSession = { token: json.token, adminName: json.adminName, role: json.role || "staff" };
         localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(authSession));
-
-        state.selectedAdmin = json.adminName;
-        state.heartbeatEnabled = true;
-        localStorage.setItem("mt_admin_name", json.adminName);
-        localStorage.setItem("mt_heartbeat", "true");
+        state.selectedAdmin = json.adminName; state.heartbeatEnabled = true;
+        localStorage.setItem("mt_admin_name", json.adminName); localStorage.setItem("mt_heartbeat", "true");
         document.getElementById("loginPasswordInput").value = "";
-        syncPanelToggles();
-        syncAuthUi();
-        renderAdminOptions();
+        syncPanelToggles(); syncAuthUi(); renderAdminOptions();
         showToast(`ยินดีต้อนรับ ${json.adminName}`, "ok");
-        await fetchChats(true);
-        sendHeartbeat();
-      } catch (err) {
-        errEl.textContent = err.message;
-      } finally {
-        btn.disabled = false;
-      }
+        await fetchChats(true); sendHeartbeat();
+      } catch (err) { errEl.textContent = err.message; } finally { btn.disabled = false; }
     }
-
     async function logoutAdmin() {
-      const token = authSession?.token;
-      authSession = null;
-      localStorage.removeItem(AUTH_SESSION_KEY);
-      syncAuthUi();
-      fetchAdminListForLogin();
+      const token = authSession?.token; authSession = null; localStorage.removeItem(AUTH_SESSION_KEY);
+      syncAuthUi(); fetchAdminListForLogin();
       if (token && isValidUrl(state.webAppUrl)) {
-        try {
-          await fetch(state.webAppUrl, {
-            method: "POST",
-            headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify({ action: "logout", token })
-          });
-        } catch (_) {}
+        try { await fetch(state.webAppUrl, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "logout", token }) }); } catch (_) {}
       }
     }
 
@@ -732,86 +556,52 @@
         document.getElementById("confirmModalTitle").textContent = title;
         document.getElementById("confirmModalBody").innerHTML = message;
         const okBtn = document.getElementById("confirmModalOkBtn");
-        okBtn.textContent = okText;
-        okBtn.className = danger ? "btn btn-danger" : "btn btn-primary";
+        okBtn.textContent = okText; okBtn.className = danger ? "btn btn-danger" : "btn btn-primary";
         document.getElementById("confirmModal").classList.add("open");
       });
     }
-
     function resolveConfirmModal(result) {
       document.getElementById("confirmModal").classList.remove("open");
-      if (confirmModalResolver) {
-        const fn = confirmModalResolver;
-        confirmModalResolver = null;
-        fn(Boolean(result));
-      }
+      if (confirmModalResolver) { const fn = confirmModalResolver; confirmModalResolver = null; fn(Boolean(result)); }
     }
 
-    function loadClosedCases() {
-      try { return JSON.parse(localStorage.getItem(STORAGE_CLOSED_KEY) || "{}"); } catch (_) { return {}; }
-    }
-    function saveClosedCases() {
-      try { localStorage.setItem(STORAGE_CLOSED_KEY, JSON.stringify(closedCasesMap)); } catch (_) {}
-    }
-
+    function loadClosedCases() { try { return JSON.parse(localStorage.getItem(STORAGE_CLOSED_KEY) || "{}"); } catch (_) { return {}; } }
+    function saveClosedCases() { try { localStorage.setItem(STORAGE_CLOSED_KEY, JSON.stringify(closedCasesMap)); } catch (_) {} }
     async function persistClosedCaseToSheet(payload) {
       if (!isValidUrl(state.webAppUrl)) return false;
       try {
-        const res = await fetch(state.webAppUrl, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ action: "closeCase", ...payload, token: authSession?.token || "" })
-        });
-        const json = await res.json();
-        return Boolean(json && json.ok);
-      } catch (_) {
-        return false;
-      }
+        const res = await fetch(state.webAppUrl, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "closeCase", ...payload, token: authSession?.token || "" }) });
+        return Boolean((await res.json())?.ok);
+      } catch (_) { return false; }
     }
 
     function detectDealOutcome(text) {
       const t = String(text || "").trim();
       if (!t) return "";
-      if (CLOSE_CODES_WON.some(code => t.includes(code))) return "won";
-      if (CLOSE_CODES_LOST.some(code => t.includes(code))) return "lost";
-      if (t.includes("ขอบคุณครับ") || t.includes("ขอบคุณค่ะ")) return "won";
-      if (t.includes("ของหมด") || t.includes("ไม่มีของ") || t.includes("ไม่มีข้อมูล") || t.includes("ไม่มีการ์ด")) return "lost";
+      if (CLOSE_CODES_WON.some(c => t.includes(c)) || t.includes("ขอบคุณครับ") || t.includes("ขอบคุณค่ะ")) return "won";
+      if (CLOSE_CODES_LOST.some(c => t.includes(c)) || t.includes("ของหมด") || t.includes("ไม่มีของ") || t.includes("ไม่มีข้อมูล") || t.includes("ไม่มีการ์ด")) return "lost";
       return "";
     }
-
-    function isCloseCodeReply(text) {
-      const t = String(text || "").trim();
-      return ALL_CLOSE_CODES.some(code => t === code || t.startsWith(code + " ") || t.startsWith(code + "\n"));
-    }
-
+    function isCloseCodeReply(text) { const t = String(text || "").trim(); return ALL_CLOSE_CODES.some(c => t === c || t.startsWith(c + " ") || t.startsWith(c + "\n")); }
     function stripLeadingSlashCommand(text) {
       const t = String(text || "").trim();
-      for (const code of ALL_CLOSE_CODES) {
-        if (t === code) return code.slice(1);
-        if (t.startsWith(code + " ")) return code.slice(1) + t.slice(code.length);
-        if (t.startsWith(code + "\n")) return code.slice(1) + t.slice(code.length);
+      for (const c of ALL_CLOSE_CODES) {
+        if (t === c) return c.slice(1);
+        if (t.startsWith(c + " ") || t.startsWith(c + "\n")) return c.slice(1) + t.slice(c.length);
       }
       return t;
     }
 
-    function getLocalTodayYmd() {
-      const now = new Date();
-      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
-    }
-
+    function getLocalTodayYmd() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; }
     function parseCaseTimeMs(timeStr) {
       if (!timeStr) return NaN;
       const raw = String(timeStr).trim();
-      const parsedIso = Date.parse(raw.includes("T") ? raw : raw.replace(" ", "T"));
-      if (!Number.isNaN(parsedIso)) return parsedIso;
+      const iso = Date.parse(raw.includes("T") ? raw : raw.replace(" ", "T"));
+      if (!Number.isNaN(iso)) return iso;
       const hm = raw.match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?$/);
-      if (hm) {
-        const now = new Date();
-        return new Date(now.getFullYear(), now.getMonth(), now.getDate(), Number(hm[1]), Number(hm[2]), Number(hm[3] || 0)).getTime();
-      }
+      if (hm) { const now = new Date(); return new Date(now.getFullYear(), now.getMonth(), now.getDate(), Number(hm[1]), Number(hm[2]), Number(hm[3] || 0)).getTime(); }
       return NaN;
     }
-
     function extractDateYmd(timeStr) {
       const m = String(timeStr || "").trim().match(/^(\d{4}-\d{2}-\d{2})/);
       if (m) return m[1];
@@ -820,318 +610,129 @@
       const d = new Date(ts);
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
     }
-
-    function getEffectiveDateYmd() {
-      if (state.dateMode === "all") return "";
-      if (state.dateMode === "date" && state.selectedDate) return state.selectedDate;
-      return getLocalTodayYmd();
-    }
+    function getEffectiveDateYmd() { return state.dateMode === "all" ? "" : (state.dateMode === "date" && state.selectedDate ? state.selectedDate : getLocalTodayYmd()); }
 
     function syncPanelToggles() {
       document.body.classList.toggle("admin-summary-hidden", state.adminSummaryHidden);
       document.body.classList.toggle("sidebar-collapsed", state.sidebarCollapsed);
-      const btnSum = document.getElementById("btnToggleSummary");
-      const btnSide = document.getElementById("btnToggleSidebar");
+      const btnSum = document.getElementById("btnToggleSummary"), btnSide = document.getElementById("btnToggleSidebar");
       if (btnSum) { btnSum.textContent = state.adminSummaryHidden ? "แสดงสรุป" : "ซ่อนสรุป"; btnSum.classList.toggle("active", !state.adminSummaryHidden); }
       if (btnSide) { btnSide.textContent = state.sidebarCollapsed ? "แสดงทีม" : "ซ่อนทีม"; btnSide.classList.toggle("active", !state.sidebarCollapsed); }
-      const chkHb = document.getElementById("chkHeartbeat");
-      if (chkHb) chkHb.checked = state.heartbeatEnabled;
+      const chkHb = document.getElementById("chkHeartbeat"); if (chkHb) chkHb.checked = state.heartbeatEnabled;
     }
-
     function toggleAdminSummary() { state.adminSummaryHidden = !state.adminSummaryHidden; localStorage.setItem("mt_admin_summary_hidden", String(state.adminSummaryHidden)); syncPanelToggles(); }
     function toggleSidebarPanel() { state.sidebarCollapsed = !state.sidebarCollapsed; localStorage.setItem("mt_sidebar_collapsed", String(state.sidebarCollapsed)); syncPanelToggles(); }
     function toggleHeartbeat(enabled) { state.heartbeatEnabled = Boolean(enabled); localStorage.setItem("mt_heartbeat", String(state.heartbeatEnabled)); if (state.heartbeatEnabled) sendHeartbeat(); }
 
     function syncSlideControls() {
-      const btnPlay = document.getElementById("btnAutoSlide");
-      const btnLoop = document.getElementById("btnSlideLoop");
-      const selSpeed = document.getElementById("slideSpeedSelect");
-      if (btnPlay) {
-        btnPlay.textContent = state.autoSlideEnabled ? "เล่นสไลด์: ON" : "เล่นสไลด์: OFF";
-        btnPlay.classList.toggle("auto-on", state.autoSlideEnabled);
-        btnPlay.classList.toggle("active", state.autoSlideEnabled);
-      }
-      if (btnLoop) {
-        btnLoop.textContent = state.slideLoop ? "วนลูป: ON" : "วนลูป: OFF";
-        btnLoop.classList.toggle("active", state.slideLoop);
-      }
+      const btnPlay = document.getElementById("btnAutoSlide"), btnLoop = document.getElementById("btnSlideLoop"), selSpeed = document.getElementById("slideSpeedSelect");
+      if (btnPlay) { btnPlay.textContent = state.autoSlideEnabled ? "เล่นสไลด์: ON" : "เล่นสไลด์: OFF"; btnPlay.classList.toggle("auto-on", state.autoSlideEnabled); btnPlay.classList.toggle("active", state.autoSlideEnabled); }
+      if (btnLoop) { btnLoop.textContent = state.slideLoop ? "วนลูป: ON" : "วนลูป: OFF"; btnLoop.classList.toggle("active", state.slideLoop); }
       if (selSpeed) selSpeed.value = String(state.slideIntervalMs);
     }
-
     function toggleAutoSlide() { state.autoSlideEnabled = !state.autoSlideEnabled; localStorage.setItem("mt_auto_slide", String(state.autoSlideEnabled)); syncSlideControls(); startAutoSlide(); }
     function toggleSlideLoop() { state.slideLoop = !state.slideLoop; localStorage.setItem("mt_slide_loop", String(state.slideLoop)); syncSlideControls(); }
     function setSlideSpeed(ms) { state.slideIntervalMs = Number(ms) || 5000; localStorage.setItem("mt_slide_speed", String(state.slideIntervalMs)); startAutoSlide(); }
     function stepLanePage(laneKey, delta) { state.lanePages[laneKey] = Math.max(0, (state.lanePages[laneKey] || 0) + delta); renderAll(); }
 
-    function syncSearchClearButton() {
-      const inp = document.getElementById("searchInput");
-      const btn = document.getElementById("btnClearSearch");
-      if (!inp || !btn) return;
-      btn.classList.toggle("visible", Boolean(inp.value.trim()));
-    }
-
-    function clearSearchInput() {
-      const inp = document.getElementById("searchInput");
-      if (inp) inp.value = "";
-      setSearch("");
-      if (inp) inp.focus();
-    }
+    function syncSearchClearButton() { const inp = document.getElementById("searchInput"), btn = document.getElementById("btnClearSearch"); if (inp && btn) btn.classList.toggle("visible", Boolean(inp.value.trim())); }
+    function clearSearchInput() { const inp = document.getElementById("searchInput"); if (inp) inp.value = ""; setSearch(""); if (inp) inp.focus(); }
 
     function resetToHome() {
-      state.scope = "all";
-      state.dealFilter = "all";
-      state.adminFilter = "all";
-      state.laneFocus = "all";
-      state.search = "";
-      state.dateMode = "today";
-      state.selectedDate = getLocalTodayYmd();
-      state.lanePages = { new: 0, overdue: 0, done: 0, closed: 0 };
-
-      const searchInp = document.getElementById("searchInput");
-      if (searchInp) searchInp.value = "";
-      syncSearchClearButton();
-
-      const dealSel = document.getElementById("dealFilterSelect");
-      if (dealSel) dealSel.value = "all";
-
-      const adminSel = document.getElementById("adminFilterSelect");
-      if (adminSel) adminSel.value = "all";
-
-      syncDateFilterUi();
-      renderAll();
-      showToast("กลับสู่หน้ารวมทั้งหมดแล้ว", "ok");
+      state.scope = "all"; state.dealFilter = "all"; state.adminFilter = "all"; state.laneFocus = "all"; state.search = "";
+      state.dateMode = "today"; state.selectedDate = getLocalTodayYmd(); state.lanePages = { new: 0, overdue: 0, done: 0, closed: 0 };
+      const s = document.getElementById("searchInput"); if (s) s.value = ""; syncSearchClearButton();
+      const d = document.getElementById("dealFilterSelect"); if (d) d.value = "all";
+      const a = document.getElementById("adminFilterSelect"); if (a) a.value = "all";
+      syncDateFilterUi(); renderAll(); showToast("กลับสู่หน้ารวมทั้งหมดแล้ว", "ok");
     }
 
     function buildFilterSummaryText() {
-      const scopeMap = { all: "ทุกช่องทาง", group: "กลุ่ม", dm: "1:1" };
-      const dealMap = { all: "ทั้งหมด", won: "ขายได้", lost: "ขายไม่ได้" };
-      const laneMap = { all: "ทุกเลน", new: "มาใหม่", overdue: "เกิน 5 นาที", done: "ตอบแล้ว", closed: "ปิดเคส" };
+      const scopeMap = { all: "ทุกช่องทาง", group: "กลุ่ม", dm: "1:1" }, dealMap = { all: "ทั้งหมด", won: "ขายได้", lost: "ขายไม่ได้" }, laneMap = { all: "ทุกเลน", new: "มาใหม่", overdue: "เกิน 5 นาที", done: "ตอบแล้ว", closed: "ปิดเคส" };
       const dateText = state.dateMode === "all" ? "ทุกวันที่" : (state.dateMode === "date" ? state.selectedDate : `วันนี้ (${getLocalTodayYmd()})`);
-      const parts = [
-        `วันที่: ${dateText}`,
-        `ช่องทาง: ${scopeMap[state.scope] || "ทั้งหมด"}`,
-        `เลน: ${laneMap[state.laneFocus] || "ทั้งหมด"}`,
-        `ผลปิดเคส: ${dealMap[state.dealFilter] || "ทั้งหมด"}`,
-        `แอดมิน: ${state.adminFilter === "all" ? "ทั้งหมด" : state.adminFilter}`
-      ];
-      if (state.search) parts.push(`คำค้นหา: "${state.search}"`);
-      return parts.join(" | ");
+      return [`วันที่: ${dateText}`, `ช่องทาง: ${scopeMap[state.scope] || "ทั้งหมด"}`, `เลน: ${laneMap[state.laneFocus] || "ทั้งหมด"}`, `ผลปิดเคส: ${dealMap[state.dealFilter] || "ทั้งหมด"}`, `แอดมิน: ${state.adminFilter === "all" ? "ทั้งหมด" : state.adminFilter}`, ...(state.search ? [`คำค้นหา: "${state.search}"`] : [])].join(" | ");
     }
-
     function renderPrintReport(cards) {
-      const metaEl = document.getElementById("printMeta");
-      const filterEl = document.getElementById("printFilterSummary");
-      const bodyEl = document.getElementById("printCasesBody");
+      const metaEl = document.getElementById("printMeta"), filterEl = document.getElementById("printFilterSummary"), bodyEl = document.getElementById("printCasesBody");
       if (!metaEl || !filterEl || !bodyEl) return;
-
-      const nowStr = new Date().toLocaleString("th-TH");
       const who = authSession?.adminName || state.selectedAdmin || "-";
-      metaEl.textContent = `พิมพ์เมื่อ: ${nowStr} | ผู้พิมพ์: ${who} | จำนวน ${cards.length} เคส`;
+      metaEl.textContent = `พิมพ์เมื่อ: ${new Date().toLocaleString("th-TH")} | ผู้พิมพ์: ${who} | จำนวน ${cards.length} เคส`;
       filterEl.textContent = buildFilterSummaryText();
-
       const sorted = cards.slice().sort((a, b) => (parseCaseTimeMs(b.time) || 0) - (parseCaseTimeMs(a.time) || 0));
       bodyEl.innerHTML = sorted.map((card, idx) => {
-        const color = getCardColorState(card);
-        const lastMsg = card.messages[card.messages.length - 1]?.text || "-";
-        const replyText = card.replyMsg ? ` / ตอบ: ${card.replyMsg}` : "";
-        const owner = card.status === "รอตอบ"
-          ? (state.queueModeEnabled ? `คิว: ${card.assignedAdmin || "-"}` : "-")
-          : `ตอบ: ${card.repliedBy || card.assignedAdmin || "-"}`;
-        return `
-          <tr>
-            <td>${idx + 1}</td>
-            <td><strong>${escapeHtml(formatTargetTitle(card.targetLabel, card.targetId))}</strong></td>
-            <td>${escapeHtml(color.label)}</td>
-            <td>${escapeHtml(owner)}</td>
-            <td>${escapeHtml(formatShortTime(card.time))}</td>
-            <td>${escapeHtml(lastMsg + replyText)}</td>
-          </tr>
-        `;
+        const color = getCardColorState(card), lastMsg = card.messages[card.messages.length - 1]?.text || "-", replyText = card.replyMsg ? ` / ตอบ: ${card.replyMsg}` : "";
+        const owner = card.status === "รอตอบ" ? (state.queueModeEnabled ? `คิว: ${card.assignedAdmin || "-"}` : "-") : `ตอบ: ${card.repliedBy || card.assignedAdmin || "-"}`;
+        return `<tr><td>${idx + 1}</td><td><strong>${escapeHtml(formatTargetTitle(card.targetLabel, card.targetId))}</strong></td><td>${escapeHtml(color.label)}</td><td>${escapeHtml(owner)}</td><td>${escapeHtml(formatShortTime(card.time))}</td><td>${escapeHtml(lastMsg + replyText)}</td></tr>`;
       }).join("") || `<tr><td colspan="6">ไม่มีเคสตามตัวกรองที่เลือก</td></tr>`;
     }
-
-    function printReport() {
-      document.body.classList.remove("printing-coverage");
-      const scoped = getScopedCards().filter(c => state.laneFocus === "all" || getCardColorState(c).lane === state.laneFocus);
-      renderPrintReport(scoped);
-      window.print();
-    }
+    function printReport() { document.body.classList.remove("printing-coverage"); renderPrintReport(getScopedCards().filter(c => state.laneFocus === "all" || getCardColorState(c).lane === state.laneFocus)); window.print(); }
 
     function getFilteredCoverageRows() {
-      const cov = state.groupCoverage;
-      if (!cov) return [];
-      const statusFilter = document.getElementById("covStatusFilter")?.value || "all";
-      const regionFilter = document.getElementById("covRegionFilter")?.value || "all";
-      if (statusFilter === "extra") return cov.extraLineGroups || [];
-      return (cov.items || []).filter(item => {
-        if (statusFilter !== "all" && item.status !== statusFilter) return false;
-        if (regionFilter !== "all" && item.region !== regionFilter) return false;
-        return true;
-      });
+      const cov = state.groupCoverage; if (!cov) return [];
+      const st = document.getElementById("covStatusFilter")?.value || "all", rg = document.getElementById("covRegionFilter")?.value || "all";
+      if (st === "extra") return cov.extraLineGroups || [];
+      return (cov.items || []).filter(item => (st === "all" || item.status === st) && (rg === "all" || item.region === rg));
     }
-
     function renderPrintCoverageReport() {
-      const cov = state.groupCoverage;
-      const rows = getFilteredCoverageRows();
-      const statusFilter = document.getElementById("covStatusFilter")?.value || "all";
-      const regionFilter = document.getElementById("covRegionFilter")?.value || "all";
-      const days = document.getElementById("covDaysSelect")?.value || 30;
-
-      const statusLabelMap = {
-        all: "ทุกสถานะ",
-        active: "แอคทีฟ",
-        dormant: "ยังไม่ทัก/เงียบ",
-        unmapped: "ยังไม่ผูก ID",
-        extra: "กลุ่มนอก Customers"
-      };
-
-      const who = authSession?.adminName || state.selectedAdmin || "-";
+      const cov = state.groupCoverage, rows = getFilteredCoverageRows(), who = authSession?.adminName || state.selectedAdmin || "-";
       document.getElementById("printCoverageMeta").textContent = `พิมพ์เมื่อ: ${new Date().toLocaleString("th-TH")} | ผู้พิมพ์: ${who} | แสดง ${rows.length} รายการ`;
-      document.getElementById("printCoverageFilter").textContent = `สถานะ: ${statusLabelMap[statusFilter] || statusFilter} | ภาค: ${regionFilter === "all" ? "ทุกภาค" : regionFilter} | ช่วง: ${days} วัน`;
-      document.getElementById("printCoverageSummary").textContent = cov
-        ? `แอคทีฟ: ${cov.activeCount ?? 0} | ยังไม่ทัก/เงียบ: ${cov.dormantCount ?? 0} | ยังไม่ผูก ID: ${cov.unmappedCount ?? 0} | LineGroups ทั้งหมด: ${cov.lineGroupsTotal ?? 0} (นอก Customers: ${cov.extraLineGroupsCount ?? 0})`
-        : "ไม่มีข้อมูลสรุป";
-
-      const statusText = st => {
-        if (st === "active" || st === "active_unlinked") return "แอคทีฟ";
-        if (st === "dormant" || st === "dormant_unlinked") return "ยังไม่ทัก/เงียบ";
-        return "ยังไม่ผูก ID";
-      };
-
-      document.getElementById("printCoverageBody").innerHTML = rows.map((r, idx) => `
-        <tr>
-          <td>${idx + 1}</td>
-          <td>${escapeHtml(r.customerCode || "-")}</td>
-          <td><strong>${escapeHtml(r.lineGroupName || "-")}</strong>${r.companyName ? `<br><span style="color:#475569;">${escapeHtml(r.companyName)}</span>` : ""}</td>
-          <td>${escapeHtml(r.region || "-")}</td>
-          <td>${escapeHtml(statusText(r.status))}</td>
-          <td>${escapeHtml(r.lastActive || "-")}</td>
-        </tr>
-      `).join("") || `<tr><td colspan="6">ไม่พบข้อมูลตามตัวกรอง</td></tr>`;
+      document.getElementById("printCoverageSummary").textContent = cov ? `แอคทีฟ: ${cov.activeCount ?? 0} | ยังไม่ทัก/เงียบ: ${cov.dormantCount ?? 0} | ยังไม่ผูก ID: ${cov.unmappedCount ?? 0} | LineGroups ทั้งหมด: ${cov.lineGroupsTotal ?? 0}` : "ไม่มีข้อมูลสรุป";
+      const statusText = st => (st === "active" || st === "active_unlinked") ? "แอคทีฟ" : ((st === "dormant" || st === "dormant_unlinked") ? "ยังไม่ทัก/เงียบ" : "ยังไม่ผูก ID");
+      document.getElementById("printCoverageBody").innerHTML = rows.map((r, idx) => `<tr><td>${idx + 1}</td><td>${escapeHtml(r.customerCode || "-")}</td><td><strong>${escapeHtml(r.lineGroupName || "-")}</strong></td><td>${escapeHtml(r.region || "-")}</td><td>${escapeHtml(statusText(r.status))}</td><td>${escapeHtml(r.lastActive || "-")}</td></tr>`).join("") || `<tr><td colspan="6">ไม่พบข้อมูลตามตัวกรอง</td></tr>`;
     }
-
     function printGroupCoverageReport() {
-      renderPrintCoverageReport();
-      document.body.classList.add("printing-coverage");
-      const cleanup = () => {
-        document.body.classList.remove("printing-coverage");
-        window.removeEventListener("afterprint", cleanup);
-      };
-      window.addEventListener("afterprint", cleanup);
-      window.print();
-      setTimeout(cleanup, 1000);
+      renderPrintCoverageReport(); document.body.classList.add("printing-coverage");
+      const cleanup = () => { document.body.classList.remove("printing-coverage"); window.removeEventListener("afterprint", cleanup); };
+      window.addEventListener("afterprint", cleanup); window.print(); setTimeout(cleanup, 1000);
     }
 
-    function syncGroupCoverageButton() {
-      const btn = document.getElementById("btnGroupCoverage");
-      const cov = state.groupCoverage;
-      if (!btn) return;
-      if (!cov) {
-        btn.textContent = "กลุ่ม 0/0";
-        return;
-      }
-      btn.textContent = `กลุ่ม ${cov.activeCount ?? 0}/${cov.totalListed ?? 0}`;
-    }
-
+    function syncGroupCoverageButton() { const btn = document.getElementById("btnGroupCoverage"), cov = state.groupCoverage; if (btn) btn.textContent = cov ? `กลุ่ม ${cov.activeCount ?? 0}/${cov.totalListed ?? 0}` : "กลุ่ม 0/0"; }
     async function refreshGroupCoverage(days = 30) {
       if (!isValidUrl(state.webAppUrl)) return;
       try {
         const res = await fetch(`${state.webAppUrl}?action=getGroupCoverage&days=${encodeURIComponent(days)}&t=${Date.now()}`);
         const json = await res.json();
-        if (json && json.ok) {
-          state.groupCoverage = json;
-          syncGroupCoverageButton();
-          renderGroupCoverageModal();
-        }
+        if (json && json.ok) { state.groupCoverage = json; syncGroupCoverageButton(); renderGroupCoverageModal(); }
       } catch (_) {}
     }
-
     function openGroupCoverageModal() {
       document.getElementById("groupCoverageModal").classList.add("open");
-      populateCoverageRegionOptions();
-      renderGroupCoverageModal();
-      const days = document.getElementById("covDaysSelect")?.value || 30;
-      refreshGroupCoverage(days);
+      populateCoverageRegionOptions(); renderGroupCoverageModal();
+      refreshGroupCoverage(document.getElementById("covDaysSelect")?.value || 30);
     }
-
-    function closeGroupCoverageModal() {
-      document.getElementById("groupCoverageModal").classList.remove("open");
-    }
-
+    function closeGroupCoverageModal() { document.getElementById("groupCoverageModal").classList.remove("open"); }
     function populateCoverageRegionOptions() {
-      const sel = document.getElementById("covRegionFilter");
-      if (!sel) return;
-      const prev = sel.value || "all";
-      const items = (state.groupCoverage && state.groupCoverage.items) || [];
-      const regions = [...new Set(items.map(x => String(x.region || "").trim()).filter(Boolean))];
+      const sel = document.getElementById("covRegionFilter"); if (!sel) return;
+      const prev = sel.value || "all", regions = [...new Set(((state.groupCoverage && state.groupCoverage.items) || []).map(x => String(x.region || "").trim()).filter(Boolean))];
       sel.innerHTML = `<option value="all">ทุกภาค</option>` + regions.map(r => `<option value="${escapeHtml(r)}">${escapeHtml(r)}</option>`).join("");
       if (regions.includes(prev)) sel.value = prev;
     }
-
     function filterWallboardByGroupId(groupId) {
       if (!groupId) return;
-      const inp = document.getElementById("searchInput");
-      if (inp) {
-        inp.value = groupId;
-        setSearch(groupId);
-      }
-      syncSearchClearButton();
-      setDatePreset("all");
-      closeGroupCoverageModal();
+      const inp = document.getElementById("searchInput"); if (inp) { inp.value = groupId; setSearch(groupId); }
+      syncSearchClearButton(); setDatePreset("all"); closeGroupCoverageModal();
       showToast(`กรอง Wallboard ตาม GroupID ${groupId.slice(0, 10)}...`, "ok");
     }
-
     function renderGroupCoverageModal() {
-      const cov = state.groupCoverage;
-      if (!cov) return;
+      const cov = state.groupCoverage; if (!cov) return;
       populateCoverageRegionOptions();
-
       document.getElementById("covActiveBadge").textContent = `แอคทีฟ: ${cov.activeCount ?? 0}`;
       document.getElementById("covDormantBadge").textContent = `ยังไม่ทัก/เงียบ: ${cov.dormantCount ?? 0}`;
       document.getElementById("covUnmappedBadge").textContent = `ยังไม่ผูก ID: ${cov.unmappedCount ?? 0}`;
       document.getElementById("covLineGroupsTotal").textContent = `LineGroups ทั้งหมด: ${cov.lineGroupsTotal ?? 0} (นอก Customers: ${cov.extraLineGroupsCount ?? 0})`;
-
-      const rows = getFilteredCoverageRows();
-
-      const statusBadge = st => {
-        if (st === "active" || st === "active_unlinked") return `<span class="badge ok">แอคทีฟ</span>`;
-        if (st === "dormant" || st === "dormant_unlinked") return `<span class="badge warn">ยังไม่ทัก/เงียบ</span>`;
-        return `<span class="badge closed">ยังไม่ผูก ID</span>`;
-      };
-
-      document.getElementById("groupCoverageTableBody").innerHTML = rows.map(r => `
-        <tr>
-          <td>${escapeHtml(r.customerCode || "-")}</td>
-          <td><strong>${escapeHtml(r.lineGroupName || "-")}</strong><div class="row-time">${escapeHtml(r.companyName || "")}</div></td>
-          <td>${escapeHtml(r.region || "-")}</td>
-          <td>${statusBadge(r.status)}</td>
-          <td class="row-time">${escapeHtml(r.lastActive || "-")}</td>
-          <td>
-            ${r.groupId
-              ? `<button class="btn btn-sm" type="button" onclick="filterWallboardByGroupId('${escapeHtml(r.groupId)}')">ดูแชต</button>`
-              : `<span class="row-time">รอทักเข้าบอท</span>`}
-          </td>
-        </tr>
-      `).join("") || `<tr><td colspan="6" class="row-time">ไม่พบข้อมูลตามตัวกรอง</td></tr>`;
+      const statusBadge = st => (st === "active" || st === "active_unlinked") ? `<span class="badge ok">แอคทีฟ</span>` : ((st === "dormant" || st === "dormant_unlinked") ? `<span class="badge warn">ยังไม่ทัก/เงียบ</span>` : `<span class="badge closed">ยังไม่ผูก ID</span>`);
+      document.getElementById("groupCoverageTableBody").innerHTML = getFilteredCoverageRows().map(r => `<tr><td>${escapeHtml(r.customerCode || "-")}</td><td><strong>${escapeHtml(r.lineGroupName || "-")}</strong><div class="row-time">${escapeHtml(r.companyName || "")}</div></td><td>${escapeHtml(r.region || "-")}</td><td>${statusBadge(r.status)}</td><td class="row-time">${escapeHtml(r.lastActive || "-")}</td><td>${r.groupId ? `<button class="btn btn-sm" type="button" onclick="filterWallboardByGroupId('${escapeHtml(r.groupId)}')">ดูแชต</button>` : `<span class="row-time">รอทักเข้าบอท</span>`}</td></tr>`).join("") || `<tr><td colspan="6" class="row-time">ไม่พบข้อมูลตามตัวกรอง</td></tr>`;
     }
 
     function getScopedCards() {
       let scoped = getDateFilteredCards(buildCards(state.chats));
       if (state.scope === "group") scoped = scoped.filter(isGroupTarget);
       if (state.scope === "dm") scoped = scoped.filter(c => !isGroupTarget(c));
-      if (state.adminFilter !== "all") {
-        scoped = scoped.filter(c => c.assignedAdmin === state.adminFilter || c.repliedBy === state.adminFilter);
-      }
-      if (state.dealFilter !== "all") {
-        scoped = scoped.filter(c => c.dealOutcome === state.dealFilter);
-      }
-      if (state.search) {
-        scoped = scoped.filter(c => [c.targetLabel, c.targetId, c.assignedAdmin, c.repliedBy, ...(c.messages || []).map(m => m.text), c.replyMsg]
-          .join(" ").toLowerCase().includes(state.search));
-      }
+      if (state.adminFilter !== "all") scoped = scoped.filter(c => c.assignedAdmin === state.adminFilter || c.repliedBy === state.adminFilter);
+      if (state.dealFilter !== "all") scoped = scoped.filter(c => c.dealOutcome === state.dealFilter);
+      if (state.search) scoped = scoped.filter(c => [c.targetLabel, c.targetId, c.assignedAdmin, c.repliedBy, ...(c.messages || []).map(m => m.text), c.replyMsg].join(" ").toLowerCase().includes(state.search));
       return scoped;
     }
-
     function getCurrentLaneCounts() {
       const scoped = getScopedCards();
       return {
@@ -1141,15 +742,10 @@
         closed: state.laneFocus === "all" || state.laneFocus === "closed" ? scoped.filter(c => c.status === "ปิดเคส").length : 0
       };
     }
-
     function advanceAllLanes() {
-      const modalOpen = document.querySelector(".modal-backdrop.open");
-      const active = document.activeElement;
-      const typing = active && (active.tagName === "INPUT" || active.tagName === "TEXTAREA");
-      if (modalOpen || typing) return;
-
-      const counts = getCurrentLaneCounts();
-      let movedAny = false;
+      const modalOpen = document.querySelector(".modal-backdrop.open"), active = document.activeElement;
+      if (modalOpen || (active && (active.tagName === "INPUT" || active.tagName === "TEXTAREA"))) return;
+      const counts = getCurrentLaneCounts(); let movedAny = false;
       ["new", "overdue", "done", "closed"].forEach(key => {
         const totalPages = Math.max(1, Math.ceil((counts[key] || 0) / LANE_LIMIT));
         if (totalPages <= 1) { state.lanePages[key] = 0; return; }
@@ -1157,177 +753,86 @@
         if (cur + 1 < totalPages) { state.lanePages[key] = cur + 1; movedAny = true; }
         else if (state.slideLoop) { state.lanePages[key] = 0; movedAny = true; }
       });
-
-      if (!movedAny && !state.slideLoop) {
-        state.autoSlideEnabled = false;
-        localStorage.setItem("mt_auto_slide", "false");
-        syncSlideControls();
-        startAutoSlide();
-        return;
-      }
+      if (!movedAny && !state.slideLoop) { state.autoSlideEnabled = false; localStorage.setItem("mt_auto_slide", "false"); syncSlideControls(); startAutoSlide(); return; }
       renderAll();
     }
-
-    function startAutoSlide() {
-      if (state.slideTimerId) { clearInterval(state.slideTimerId); state.slideTimerId = null; }
-      if (state.autoSlideEnabled) state.slideTimerId = setInterval(advanceAllLanes, state.slideIntervalMs);
-    }
+    function startAutoSlide() { if (state.slideTimerId) { clearInterval(state.slideTimerId); state.slideTimerId = null; } if (state.autoSlideEnabled) state.slideTimerId = setInterval(advanceAllLanes, state.slideIntervalMs); }
 
     function syncDateFilterUi() {
-      const targetYmd = getEffectiveDateYmd();
-      const isToday = state.dateMode === "today" || (state.dateMode === "date" && targetYmd === getLocalTodayYmd());
-      const isAll = state.dateMode === "all";
+      const targetYmd = getEffectiveDateYmd(), isToday = state.dateMode === "today" || (state.dateMode === "date" && targetYmd === getLocalTodayYmd()), isAll = state.dateMode === "all";
       document.getElementById("btnDateToday").classList.toggle("active", isToday && !isAll);
       document.getElementById("btnDateAll").classList.toggle("active", isAll);
       document.getElementById("dateFilterInput").value = isAll ? "" : targetYmd;
     }
-
     function setDatePreset(preset) { state.dateMode = preset === "all" ? "all" : "today"; if (preset !== "all") state.selectedDate = getLocalTodayYmd(); state.lanePages = { new: 0, overdue: 0, done: 0, closed: 0 }; syncDateFilterUi(); renderAll(); }
     function setDateValue(ymd) { if (!ymd) return setDatePreset("all"); state.selectedDate = ymd; state.dateMode = ymd === getLocalTodayYmd() ? "today" : "date"; state.lanePages = { new: 0, overdue: 0, done: 0, closed: 0 }; syncDateFilterUi(); renderAll(); }
     function setDealFilter(val) { state.dealFilter = val || "all"; state.lanePages = { new: 0, overdue: 0, done: 0, closed: 0 }; renderAll(); }
-    function toggleDealKpi(outcome) {
-      const next = state.dealFilter === outcome ? "all" : outcome;
-      state.dealFilter = next;
-      state.lanePages = { new: 0, overdue: 0, done: 0, closed: 0 };
-      const sel = document.getElementById("dealFilterSelect");
-      if (sel) sel.value = next;
-      renderAll();
-    }
+    function toggleDealKpi(outcome) { const next = state.dealFilter === outcome ? "all" : outcome; state.dealFilter = next; state.lanePages = { new: 0, overdue: 0, done: 0, closed: 0 }; const sel = document.getElementById("dealFilterSelect"); if (sel) sel.value = next; renderAll(); }
 
-    function escapeHtml(str) {
-      const div = document.createElement("div");
-      div.textContent = String(str || "");
-      return div.innerHTML;
-    }
-
+    function escapeHtml(str) { const div = document.createElement("div"); div.textContent = String(str || ""); return div.innerHTML; }
     function showToast(message, type = "ok", durationMs = 3000) {
-      const container = document.getElementById("toastContainer");
-      const toast = document.createElement("div");
+      const container = document.getElementById("toastContainer"), toast = document.createElement("div");
       toast.className = `toast ${type}`;
       toast.innerHTML = `<span>${escapeHtml(message)}</span><button class="toast-close" type="button">×</button>`;
       toast.querySelector(".toast-close").addEventListener("click", () => toast.remove());
-      container.appendChild(toast);
-      if (durationMs > 0) setTimeout(() => toast.remove(), durationMs);
+      container.appendChild(toast); if (durationMs > 0) setTimeout(() => toast.remove(), durationMs);
     }
 
-    function isGroupTarget(card) {
-      const label = String(card.targetLabel || "").trim();
-      const id = String(card.targetId || "").trim();
-      return label.startsWith("กลุ่ม:") || /^C/i.test(id);
-    }
-
+    function isGroupTarget(card) { const label = String(card.targetLabel || "").trim(), id = String(card.targetId || "").trim(); return label.startsWith("กลุ่ม:") || /^C/i.test(id); }
     function formatTargetTitle(label, targetId = "") {
-      const raw = String(label || "").trim();
-      const id = String(targetId || "").trim();
-      const stripped = raw.replace(/^กลุ่ม:\s*/i, "").trim();
+      const raw = String(label || "").trim(), id = String(targetId || "").trim(), stripped = raw.replace(/^กลุ่ม:\s*/i, "").trim();
       const looksLikeLineId = /^(C|U)[0-9a-f]{20,}$/i.test(stripped) || /^(C|U)[0-9a-f]{20,}/i.test(raw);
       const isGenericUser = /^(user|ลูกค้า|unknown|ไม่ระบุชื่อ?)$/i.test(stripped);
       if (stripped && !looksLikeLineId && !isGenericUser) return raw.startsWith("กลุ่ม:") ? `กลุ่ม: ${stripped}` : stripped;
-      if (/^C/i.test(id) || /^กลุ่ม:\s*C/i.test(raw)) return `กลุ่ม (${(id || stripped).slice(0, 8)}...)`;
-      return `ลูกค้า (${(id || stripped || "-").slice(0, 8)}...)`;
+      return (/^C/i.test(id) || /^กลุ่ม:\s*C/i.test(raw)) ? `กลุ่ม (${(id || stripped).slice(0, 8)}...)` : `ลูกค้า (${(id || stripped || "-").slice(0, 8)}...)`;
     }
-
     function formatShortTime(timeStr) {
-      const raw = String(timeStr || "").trim();
-      if (!raw) return "-";
-      const m = raw.match(/(\d{1,2}:\d{2})(?::\d{2})?$/);
-      if (m) return m[1].padStart(5, "0");
-      const iso = raw.match(/T(\d{2}:\d{2})/);
-      return iso ? iso[1] : raw;
+      const raw = String(timeStr || "").trim(); if (!raw) return "-";
+      const m = raw.match(/(\d{1,2}:\d{2})(?::\d{2})?$/); if (m) return m[1].padStart(5, "0");
+      const iso = raw.match(/T(\d{2}:\d{2})/); return iso ? iso[1] : raw;
     }
-
-    function parseGroupSender(customerMsg, fallbackName) {
-      const raw = String(customerMsg || "");
-      const m = raw.match(/^\[([^\]]+)\]\s*([\s\S]*)$/);
-      if (m) return { sender: m[1].trim(), text: m[2].trim() };
-      return { sender: fallbackName || "ลูกค้า", text: raw };
-    }
-
-    function getElapsedMinutes(card) {
-      const ts = parseCaseTimeMs(card.time);
-      const elapsedMs = Number.isNaN(ts) ? 0 : Math.max(0, Date.now() - ts);
-      return { elapsedMs, elapsedMin: Math.floor(elapsedMs / 60000) };
-    }
-
+    function parseGroupSender(customerMsg, fallbackName) { const m = String(customerMsg || "").match(/^\[([^\]]+)\]\s*([\s\S]*)$/); return m ? { sender: m[1].trim(), text: m[2].trim() } : { sender: fallbackName || "ลูกค้า", text: String(customerMsg || "") }; }
+    function getElapsedMinutes(card) { const ts = parseCaseTimeMs(card.time), elapsedMs = Number.isNaN(ts) ? 0 : Math.max(0, Date.now() - ts); return { elapsedMs, elapsedMin: Math.floor(elapsedMs / 60000) }; }
     function getCardColorState(card) {
-      if (card.status === "ปิดเคส") {
-        const tag = card.dealOutcome === "won" ? "ขายได้" : (card.dealOutcome === "lost" ? "ขายไม่ได้" : "ปิดเคส");
-        return { lane: "closed", badgeCls: "closed", label: tag, isOverdue: false };
-      }
+      if (card.status === "ปิดเคส") return { lane: "closed", badgeCls: "closed", label: card.dealOutcome === "won" ? "ขายได้" : (card.dealOutcome === "lost" ? "ขายไม่ได้" : "ปิดเคส"), isOverdue: false };
       if (card.status === "ตอบแล้ว") return { lane: "done", badgeCls: "ok", label: "ตอบแล้ว", isOverdue: false };
       const { elapsedMs, elapsedMin } = getElapsedMinutes(card);
-      if (elapsedMs >= OVERDUE_THRESHOLD_MS) return { lane: "overdue", badgeCls: "danger", label: `เกิน 5 นาที (${elapsedMin}น.)`, isOverdue: true };
-      return { lane: "new", badgeCls: "warn", label: elapsedMin > 0 ? `มาใหม่ (${elapsedMin}น.)` : "มาใหม่", isOverdue: false };
+      return elapsedMs >= OVERDUE_THRESHOLD_MS ? { lane: "overdue", badgeCls: "danger", label: `เกิน 5 นาที (${elapsedMin}น.)`, isOverdue: true } : { lane: "new", badgeCls: "warn", label: elapsedMin > 0 ? `มาใหม่ (${elapsedMin}น.)` : "มาใหม่", isOverdue: false };
     }
-
-    function getDateFilteredCards(allCards) {
-      const targetYmd = getEffectiveDateYmd();
-      if (!targetYmd) return allCards;
-      return allCards.filter(card => extractDateYmd(card.time) === targetYmd);
-    }
+    function getDateFilteredCards(allCards) { const ymd = getEffectiveDateYmd(); return !ymd ? allCards : allCards.filter(card => extractDateYmd(card.time) === ymd); }
 
     function setLaneFocus(lane) { state.laneFocus = lane; state.lanePages = { new: 0, overdue: 0, done: 0, closed: 0 }; renderAll(); }
     function setScope(scope) { state.scope = scope; state.lanePages = { new: 0, overdue: 0, done: 0, closed: 0 }; renderAll(); }
-    function setSearch(val) {
-      state.search = String(val || "").trim().toLowerCase();
-      state.lanePages = { new: 0, overdue: 0, done: 0, closed: 0 };
-      syncSearchClearButton();
-      renderAll();
-    }
+    function setSearch(val) { state.search = String(val || "").trim().toLowerCase(); state.lanePages = { new: 0, overdue: 0, done: 0, closed: 0 }; syncSearchClearButton(); renderAll(); }
     function toggleAdminFilter(name) { state.adminFilter = (name === "all" || state.adminFilter === name) ? "all" : name; document.getElementById("adminFilterSelect").value = state.adminFilter; state.lanePages = { new: 0, overdue: 0, done: 0, closed: 0 }; renderAll(); }
     function setAdminFilter(val) { state.adminFilter = val || "all"; state.lanePages = { new: 0, overdue: 0, done: 0, closed: 0 }; renderAll(); }
 
     function buildCards(chats) {
       const byTarget = new Map();
-
       chats.forEach(chat => {
         const targetId = String(chat.targetId || "").trim() || ("ROW_" + chat.id);
-        const entry = {
-          id: chat.id,
-          time: chat.time,
-          text: chat.customerMsg || "",
-          status: chat.status || "รอตอบ",
-          replyMsg: chat.replyMsg || "",
-          repliedBy: chat.repliedBy || "",
-          replyTime: chat.replyTime || ""
-        };
-
+        const entry = { id: chat.id, time: chat.time, text: chat.customerMsg || "", status: chat.status || "รอตอบ", replyMsg: chat.replyMsg || "", repliedBy: chat.repliedBy || "", replyTime: chat.replyTime || "" };
         if (!byTarget.has(targetId)) {
           byTarget.set(targetId, {
-            groupKey: "ROOM_" + targetId,
-            targetId,
-            targetLabel: chat.targetLabel || "",
-            status: entry.status,
-            assignedAdmin: chat.assignedAdmin || "-",
-            repliedBy: chat.repliedBy || "",
-            time: chat.time,
-            replyTime: chat.replyTime || "",
-            replyMsg: chat.replyMsg || "",
-            dealOutcome: "",
+            groupKey: "ROOM_" + targetId, targetId, targetLabel: chat.targetLabel || "", status: entry.status,
+            assignedAdmin: chat.assignedAdmin || "-", repliedBy: chat.repliedBy || "", time: chat.time,
+            replyTime: chat.replyTime || "", replyMsg: chat.replyMsg || "", dealOutcome: "",
             serverClosed: Boolean(chat.isClosed || chat.closedAt || chat.status === "ปิดเคส"),
             serverClosedOutcome: String(chat.closedOutcome || chat.dealOutcome || "").trim(),
             serverClosedAtTs: parseCaseTimeMs(chat.closedAt || chat.replyTime || "") || 0,
-            ids: [chat.id],
-            messages: [entry]
+            ids: [chat.id], messages: [entry]
           });
         } else {
           const room = byTarget.get(targetId);
-          room.ids.push(chat.id);
-          room.messages.push(entry);
+          room.ids.push(chat.id); room.messages.push(entry);
           if (chat.targetLabel) room.targetLabel = chat.targetLabel;
           if (chat.assignedAdmin && chat.assignedAdmin !== "-") room.assignedAdmin = chat.assignedAdmin;
           if (chat.isClosed || chat.closedAt || chat.status === "ปิดเคส") {
             room.serverClosed = true;
             const ts = parseCaseTimeMs(chat.closedAt || chat.replyTime || "") || 0;
-            if (ts >= room.serverClosedAtTs) {
-              room.serverClosedAtTs = ts;
-              room.serverClosedOutcome = String(chat.closedOutcome || chat.dealOutcome || room.serverClosedOutcome || "").trim();
-            }
+            if (ts >= room.serverClosedAtTs) { room.serverClosedAtTs = ts; room.serverClosedOutcome = String(chat.closedOutcome || chat.dealOutcome || room.serverClosedOutcome || "").trim(); }
           }
-
-          const curTs = parseCaseTimeMs(room.time) || 0;
-          const nextTs = parseCaseTimeMs(chat.time) || 0;
-          if (nextTs >= curTs) {
+          if ((parseCaseTimeMs(chat.time) || 0) >= (parseCaseTimeMs(room.time) || 0)) {
             room.time = chat.time;
             if (chat.replyMsg) room.replyMsg = chat.replyMsg;
             if (chat.replyTime) room.replyTime = chat.replyTime;
@@ -1336,48 +841,32 @@
         }
       });
 
-      const cards = [...byTarget.values()].map(room => {
+      return [...byTarget.values()].map(room => {
         const allReplies = room.messages.map(m => m.replyMsg).filter(Boolean).join("\n");
-        const detected = detectDealOutcome(allReplies);
-        const closedRec = closedCasesMap[room.targetId];
-        const hasPending = room.messages.some(m => m.status !== "ตอบแล้ว");
-        const hasCloseCode = ALL_CLOSE_CODES.some(code => allReplies.includes(code));
+        const detected = detectDealOutcome(allReplies), closedRec = closedCasesMap[room.targetId];
+        const hasPending = room.messages.some(m => m.status !== "ตอบแล้ว"), hasCloseCode = ALL_CLOSE_CODES.some(code => allReplies.includes(code));
         const latestMsgTs = Math.max(...room.messages.map(m => parseCaseTimeMs(m.time) || 0));
 
-        if (room.serverClosed && (!hasPending || room.serverClosedAtTs >= latestMsgTs)) {
-          room.status = "ปิดเคส";
-        } else if (closedRec && !hasPending) {
-          room.status = latestMsgTs > (closedRec.closedAtTs || 0) ? "รอตอบ" : "ปิดเคส";
-        } else if (!hasPending && hasCloseCode) {
-          room.status = "ปิดเคส";
-        } else {
-          room.status = hasPending ? "รอตอบ" : "ตอบแล้ว";
-        }
+        if (room.serverClosed && (!hasPending || room.serverClosedAtTs >= latestMsgTs)) room.status = "ปิดเคส";
+        else if (closedRec && !hasPending) room.status = latestMsgTs > (closedRec.closedAtTs || 0) ? "รอตอบ" : "ปิดเคส";
+        else if (!hasPending && hasCloseCode) room.status = "ปิดเคส";
+        else room.status = hasPending ? "รอตอบ" : "ตอบแล้ว";
 
         room.dealOutcome = room.serverClosedOutcome || (closedRec && closedRec.outcome) || detected || "";
         return room;
-      });
-
-      return cards.sort((a, b) => (parseCaseTimeMs(b.time) || 0) - (parseCaseTimeMs(a.time) || 0));
+      }).sort((a, b) => (parseCaseTimeMs(b.time) || 0) - (parseCaseTimeMs(a.time) || 0));
     }
 
     function renderSummaryAndSidebar(dateScopedCards) {
-      const pendingCards = dateScopedCards.filter(c => c.status === "รอตอบ");
-      const doneCards = dateScopedCards.filter(c => c.status === "ตอบแล้ว");
-      const closedCards = dateScopedCards.filter(c => c.status === "ปิดเคส");
-      const overdueCards = pendingCards.filter(c => getCardColorState(c).isOverdue);
-      const newCards = pendingCards.filter(c => !getCardColorState(c).isOverdue);
-      const wonCards = dateScopedCards.filter(c => c.dealOutcome === "won");
-      const lostCards = dateScopedCards.filter(c => c.dealOutcome === "lost");
-      const total = dateScopedCards.length;
-
-      document.getElementById("kpiTotal").textContent = total;
+      const pendingCards = dateScopedCards.filter(c => c.status === "รอตอบ"), doneCards = dateScopedCards.filter(c => c.status === "ตอบแล้ว"), closedCards = dateScopedCards.filter(c => c.status === "ปิดเคส");
+      const overdueCards = pendingCards.filter(c => getCardColorState(c).isOverdue), newCards = pendingCards.filter(c => !getCardColorState(c).isOverdue);
+      document.getElementById("kpiTotal").textContent = dateScopedCards.length;
       document.getElementById("kpiNew").textContent = newCards.length;
       document.getElementById("kpiOverdue").textContent = overdueCards.length;
       document.getElementById("kpiDone").textContent = doneCards.length;
       document.getElementById("kpiClosed").textContent = closedCards.length;
-      document.getElementById("kpiWon").textContent = wonCards.length;
-      document.getElementById("kpiLost").textContent = lostCards.length;
+      document.getElementById("kpiWon").textContent = dateScopedCards.filter(c => c.dealOutcome === "won").length;
+      document.getElementById("kpiLost").textContent = dateScopedCards.filter(c => c.dealOutcome === "lost").length;
 
       document.querySelectorAll("[data-kpi]").forEach(el => el.classList.toggle("active", el.dataset.kpi === state.laneFocus));
       document.querySelectorAll("[data-deal-kpi]").forEach(el => el.classList.toggle("active", el.dataset.dealKpi === state.dealFilter));
@@ -1388,19 +877,14 @@
 
       const adminNames = [...new Set([...(state.allAdmins || []).map(a => a.name), ...state.admins, ...dateScopedCards.map(c => c.assignedAdmin).filter(Boolean), ...dateScopedCards.map(c => c.repliedBy).filter(Boolean)])];
       document.getElementById("adminTableBody").innerHTML = adminNames.map(name => {
-        const openCnt = pendingCards.filter(c => c.assignedAdmin === name).length;
-        const doneCnt = doneCards.filter(c => (c.repliedBy || c.assignedAdmin) === name).length;
-        const closedCnt = closedCards.filter(c => (c.repliedBy || c.assignedAdmin) === name).length;
-        const sum = openCnt + doneCnt + closedCnt;
-        const pct = sum > 0 ? Math.round(((doneCnt + closedCnt) / sum) * 100) : 0;
+        const openCnt = pendingCards.filter(c => c.assignedAdmin === name).length, doneCnt = doneCards.filter(c => (c.repliedBy || c.assignedAdmin) === name).length, closedCnt = closedCards.filter(c => (c.repliedBy || c.assignedAdmin) === name).length;
+        const sum = openCnt + doneCnt + closedCnt, pct = sum > 0 ? Math.round(((doneCnt + closedCnt) / sum) * 100) : 0;
         return `<tr class="clickable" onclick="toggleAdminFilter('${escapeHtml(name)}')"><td><strong>${escapeHtml(name)}</strong></td><td style="color:var(--warn);">${openCnt}</td><td style="color:#c4b5fd;">${doneCnt}</td><td style="min-width:110px;">${closedCnt} (${pct}%)<div class="bar-track"><div class="bar-fill" style="width:${pct}%;"></div></div></td></tr>`;
       }).join("") || `<tr><td colspan="4" class="row-time">ไม่มีข้อมูล</td></tr>`;
 
-      const onlineNames = new Set((state.onlineAdmins || []).map(o => o.name));
-      const activeMap = {};
+      const onlineNames = new Set((state.onlineAdmins || []).map(o => o.name)), activeMap = {};
       (state.allAdmins || []).forEach(a => { activeMap[a.name] = a.active !== false; });
-      const openLoad = {};
-      pendingCards.forEach(c => { const k = c.assignedAdmin || "-"; openLoad[k] = (openLoad[k] || 0) + 1; });
+      const openLoad = {}; pendingCards.forEach(c => { const k = c.assignedAdmin || "-"; openLoad[k] = (openLoad[k] || 0) + 1; });
       const sideNames = [...new Set([...(state.allAdmins || []).map(a => a.name), ...state.admins, ...onlineNames])];
 
       document.getElementById("onlineCountBadge").textContent = `${onlineNames.size} ออนไลน์`;
@@ -1412,48 +896,24 @@
     }
 
     function renderLane(elId, badgeId, cards, variant, laneKey) {
-      const totalPages = Math.max(1, Math.ceil(cards.length / LANE_LIMIT));
-      const page = Math.min(state.lanePages[laneKey] || 0, totalPages - 1);
+      const totalPages = Math.max(1, Math.ceil(cards.length / LANE_LIMIT)), page = Math.min(state.lanePages[laneKey] || 0, totalPages - 1);
       state.lanePages[laneKey] = page;
-
-      const badge = document.getElementById(badgeId);
-      if (badge) badge.textContent = `${cards.length} / ${LANE_LIMIT}`;
-
+      const badge = document.getElementById(badgeId); if (badge) badge.textContent = `${cards.length} / ${LANE_LIMIT}`;
       const capKey = laneKey.charAt(0).toUpperCase() + laneKey.slice(1);
-      const pageEl = document.getElementById(`page${capKey}`);
-      const prevBtn = document.getElementById(`prev${capKey}`);
-      const nextBtn = document.getElementById(`next${capKey}`);
+      const pageEl = document.getElementById(`page${capKey}`), prevBtn = document.getElementById(`prev${capKey}`), nextBtn = document.getElementById(`next${capKey}`);
       if (pageEl) pageEl.textContent = `${page + 1}/${totalPages}`;
       if (prevBtn) prevBtn.disabled = page <= 0;
       if (nextBtn) nextBtn.disabled = page >= totalPages - 1;
 
-      const start = page * LANE_LIMIT;
-      const slice = cards.slice(start, start + LANE_LIMIT);
-
+      const slice = cards.slice(page * LANE_LIMIT, page * LANE_LIMIT + LANE_LIMIT);
       const html = slice.map(card => {
-        const color = getCardColorState(card);
-        const lastMsg = card.messages[card.messages.length - 1]?.text || "";
-        const actualReplier = (card.repliedBy || "").trim();
-        const assigned = (card.assignedAdmin || "-").trim();
-        const isPending = card.status === "รอตอบ";
+        const color = getCardColorState(card), lastMsg = card.messages[card.messages.length - 1]?.text || "";
+        const actualReplier = (card.repliedBy || "").trim(), assigned = (card.assignedAdmin || "-").trim(), isPending = card.status === "รอตอบ";
         const isSwitched = !isPending && actualReplier && assigned && assigned !== "-" && actualReplier !== assigned;
         const queueText = isPending ? `คิว: ${assigned}` : `ตอบ: ${actualReplier || assigned}`;
         const switchedText = (state.queueModeEnabled && isSwitched) ? ` (คิวเดิม: ${escapeHtml(assigned)})` : "";
-        return `
-          <div class="lane-card ${variant}" onclick="openCaseModal('${escapeHtml(card.groupKey)}')">
-            <div class="card-top">
-              <div class="card-title">${escapeHtml(formatTargetTitle(card.targetLabel, card.targetId))}</div>
-              <span class="badge ${color.badgeCls}">${escapeHtml(color.label)}</span>
-            </div>
-            <div class="card-msg">${card.messages.length > 1 ? `[${card.messages.length}] ` : ""}${escapeHtml(lastMsg)}</div>
-            <div class="card-foot">
-              <span class="queue-pill ${isPending ? "is-pending-queue" : ""} ${isSwitched && state.queueModeEnabled ? "switched" : ""}">${escapeHtml(queueText)}${switchedText}</span>
-              <span>${escapeHtml(formatShortTime(card.time))}</span>
-            </div>
-          </div>
-        `;
+        return `<div class="lane-card ${variant}" onclick="openCaseModal('${escapeHtml(card.groupKey)}')"><div class="card-top"><div class="card-title">${escapeHtml(formatTargetTitle(card.targetLabel, card.targetId))}</div><span class="badge ${color.badgeCls}">${escapeHtml(color.label)}</span></div><div class="card-msg">${card.messages.length > 1 ? `[${card.messages.length}] ` : ""}${escapeHtml(lastMsg)}</div><div class="card-foot"><span class="queue-pill ${isPending ? "is-pending-queue" : ""} ${isSwitched && state.queueModeEnabled ? "switched" : ""}">${escapeHtml(queueText)}${switchedText}</span><span>${escapeHtml(formatShortTime(card.time))}</span></div></div>`;
       });
-
       while (html.length < LANE_LIMIT) html.push(`<div class="lane-card placeholder"></div>`);
       document.getElementById(elId).innerHTML = html.join("");
     }
@@ -1462,152 +922,69 @@
       syncDateFilterUi();
       const scoped = getScopedCards();
       renderSummaryAndSidebar(scoped);
-
-      const newList = state.laneFocus === "all" || state.laneFocus === "new"
-        ? scoped.filter(c => c.status === "รอตอบ" && !getCardColorState(c).isOverdue) : [];
-      const overdueList = state.laneFocus === "all" || state.laneFocus === "overdue"
-        ? scoped.filter(c => c.status === "รอตอบ" && getCardColorState(c).isOverdue).sort((a, b) => (parseCaseTimeMs(a.time) || 0) - (parseCaseTimeMs(b.time) || 0)) : [];
-      const doneList = state.laneFocus === "all" || state.laneFocus === "done"
-        ? scoped.filter(c => c.status === "ตอบแล้ว") : [];
-      const closedList = state.laneFocus === "all" || state.laneFocus === "closed"
-        ? scoped.filter(c => c.status === "ปิดเคส") : [];
-
-      renderLane("laneNew", "badgeNew", newList, "", "new");
-      renderLane("laneOverdue", "badgeOverdue", overdueList, "overdue", "overdue");
-      renderLane("laneDone", "badgeDone", doneList, "done", "done");
-      renderLane("laneClosed", "badgeClosed", closedList, "closed", "closed");
-
-      const reportCards = state.laneFocus === "all"
-        ? scoped
-        : scoped.filter(c => getCardColorState(c).lane === state.laneFocus);
-      renderPrintReport(reportCards);
+      renderLane("laneNew", "badgeNew", state.laneFocus === "all" || state.laneFocus === "new" ? scoped.filter(c => c.status === "รอตอบ" && !getCardColorState(c).isOverdue) : [], "", "new");
+      renderLane("laneOverdue", "badgeOverdue", state.laneFocus === "all" || state.laneFocus === "overdue" ? scoped.filter(c => c.status === "รอตอบ" && getCardColorState(c).isOverdue).sort((a, b) => (parseCaseTimeMs(a.time) || 0) - (parseCaseTimeMs(b.time) || 0)) : [], "overdue", "overdue");
+      renderLane("laneDone", "badgeDone", state.laneFocus === "all" || state.laneFocus === "done" ? scoped.filter(c => c.status === "ตอบแล้ว") : [], "done", "done");
+      renderLane("laneClosed", "badgeClosed", state.laneFocus === "all" || state.laneFocus === "closed" ? scoped.filter(c => c.status === "ปิดเคส") : [], "closed", "closed");
+      renderPrintReport(state.laneFocus === "all" ? scoped : scoped.filter(c => getCardColorState(c).lane === state.laneFocus));
     }
 
     function buildModalThreadHtml(card) {
       const tid = String((card && card.targetId) || "").trim();
       if (!tid) return `<div class="line-date-divider">ไม่พบ TargetId</div>`;
-
-      const rows = (state.chats || [])
-        .filter(c => String(c.targetId || "").trim() === tid)
-        .slice()
-        .sort((a, b) => (parseCaseTimeMs(a.time) || 0) - (parseCaseTimeMs(b.time) || 0) || String(a.id || "").localeCompare(String(b.id || "")));
-
+      const rows = (state.chats || []).filter(c => String(c.targetId || "").trim() === tid).slice().sort((a, b) => (parseCaseTimeMs(a.time) || 0) - (parseCaseTimeMs(b.time) || 0) || String(a.id || "").localeCompare(String(b.id || "")));
       if (!rows.length) return `<div class="line-date-divider">ไม่พบประวัติการสนทนา</div>`;
-
-      const roomTitle = formatTargetTitle(card.targetLabel, tid);
-      const timeline = [];
-      const seenReplies = new Set();
-
+      const roomTitle = formatTargetTitle(card.targetLabel, tid), timeline = [], seenReplies = new Set();
       rows.forEach(row => {
-        const assigned = String(row.assignedAdmin || "").trim();
-        const repliedBy = String(row.repliedBy || "").trim();
-
-        if (String(row.customerMsg || "").trim()) {
-          const parsed = parseGroupSender(row.customerMsg, roomTitle);
-          timeline.push({ side: "customer", sender: parsed.sender, text: parsed.text, time: row.time || "", ts: parseCaseTimeMs(row.time) || 0 });
-        }
-
+        const assigned = String(row.assignedAdmin || "").trim(), repliedBy = String(row.repliedBy || "").trim();
+        if (String(row.customerMsg || "").trim()) { const p = parseGroupSender(row.customerMsg, roomTitle); timeline.push({ side: "customer", sender: p.sender, text: p.text, time: row.time || "", ts: parseCaseTimeMs(row.time) || 0 }); }
         if (String(row.replyMsg || "").trim() || row.status === "ตอบแล้ว") {
-          const actual = repliedBy || assigned || "ไม่ระบุชื่อผู้ตอบ";
-          const switched = repliedBy && assigned && assigned !== "-" && repliedBy !== assigned;
-          const replyText = row.replyMsg || "(ปิดเคสโดยไม่บันทึกข้อความตอบ)";
-          const replyTime = row.replyTime || row.time || "";
-          const key = `${replyTime}|${actual}|${replyText}`;
-          if (!seenReplies.has(key)) {
-            seenReplies.add(key);
-            timeline.push({ side: "admin", sender: actual, switchedFrom: switched ? assigned : "", text: replyText, time: replyTime, ts: parseCaseTimeMs(replyTime) || parseCaseTimeMs(row.time) || 0 });
-          }
+          const actual = repliedBy || assigned || "ไม่ระบุชื่อผู้ตอบ", switched = repliedBy && assigned && assigned !== "-" && repliedBy !== assigned;
+          const replyText = row.replyMsg || "(ปิดเคสโดยไม่บันทึกข้อความตอบ)", replyTime = row.replyTime || row.time || "", key = `${replyTime}|${actual}|${replyText}`;
+          if (!seenReplies.has(key)) { seenReplies.add(key); timeline.push({ side: "admin", sender: actual, switchedFrom: switched ? assigned : "", text: replyText, time: replyTime, ts: parseCaseTimeMs(replyTime) || parseCaseTimeMs(row.time) || 0 }); }
         }
       });
-
       timeline.sort((a, b) => (a.ts - b.ts) || String(a.time).localeCompare(String(b.time)));
-
-      let html = "";
-      let lastDate = "";
+      let html = "", lastDate = "";
       timeline.forEach(msg => {
         const dPart = extractDateYmd(msg.time);
-        if (dPart && dPart !== lastDate) {
-          lastDate = dPart;
-          html += `<div class="line-date-divider">${escapeHtml(dPart)}</div>`;
-        }
-        const shortTime = formatShortTime(msg.time);
-        const initial = (msg.sender || "?").charAt(0).toUpperCase();
-        if (msg.side === "customer") {
-          html += `<div class="line-msg-row is-customer"><div class="line-avatar">${escapeHtml(initial)}</div><div class="line-msg-col"><div class="line-sender-name">${escapeHtml(msg.sender)}</div><div class="line-bubble-wrap"><div class="line-bubble">${escapeHtml(msg.text)}</div><div class="line-msg-meta">${escapeHtml(shortTime)}</div></div></div></div>`;
-        } else {
+        if (dPart && dPart !== lastDate) { lastDate = dPart; html += `<div class="line-date-divider">${escapeHtml(dPart)}</div>`; }
+        const shortTime = formatShortTime(msg.time), initial = (msg.sender || "?").charAt(0).toUpperCase();
+        if (msg.side === "customer") html += `<div class="line-msg-row is-customer"><div class="line-avatar">${escapeHtml(initial)}</div><div class="line-msg-col"><div class="line-sender-name">${escapeHtml(msg.sender)}</div><div class="line-bubble-wrap"><div class="line-bubble">${escapeHtml(msg.text)}</div><div class="line-msg-meta">${escapeHtml(shortTime)}</div></div></div></div>`;
+        else {
           const sub = (state.queueModeEnabled && msg.switchedFrom) ? ` (สลับจาก ${msg.switchedFrom})` : "";
           html += `<div class="line-msg-row is-admin"><div class="line-msg-col"><div class="line-sender-name">ตอบโดย ${escapeHtml(msg.sender)}${escapeHtml(sub)}</div><div class="line-bubble-wrap"><div class="line-bubble">${escapeHtml(msg.text)}</div><div class="line-msg-meta">อ่านแล้ว<br>${escapeHtml(shortTime)}</div></div></div></div>`;
         }
       });
-
       return `<div class="line-chat-room" id="lineChatRoom">${html || `<div class="line-date-divider">ยังไม่มีประวัติสนทนา</div>`}</div>`;
     }
-
-    function scrollChatRoomToBottom() {
-      requestAnimationFrame(() => {
-        const room = document.getElementById("lineChatRoom");
-        if (room) room.scrollTop = room.scrollHeight;
-      });
-    }
-
-    function setReplyCode(code) {
-      const ta = document.getElementById("modalReplyText");
-      if (ta) { ta.value = code; ta.focus(); }
-    }
+    function scrollChatRoomToBottom() { requestAnimationFrame(() => { const r = document.getElementById("lineChatRoom"); if (r) r.scrollTop = r.scrollHeight; }); }
+    function setReplyCode(code) { const ta = document.getElementById("modalReplyText"); if (ta) { ta.value = code; ta.focus(); } }
 
     async function closeCaseDirect(targetId, idsEncoded, outcome) {
       let ids = []; try { ids = JSON.parse(decodeURIComponent(idsEncoded)); } catch (_) {}
-      const code = outcome === "won" ? "/ขอบคุณครับ" : "/ของหมดครับ";
-      const adminName = authSession?.adminName || state.selectedAdmin || "แอดมิน";
-      const closedAtTs = Date.now();
-      const record = { outcome: outcome || "won", code, closedAtTs, adminName, ids };
-
-      closedCasesMap[targetId] = record;
-      saveClosedCases();
-
-      const synced = await persistClosedCaseToSheet({
-        targetId,
-        outcome: record.outcome,
-        code,
-        ids,
-        adminName,
-        closedAt: new Date(closedAtTs).toISOString()
-      });
-
-      showToast(
-        synced
-          ? `ปิดเคส (${outcome === "won" ? "ขายได้" : "ขายไม่ได้"}) และซิงก์ลงชีตแล้ว`
-          : `ย้ายไปแถวปิดเคส (${outcome === "won" ? "ขายได้" : "ขายไม่ได้"}) แล้ว (รอซิงก์ชีต)`,
-        synced ? "ok" : "warn"
-      );
-      closeCaseModal();
-      await fetchChats(true);
+      const code = outcome === "won" ? "/ขอบคุณครับ" : "/ของหมดครับ", adminName = authSession?.adminName || state.selectedAdmin || "แอดมิน", closedAtTs = Date.now();
+      closedCasesMap[targetId] = { outcome: outcome || "won", code, closedAtTs, adminName, ids }; saveClosedCases();
+      const synced = await persistClosedCaseToSheet({ targetId, outcome: outcome || "won", code, ids, adminName, closedAt: new Date(closedAtTs).toISOString() });
+      showToast(synced ? `ปิดเคส (${outcome === "won" ? "ขายได้" : "ขายไม่ได้"}) และซิงก์ลงชีตแล้ว` : `ย้ายไปแถวปิดเคสแล้ว (รอซิงก์ชีต)`, synced ? "ok" : "warn");
+      closeCaseModal(); await fetchChats(true);
     }
 
     function toggleModalThread(groupKey) {
       state.modalThreadOpen = !state.modalThreadOpen;
-      const box = document.getElementById("modalThreadBox");
-      const btn = document.getElementById("btnModalThread");
-      const card = buildCards(state.chats).find(c => c.groupKey === groupKey);
-      if (box) {
-        box.style.display = state.modalThreadOpen ? "flex" : "none";
-        if (state.modalThreadOpen && card) { box.innerHTML = buildModalThreadHtml(card); scrollChatRoomToBottom(); }
-      }
+      const box = document.getElementById("modalThreadBox"), btn = document.getElementById("btnModalThread"), card = buildCards(state.chats).find(c => c.groupKey === groupKey);
+      if (box) { box.style.display = state.modalThreadOpen ? "flex" : "none"; if (state.modalThreadOpen && card) { box.innerHTML = buildModalThreadHtml(card); scrollChatRoomToBottom(); } }
       if (btn) btn.textContent = state.modalThreadOpen ? "ซ่อนประวัติการสนทนา" : "ดูประวัติการสนทนาทั้งหมด";
     }
 
     function openCaseModal(groupKey) {
-      const card = buildCards(state.chats).find(c => c.groupKey === groupKey);
-      if (!card) return;
-      state.activeCaseKey = groupKey;
-      state.modalThreadOpen = true;
+      const card = buildCards(state.chats).find(c => c.groupKey === groupKey); if (!card) return;
+      state.activeCaseKey = groupKey; state.modalThreadOpen = true;
       document.getElementById("caseModalTitle").textContent = formatTargetTitle(card.targetLabel, card.targetId);
-
       const idsJson = encodeURIComponent(JSON.stringify(card.ids));
       const adminPool = [...new Set([...(state.allAdmins || []).map(a => a.name), ...(state.admins || []), card.assignedAdmin, card.repliedBy].map(n => String(n || "").trim()).filter(n => n && n !== "-"))];
       const assignOptions = adminPool.map(a => `<option value="${escapeHtml(a)}" ${a === card.assignedAdmin ? "selected" : ""}>${escapeHtml(a)}</option>`).join("");
-      const actualReplier = String(card.repliedBy || "").trim();
-      const assigned = String(card.assignedAdmin || "-").trim();
+      const actualReplier = String(card.repliedBy || "").trim(), assigned = String(card.assignedAdmin || "-").trim();
       const isSwitched = card.status !== "รอตอบ" && actualReplier && assigned !== "-" && actualReplier !== assigned;
       const queueHeaderInfo = state.queueModeEnabled ? ` • คิว: ${escapeHtml(assigned)}` : "";
       const switchedHeaderInfo = (state.queueModeEnabled && isSwitched) ? " (สลับคิว)" : "";
@@ -1618,17 +995,11 @@
           <button class="btn btn-sm" id="btnModalThread" type="button" onclick="toggleModalThread('${escapeHtml(card.groupKey)}')">ซ่อนประวัติการสนทนา</button>
         </div>
         <div id="modalThreadBox" style="display:flex; flex-direction:column;">${buildModalThreadHtml(card)}</div>
-        <div class="quick-close-row">
-          <span class="quick-close-label">โค้ดปิดเคส:</span>
-          ${ALL_CLOSE_CODES.map(code => `<button class="btn btn-sm" type="button" onclick="setReplyCode('${code}')">${code}</button>`).join("")}
-        </div>
+        <div class="quick-close-row"><span class="quick-close-label">โค้ดปิดเคส:</span>${ALL_CLOSE_CODES.map(code => `<button class="btn btn-sm" type="button" onclick="setReplyCode('${code}')">${code}</button>`).join("")}</div>
         <textarea id="modalReplyText" rows="2" placeholder="พิมพ์คำตอบ หรือใส่โค้ดปิดเคส เช่น /ขอบคุณครับ, /ของหมดครับ..."></textarea>
         <div class="modal-footer">
           <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
-            <span class="queue-only" style="display:inline-flex; gap:6px; align-items:center;">
-              <select id="modalAssignSelect">${assignOptions}</select>
-              <button class="btn btn-sm" type="button" onclick="reassignFromModal('${idsJson}', this)">เปลี่ยนคิว</button>
-            </span>
+            <span class="queue-only" style="display:inline-flex; gap:6px; align-items:center;"><select id="modalAssignSelect">${assignOptions}</select><button class="btn btn-sm" type="button" onclick="reassignFromModal('${idsJson}', this)">เปลี่ยนคิว</button></span>
             <button class="btn btn-sm btn-closed" type="button" onclick="closeCaseDirect('${escapeHtml(card.targetId)}', '${idsJson}', 'won')">ปิดเคส (ขายได้)</button>
             <button class="btn btn-sm btn-closed" type="button" onclick="closeCaseDirect('${escapeHtml(card.targetId)}', '${idsJson}', 'lost')">ปิดเคส (ขายไม่ได้)</button>
           </div>
@@ -1641,78 +1012,36 @@
       document.getElementById("caseModal").classList.add("open");
       scrollChatRoomToBottom();
     }
-
     function closeCaseModal() { document.getElementById("caseModal").classList.remove("open"); state.activeCaseKey = ""; state.modalThreadOpen = true; }
 
     async function reassignFromModal(idsEncoded, btnEl) {
-      const adminName = document.getElementById("modalAssignSelect").value;
-      let ids = []; try { ids = JSON.parse(decodeURIComponent(idsEncoded)); } catch (_) {}
+      const adminName = document.getElementById("modalAssignSelect").value; let ids = []; try { ids = JSON.parse(decodeURIComponent(idsEncoded)); } catch (_) {}
       btnEl.disabled = true;
       try {
         const res = await fetch(state.webAppUrl, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "reassignCase", ids, adminName, token: authSession?.token || "" }) });
-        const json = await res.json();
-        if (!json.ok) throw new Error(json.error);
-        showToast(`เปลี่ยนคิวเป็น ${adminName} แล้ว`, "ok");
-        await fetchChats(true);
-        closeCaseModal();
+        if (!(await res.json()).ok) throw new Error("เปลี่ยนคิวไม่สำเร็จ");
+        showToast(`เปลี่ยนคิวเป็น ${adminName} แล้ว`, "ok"); closeCaseModal(); await fetchChats(true);
       } catch (err) { showToast(err.message, "error"); } finally { btnEl.disabled = false; }
     }
 
     async function replyFromModal(targetId, idsEncoded, btnEl, sendToLine) {
-      const rawText = document.getElementById("modalReplyText").value.trim();
-      if (!rawText) return showToast("กรุณาพิมพ์ข้อความก่อนครับ", "warn");
-      const isClose = isCloseCodeReply(rawText);
-      const outcome = detectDealOutcome(rawText);
-      const lineText = isClose ? stripLeadingSlashCommand(rawText) : rawText;
-
+      const rawText = document.getElementById("modalReplyText").value.trim(); if (!rawText) return showToast("กรุณาพิมพ์ข้อความก่อนครับ", "warn");
+      const isClose = isCloseCodeReply(rawText), outcome = detectDealOutcome(rawText), lineText = isClose ? stripLeadingSlashCommand(rawText) : rawText;
       if (sendToLine) {
-        const badgeText = isClose ? ` • จะย้ายไป <strong>ปิดเคส</strong> (${outcome === "lost" ? "ขายไม่ได้" : "ขายได้"})` : "";
-        const ok = await openConfirmModal({
-          title: "ยืนยันส่งเข้า LINE",
-          okText: "ส่งเข้า LINE",
-          message: `ยืนยันส่งข้อความ "<strong>${escapeHtml(lineText)}</strong>" เข้า LINE ใช่ไหมครับ?${badgeText}`
-        });
+        const ok = await openConfirmModal({ title: "ยืนยันส่งเข้า LINE", okText: "ส่งเข้า LINE", message: `ยืนยันส่งข้อความ "<strong>${escapeHtml(lineText)}</strong>" เข้า LINE ใช่ไหมครับ?${isClose ? ` • จะย้ายไป <strong>ปิดเคส</strong> (${outcome === "lost" ? "ขายไม่ได้" : "ขายได้"})` : ""}` });
         if (!ok) return;
       }
-
       let ids = []; try { ids = JSON.parse(decodeURIComponent(idsEncoded)); } catch (_) {}
       btnEl.disabled = true;
       try {
-        const res = await fetch(state.webAppUrl, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            action: "adminReply",
-            ids,
-            targetId,
-            replyText: lineText,
-            adminName: state.selectedAdmin,
-            sendToLine,
-            closeCase: isClose,
-            dealOutcome: isClose ? (outcome || "won") : "",
-            token: authSession?.token || ""
-          })
-        });
-        const json = await res.json();
-        if (!json.ok) throw new Error(json.error);
-
+        const res = await fetch(state.webAppUrl, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "adminReply", ids, targetId, replyText: lineText, adminName: state.selectedAdmin, sendToLine, closeCase: isClose, dealOutcome: isClose ? (outcome || "won") : "", token: authSession?.token || "" }) });
+        if (!(await res.json()).ok) throw new Error("บันทึกไม่สำเร็จ");
         if (isClose) {
           const closedAtTs = Date.now();
-          closedCasesMap[targetId] = { outcome: outcome || "won", code: rawText, closedAtTs, adminName: state.selectedAdmin, ids };
-          saveClosedCases();
-          await persistClosedCaseToSheet({
-            targetId,
-            outcome: outcome || "won",
-            code: rawText,
-            ids,
-            adminName: state.selectedAdmin,
-            closedAt: new Date(closedAtTs).toISOString()
-          });
+          closedCasesMap[targetId] = { outcome: outcome || "won", code: rawText, closedAtTs, adminName: state.selectedAdmin, ids }; saveClosedCases();
+          await persistClosedCaseToSheet({ targetId, outcome: outcome || "won", code: rawText, ids, adminName: state.selectedAdmin, closedAt: new Date(closedAtTs).toISOString() });
         }
-
-        showToast(isClose ? "บันทึกและย้ายไปแถวปิดเคสแล้ว" : "บันทึกสำเร็จ", "ok");
-        closeCaseModal();
-        await fetchChats(true);
+        showToast(isClose ? "บันทึกและย้ายไปแถวปิดเคสแล้ว" : "บันทึกสำเร็จ", "ok"); closeCaseModal(); await fetchChats(true);
       } catch (err) { showToast(err.message, "error"); } finally { btnEl.disabled = false; }
     }
 
@@ -1721,8 +1050,7 @@
       btnEl.disabled = true;
       try {
         const res = await fetch(state.webAppUrl, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "autoAssignQueue", onlyToday: state.dateMode !== "all", token: authSession?.token || "" }) });
-        const json = JSON.parse(await res.text());
-        if (!json.ok) throw new Error(json.error || "จัดคิวไม่สำเร็จ");
+        const json = await res.json(); if (!json.ok) throw new Error(json.error || "จัดคิวไม่สำเร็จ");
         const moved = (json.assignedCount || 0) + (json.reassignedCount || 0);
         showToast(moved > 0 ? `จัดคิวสำเร็จ (ใหม่ ${json.assignedCount || 0} • ปรับสมดุล ${json.reassignedCount || 0} เคส)` : "คิวสมดุลอยู่แล้วครับ", "ok");
         await fetchChats(true);
@@ -1731,12 +1059,9 @@
 
     async function runDiagnostics() {
       if (!isValidUrl(state.webAppUrl)) return showToast("กรุณาตั้งค่า Web App URL ก่อนครับ", "warn");
-      const box = document.getElementById("diagBox");
-      box.classList.add("open");
-      box.innerHTML = `<span class="row-time">กำลังตรวจสอบระบบ...</span>`;
+      const box = document.getElementById("diagBox"); box.classList.add("open"); box.innerHTML = `<span class="row-time">กำลังตรวจสอบระบบ...</span>`;
       try {
-        const res = await fetch(`${state.webAppUrl}?action=diagnostics&t=${Date.now()}`);
-        const d = await res.json();
+        const d = await (await fetch(`${state.webAppUrl}?action=diagnostics&t=${Date.now()}`)).json();
         if (!d.ok) throw new Error(d.error || "ตรวจสอบไม่สำเร็จ");
         const dbg = d.lastWebhook ? `Webhook ล่าสุด: ${d.lastWebhook.time || "-"} | userId=${d.lastWebhook.userId || "-"} | sender=${d.lastWebhook.senderName || "-"} | apiCode=${d.lastWebhook.apiCode ?? "-"} | matched=${d.lastWebhook.matchedAdmin || "-"}` : "ยังไม่มีข้อมูล Webhook ล่าสุด";
         const issuesHtml = Array.isArray(d.issues) && d.issues.length ? d.issues.map(i => `<div class="diag-issue">• ${escapeHtml(i)}</div>`).join("") : `<div class="diag-ok">• ไม่พบข้อผิดพลาดในชีตหรือ Token</div>`;
@@ -1747,20 +1072,17 @@
     async function repairAdminsSheet() {
       if (!isValidUrl(state.webAppUrl)) return showToast("กรุณาตั้งค่า Web App URL ก่อนครับ", "warn");
       try {
-        const res = await fetch(state.webAppUrl, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "repairAdmins", token: authSession?.token || "" }) });
-        const json = await res.json();
+        const json = await (await fetch(state.webAppUrl, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "repairAdmins", token: authSession?.token || "" }) })).json();
         if (!json.ok) throw new Error(json.error || "ซ่อมไม่สำเร็จ");
         state.admins = json.admins || state.admins; state.allAdmins = json.allAdmins || state.allAdmins;
-        renderAdminOptions(); showToast("ซ่อมชีต Admins เรียบร้อย", "ok");
-        await runDiagnostics(); await fetchChats(true);
+        renderAdminOptions(); showToast("ซ่อมชีต Admins เรียบร้อย", "ok"); await runDiagnostics(); await fetchChats(true);
       } catch (err) { showToast(err.message, "error"); }
     }
 
     async function toggleAdminQueue(adminName, nextActive, btnEl) {
       btnEl.disabled = true;
       try {
-        const res = await fetch(state.webAppUrl, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "setAdminActive", adminName, active: Boolean(nextActive), token: authSession?.token || "" }) });
-        const json = await res.json();
+        const json = await (await fetch(state.webAppUrl, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "setAdminActive", adminName, active: Boolean(nextActive), token: authSession?.token || "" }) })).json();
         if (!json.ok) throw new Error(json.error);
         state.admins = json.admins || state.admins; state.allAdmins = json.allAdmins || state.allAdmins;
         renderAdminOptions(); renderAll();
@@ -1777,14 +1099,13 @@
     function renderAdminModalList() {
       document.getElementById("adminListBox").innerHTML = state.draftAdmins.map((admin, idx) => `<div class="admin-chip"><div class="admin-chip-top"><label><input type="checkbox" ${admin.active ? "checked" : ""} onchange="state.draftAdmins[${idx}].active = this.checked" /><input type="text" value="${escapeHtml(admin.name || "")}" oninput="state.draftAdmins[${idx}].name = this.value" /></label><button class="btn btn-danger btn-sm" type="button" onclick="state.draftAdmins.splice(${idx},1); renderAdminModalList();">ลบ</button></div><input type="text" value="${escapeHtml(admin.aliases || "")}" placeholder="ชื่อใน LINE หรือ U... (คั่นด้วยจุลภาค)" oninput="state.draftAdmins[${idx}].aliases = this.value" /></div>`).join("");
     }
-    function addAdminDraft() { const input = document.getElementById("inputNewAdmin"); const name = input.value.trim(); if (!name) return; state.draftAdmins.push({ name, active: true, aliases: "" }); input.value = ""; renderAdminModalList(); }
+    function addAdminDraft() { const input = document.getElementById("inputNewAdmin"), name = input.value.trim(); if (!name) return; state.draftAdmins.push({ name, active: true, aliases: "" }); input.value = ""; renderAdminModalList(); }
     async function saveAdminsToSheet() {
       const normalized = state.draftAdmins.map(a => ({ name: String(a.name || "").trim(), active: Boolean(a.active), aliases: String(a.aliases || "").trim() })).filter(a => a.name);
       if (!normalized.some(a => a.active)) return showToast("ต้องเปิดใช้งานอย่างน้อย 1 คน", "warn");
       const btn = document.getElementById("btnSaveAdmins"); btn.disabled = true;
       try {
-        const res = await fetch(state.webAppUrl, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "saveAdmins", admins: normalized, token: authSession?.token || "" }) });
-        const json = await res.json();
+        const json = await (await fetch(state.webAppUrl, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "saveAdmins", admins: normalized, token: authSession?.token || "" }) })).json();
         if (!json.ok) throw new Error(json.error);
         state.admins = json.admins || state.admins; state.allAdmins = json.allAdmins || normalized;
         renderAdminOptions(); closeAdminModal(); showToast("บันทึกสำเร็จ", "ok"); await fetchChats(true);
@@ -1794,92 +1115,102 @@
     function renderAutoReplyButton() { const btn = document.getElementById("btnAutoReply"); btn.textContent = state.autoReplyEnabled ? "Auto-Reply: ON" : "Auto-Reply: OFF"; btn.className = state.autoReplyEnabled ? "btn auto-on" : "btn auto-off"; }
     async function toggleAutoReply() {
       try {
-        const res = await fetch(state.webAppUrl, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "setAutoReply", enabled: !state.autoReplyEnabled, token: authSession?.token || "" }) });
-        const json = await res.json();
+        const json = await (await fetch(state.webAppUrl, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "setAutoReply", enabled: !state.autoReplyEnabled, token: authSession?.token || "" }) })).json();
         if (json.ok) { state.autoReplyEnabled = Boolean(json.autoReplyEnabled); renderAutoReplyButton(); }
       } catch (err) { showToast(err.message, "error"); }
     }
 
     function renderAdminOptions() {
-      const select = document.getElementById("globalAdminSelect");
-      const filterSelect = document.getElementById("adminFilterSelect");
+      const select = document.getElementById("globalAdminSelect"), filterSelect = document.getElementById("adminFilterSelect");
       const allNames = (state.allAdmins && state.allAdmins.length > 0) ? state.allAdmins.map(a => a.name) : state.admins;
       const preferred = authSession?.adminName || state.selectedAdmin;
       const current = preferred && allNames.includes(preferred) ? preferred : (state.admins[0] || allNames[0] || "");
       state.selectedAdmin = current;
       select.innerHTML = allNames.map(name => `<option value="${escapeHtml(name)}" ${name === current ? "selected" : ""}>${escapeHtml(name)}</option>`).join("");
-      const prevFilter = state.adminFilter;
-      const filterNames = [...new Set([...allNames, ...state.chats.map(c => c.assignedAdmin).filter(Boolean), ...state.chats.map(c => c.repliedBy).filter(Boolean)])];
+      const prevFilter = state.adminFilter, filterNames = [...new Set([...allNames, ...state.chats.map(c => c.assignedAdmin).filter(Boolean), ...state.chats.map(c => c.repliedBy).filter(Boolean)])];
       filterSelect.innerHTML = `<option value="all">แอดมินทั้งหมด</option>` + filterNames.map(name => `<option value="${escapeHtml(name)}" ${name === prevFilter ? "selected" : ""}>${escapeHtml(name)}</option>`).join("");
-      populateLoginAdminSelect();
-      syncAuthUi();
+      populateLoginAdminSelect(); syncAuthUi();
     }
-
     function saveSelectedAdmin() { state.selectedAdmin = document.getElementById("globalAdminSelect").value; localStorage.setItem("mt_admin_name", state.selectedAdmin); sendHeartbeat(); renderAll(); }
     function isValidUrl(url) { return typeof url === "string" && url.startsWith("https://script.google.com/") && url.endsWith("/exec"); }
 
     async function fetchChats(manual = false) {
-      const statusDot = document.getElementById("statusDot");
-      const lastUpdated = document.getElementById("lastUpdated");
+      if (isFetchingChats) return;
+      const statusDot = document.getElementById("statusDot"), lastUpdated = document.getElementById("lastUpdated");
       if (!isValidUrl(state.webAppUrl)) { statusDot.classList.add("offline"); lastUpdated.textContent = "กรุณาตั้งค่า URL"; return; }
+      isFetchingChats = true;
       try {
         if (manual) lastUpdated.textContent = "กำลังอัปเดต...";
+        const useIncremental = !manual && state.chats.length > 0 && state.lastRowIndex > 1;
+        const needCoverage = manual || !state.groupCoverage;
         const days = document.getElementById("covDaysSelect")?.value || 30;
-        const qs = new URLSearchParams({ action: "getChats", admin: state.selectedAdmin, mode: "wallboard", days: String(days), t: String(Date.now()) });
-        const res = await fetch(`${state.webAppUrl}?${qs.toString()}`);
-        const json = await res.json();
+        const qs = new URLSearchParams({
+          action: "getChats", admin: state.selectedAdmin, mode: "wallboard",
+          afterRow: String(useIncremental ? state.lastRowIndex : 1),
+          includeCoverage: needCoverage ? "1" : "0",
+          days: String(days), t: String(Date.now())
+        });
+        const json = await (await fetch(`${state.webAppUrl}?${qs.toString()}`)).json();
         if (!json.ok) throw new Error(json.error);
-        state.chats = Array.isArray(json.chats) ? json.chats : [];
+
+        const incoming = Array.isArray(json.chats) ? json.chats : [];
+        if (json.incremental) {
+          if (incoming.length > 0) {
+            const byId = new Map(state.chats.map(c => [String(c.id), c]));
+            incoming.forEach(c => byId.set(String(c.id), c));
+            state.chats = [...byId.values()].slice(-400);
+          }
+        } else {
+          state.chats = incoming;
+        }
+        if (typeof json.lastRowIndex === "number") state.lastRowIndex = json.lastRowIndex;
+
         if (Array.isArray(json.admins) && json.admins.length > 0) state.admins = json.admins;
         if (Array.isArray(json.allAdmins)) state.allAdmins = json.allAdmins;
         if (Array.isArray(json.onlineAdmins)) state.onlineAdmins = json.onlineAdmins;
         if (typeof json.autoReplyEnabled === "boolean") { state.autoReplyEnabled = json.autoReplyEnabled; renderAutoReplyButton(); }
         if (json.groupCoverage) { state.groupCoverage = json.groupCoverage; syncGroupCoverageButton(); }
+
         renderAdminOptions();
         statusDot.classList.remove("offline");
         lastUpdated.textContent = `อัปเดตล่าสุด ${new Date().toLocaleTimeString("th-TH")} (ทุก ${state.refreshSec} วิ)`;
         renderAll();
-      } catch (err) { statusDot.classList.add("offline"); lastUpdated.textContent = "เชื่อมต่อไม่สำเร็จ: " + err.message; }
+      } catch (err) {
+        statusDot.classList.add("offline");
+        lastUpdated.textContent = "เชื่อมต่อไม่สำเร็จ: " + err.message;
+      } finally {
+        isFetchingChats = false;
+      }
     }
 
     function openSettings() { document.getElementById("inputWebAppUrl").value = state.webAppUrl; document.getElementById("inputRefreshSec").value = state.refreshSec; document.getElementById("settingsModal").classList.add("open"); }
     function closeSettings() { document.getElementById("settingsModal").classList.remove("open"); }
     function saveSettings() {
-      const nextUrl = document.getElementById("inputWebAppUrl").value.trim();
-      const nextSec = Math.max(2, Math.min(60, Number(document.getElementById("inputRefreshSec").value) || 4));
+      const nextUrl = document.getElementById("inputWebAppUrl").value.trim(), nextSec = Math.max(2, Math.min(60, Number(document.getElementById("inputRefreshSec").value) || 2));
       if (!isValidUrl(nextUrl)) return showToast("URL ต้องขึ้นต้นด้วย https://script.google.com/ และลงท้ายด้วย /exec", "warn");
       state.webAppUrl = nextUrl; state.refreshSec = nextSec;
       localStorage.setItem("mt_webapp_url", nextUrl); localStorage.setItem("mt_refresh_sec", String(nextSec));
       closeSettings(); startPolling();
-      if (authSession?.token) fetchChats(true);
-      else fetchAdminListForLogin();
+      if (authSession?.token) fetchChats(true); else fetchAdminListForLogin();
     }
 
     function startPolling() {
       if (state.timerId) clearInterval(state.timerId);
       if (state.hbTimerId) clearInterval(state.hbTimerId);
       state.timerId = setInterval(() => {
-        if (!authSession?.token) return;
+        if (!authSession?.token || document.hidden) return;
         if (!document.querySelector(".modal-backdrop.open")) fetchChats(false);
       }, state.refreshSec * 1000);
       state.hbTimerId = setInterval(sendHeartbeat, 45000);
     }
 
     function init() {
-      document.addEventListener("keydown", e => {
-        if (e.key === "Escape" && document.getElementById("confirmModal").classList.contains("open")) {
-          resolveConfirmModal(false);
-        }
-      });
+      document.addEventListener("keydown", e => { if (e.key === "Escape" && document.getElementById("confirmModal").classList.contains("open")) resolveConfirmModal(false); });
+      document.addEventListener("visibilitychange", () => { if (!document.hidden && authSession?.token) fetchChats(true); });
       syncPanelToggles(); syncSlideControls(); syncDateFilterUi(); syncGroupCoverageButton(); syncSearchClearButton(); syncQueueModeUi();
       renderAdminOptions(); renderAutoReplyButton(); syncAuthUi();
       startAutoSlide(); startPolling();
-      if (authSession?.token) {
-        fetchChats(true);
-        sendHeartbeat();
-      } else {
-        fetchAdminListForLogin();
-      }
+      if (authSession?.token) { fetchChats(true); sendHeartbeat(); } else { fetchAdminListForLogin(); }
     }
 
     init();
