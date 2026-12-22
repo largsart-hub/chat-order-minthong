@@ -40,6 +40,13 @@
 
     main { width: 100%; max-width: 100%; margin: 0 auto; padding: 10px 12px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
 
+    body.tv-mode header,
+    body.tv-mode .toolbar { display: none; }
+    body.tv-mode main { padding-top: 10px; }
+    body.tv-mode .lane { min-height: calc(100vh - 150px); }
+    .tv-restore-btn { position: fixed; top: 10px; right: 12px; z-index: 60; display: none; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45); }
+    body.tv-mode .tv-restore-btn { display: inline-flex; align-items: center; gap: 6px; }
+
     .diag-box { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 14px; font-size: 0.92rem; display: none; flex-direction: column; gap: 4px; }
     .diag-box.open { display: flex; }
     .diag-issue { color: #fca5a5; }
@@ -122,6 +129,7 @@
     #badgeClosed.badge.closed, .lane-card.closed .badge.closed { background: var(--ok-bg); color: var(--ok); border: 1px solid rgba(16, 185, 129, 0.45); }
 
     .sidebar { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 11px; position: sticky; top: 64px; display: flex; flex-direction: column; gap: 8px; }
+    body.tv-mode .sidebar { top: 12px; }
     .sidebar h2 { font-size: 0.98rem; font-weight: 700; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
     .presence-list { display: flex; flex-direction: column; gap: 6px; max-height: 520px; overflow-y: auto; }
     .presence-row { background: #0b1220; border: 1px solid var(--border); border-radius: 9px; padding: 7px 9px; display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 0.88rem; }
@@ -151,6 +159,7 @@
     .admin-chip label input[type="checkbox"] { width: auto; }
 
     .toast-container { position: fixed; top: 68px; right: 20px; z-index: 120; display: flex; flex-direction: column; gap: 8px; max-width: 380px; }
+    body.tv-mode .toast-container { top: 52px; }
     .toast { background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--ok); border-radius: 10px; padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 0.94rem; }
     .toast.error { border-left-color: var(--danger); }
     .toast.warn { border-left-color: var(--warn); }
@@ -188,7 +197,7 @@
     @media print {
       @page { size: A4 landscape; margin: 10mm; }
       body { background: #ffffff !important; color: #0f172a !important; }
-      header, .controls, .toolbar, .workspace, .sidebar, .diag-box, .toast-container, .modal-backdrop, .bar-track { display: none !important; }
+      header, .controls, .toolbar, .tv-restore-btn, .workspace, .sidebar, .diag-box, .toast-container, .modal-backdrop, .bar-track { display: none !important; }
       main { padding: 0 !important; gap: 10px !important; }
       .kpi-grid { grid-template-columns: repeat(7, 1fr) !important; gap: 6px !important; }
       .kpi-card { background: #f8fafc !important; border: 1px solid #cbd5e1 !important; box-shadow: none !important; padding: 8px 10px !important; color: #0f172a !important; }
@@ -222,6 +231,7 @@
     <div class="controls">
       <span class="badge ok" id="authUserBadge" style="display:none;"></span>
       <button class="btn btn-sm" id="btnHome" type="button" onclick="resetToHome()">Home</button>
+      <button class="btn btn-sm" id="btnToggleTvMode" type="button" onclick="toggleTvMode()">ซ่อนแถบบน</button>
       <button class="btn btn-sm btn-primary" id="btnPrintReport" type="button" onclick="printReport()">พิมพ์รายงาน</button>
       <button class="btn" id="btnGroupCoverage" type="button" onclick="openGroupCoverageModal()">กลุ่ม 0/0</button>
       <button class="btn auto-off" id="btnAutoReply" type="button" onclick="toggleAutoReply()">Auto-Reply: OFF</button>
@@ -237,6 +247,8 @@
       <button class="btn btn-danger btn-sm" id="btnLogout" type="button" style="display:none;" onclick="logoutAdmin()">ออกจากระบบ</button>
     </div>
   </header>
+
+  <button class="btn btn-primary btn-sm tv-restore-btn" id="btnRestoreTvMode" type="button" onclick="toggleTvMode()">แสดงแถบบน</button>
 
   <div class="toast-container" id="toastContainer"></div>
 
@@ -470,6 +482,7 @@
       heartbeatEnabled: localStorage.getItem("mt_heartbeat") === "true",
       adminSummaryHidden: localStorage.getItem("mt_admin_summary_hidden") === "true",
       sidebarCollapsed: localStorage.getItem("mt_sidebar_collapsed") === "true",
+      tvMode: localStorage.getItem("mt_tv_mode") === "true",
       queueModeEnabled: localStorage.getItem("mt_queue_mode") === "true",
       adminFilter: "all", dealFilter: "all", dateMode: "today", selectedDate: getLocalTodayYmd(),
       laneFocus: "all", scope: "all", search: "", activeCaseKey: "", modalThreadOpen: true,
@@ -485,6 +498,18 @@
       onlineAdmins: [], draftAdmins: [], autoReplyEnabled: false, groupCoverage: null,
       timerId: null, hbTimerId: null, slideTimerId: null
     };
+
+    function syncTvMode() {
+      document.body.classList.toggle("tv-mode", state.tvMode);
+      const btn = document.getElementById("btnToggleTvMode");
+      if (btn) btn.classList.toggle("active", state.tvMode);
+    }
+    function toggleTvMode() {
+      state.tvMode = !state.tvMode;
+      localStorage.setItem("mt_tv_mode", String(state.tvMode));
+      syncTvMode();
+      showToast(state.tvMode ? "ซ่อน Header และ Toolbar แล้ว (กด Esc หรือปุ่มมุมขวาบนเพื่อคืน)" : "แสดงแถบบนกลับมาแล้ว", "ok");
+    }
 
     function syncQueueModeUi() {
       document.body.classList.toggle("queue-mode-off", !state.queueModeEnabled);
@@ -543,7 +568,7 @@
         state.selectedAdmin = json.adminName; state.heartbeatEnabled = true;
         localStorage.setItem("mt_admin_name", json.adminName); localStorage.setItem("mt_heartbeat", "true");
         document.getElementById("loginPasswordInput").value = "";
-        syncPanelToggles(); syncAuthUi(); renderAdminOptions();
+        syncPanelToggles(); syncTvMode(); syncAuthUi(); renderAdminOptions();
         showToast(`ยินดีต้อนรับ ${json.adminName}`, "ok");
         await fetchChats(true); sendHeartbeat();
       } catch (err) { errEl.textContent = err.message; } finally { btn.disabled = false; }
@@ -1269,9 +1294,15 @@
     }
 
     function init() {
-      document.addEventListener("keydown", e => { if (e.key === "Escape" && document.getElementById("confirmModal").classList.contains("open")) resolveConfirmModal(false); });
+      document.addEventListener("keydown", e => {
+        if (e.altKey && e.key.toLowerCase() === "t") { e.preventDefault(); toggleTvMode(); return; }
+        if (e.key === "Escape") {
+          if (document.getElementById("confirmModal").classList.contains("open")) { resolveConfirmModal(false); return; }
+          if (!document.querySelector(".modal-backdrop.open") && state.tvMode) toggleTvMode();
+        }
+      });
       document.addEventListener("visibilitychange", () => { if (!document.hidden && authSession?.token) fetchChats(true); });
-      syncPanelToggles(); syncSlideControls(); syncDateFilterUi(); syncGroupCoverageButton(); syncSearchClearButton(); syncQueueModeUi();
+      syncPanelToggles(); syncTvMode(); syncSlideControls(); syncDateFilterUi(); syncGroupCoverageButton(); syncSearchClearButton(); syncQueueModeUi();
       renderAdminOptions(); renderAutoReplyButton(); syncAuthUi();
       startAutoSlide(); startPolling();
       if (authSession?.token) { fetchChats(true); sendHeartbeat(); } else { fetchAdminListForLogin(); }
