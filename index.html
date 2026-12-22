@@ -730,6 +730,21 @@
       try { localStorage.setItem(STORAGE_CLOSED_KEY, JSON.stringify(closedCasesMap)); } catch (_) {}
     }
 
+    async function persistClosedCaseToSheet(payload) {
+      if (!isValidUrl(state.webAppUrl)) return false;
+      try {
+        const res = await fetch(state.webAppUrl, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "closeCase", ...payload, token: authSession?.token || "" })
+        });
+        const json = await res.json();
+        return Boolean(json && json.ok);
+      } catch (_) {
+        return false;
+      }
+    }
+
     function detectDealOutcome(text) {
       const t = String(text || "").trim();
       if (!t) return "";
@@ -1263,6 +1278,9 @@
             replyTime: chat.replyTime || "",
             replyMsg: chat.replyMsg || "",
             dealOutcome: "",
+            serverClosed: Boolean(chat.isClosed || chat.closedAt || chat.status === "ปิดเคส"),
+            serverClosedOutcome: String(chat.closedOutcome || chat.dealOutcome || "").trim(),
+            serverClosedAtTs: parseCaseTimeMs(chat.closedAt || chat.replyTime || "") || 0,
             ids: [chat.id],
             messages: [entry]
           });
@@ -1272,6 +1290,14 @@
           room.messages.push(entry);
           if (chat.targetLabel) room.targetLabel = chat.targetLabel;
           if (chat.assignedAdmin && chat.assignedAdmin !== "-") room.assignedAdmin = chat.assignedAdmin;
+          if (chat.isClosed || chat.closedAt || chat.status === "ปิดเคส") {
+            room.serverClosed = true;
+            const ts = parseCaseTimeMs(chat.closedAt || chat.replyTime || "") || 0;
+            if (ts >= room.serverClosedAtTs) {
+              room.serverClosedAtTs = ts;
+              room.serverClosedOutcome = String(chat.closedOutcome || chat.dealOutcome || room.serverClosedOutcome || "").trim();
+            }
+          }
 
           const curTs = parseCaseTimeMs(room.time) || 0;
           const nextTs = parseCaseTimeMs(chat.time) || 0;
@@ -1290,9 +1316,11 @@
         const closedRec = closedCasesMap[room.targetId];
         const hasPending = room.messages.some(m => m.status !== "ตอบแล้ว");
         const hasCloseCode = ALL_CLOSE_CODES.some(code => allReplies.includes(code));
+        const latestMsgTs = Math.max(...room.messages.map(m => parseCaseTimeMs(m.time) || 0));
 
-        if (closedRec && !hasPending) {
-          const latestMsgTs = Math.max(...room.messages.map(m => parseCaseTimeMs(m.time) || 0));
+        if (room.serverClosed && (!hasPending || room.serverClosedAtTs >= latestMsgTs)) {
+          room.status = "ปิดเคส";
+        } else if (closedRec && !hasPending) {
           room.status = latestMsgTs > (closedRec.closedAtTs || 0) ? "รอตอบ" : "ปิดเคส";
         } else if (!hasPending && hasCloseCode) {
           room.status = "ปิดเคส";
@@ -1300,7 +1328,7 @@
           room.status = hasPending ? "รอตอบ" : "ตอบแล้ว";
         }
 
-        room.dealOutcome = (closedRec && closedRec.outcome) || detected || "";
+        room.dealOutcome = room.serverClosedOutcome || (closedRec && closedRec.outcome) || detected || "";
         return room;
       });
 
@@ -1499,20 +1527,33 @@
       if (ta) { ta.value = code; ta.focus(); }
     }
 
-    function closeCaseDirect(targetId, idsEncoded, outcome) {
+    async function closeCaseDirect(targetId, idsEncoded, outcome) {
       let ids = []; try { ids = JSON.parse(decodeURIComponent(idsEncoded)); } catch (_) {}
       const code = outcome === "won" ? "/ขอบคุณครับ" : "/ของหมดครับ";
-      closedCasesMap[targetId] = {
-        outcome: outcome || "won",
-        code,
-        closedAtTs: Date.now(),
-        adminName: authSession?.adminName || state.selectedAdmin || "แอดมิน",
-        ids
-      };
+      const adminName = authSession?.adminName || state.selectedAdmin || "แอดมิน";
+      const closedAtTs = Date.now();
+      const record = { outcome: outcome || "won", code, closedAtTs, adminName, ids };
+
+      closedCasesMap[targetId] = record;
       saveClosedCases();
-      showToast(`ย้ายไปแถวปิดเคส (${outcome === "won" ? "ขายได้" : "ขายไม่ได้"}) แล้ว`, "ok");
+
+      const synced = await persistClosedCaseToSheet({
+        targetId,
+        outcome: record.outcome,
+        code,
+        ids,
+        adminName,
+        closedAt: new Date(closedAtTs).toISOString()
+      });
+
+      showToast(
+        synced
+          ? `ปิดเคส (${outcome === "won" ? "ขายได้" : "ขายไม่ได้"}) และซิงก์ลงชีตแล้ว`
+          : `ย้ายไปแถวปิดเคส (${outcome === "won" ? "ขายได้" : "ขายไม่ได้"}) แล้ว (รอซิงก์ชีต)`,
+        synced ? "ok" : "warn"
+      );
       closeCaseModal();
-      renderAll();
+      await fetchChats(true);
     }
 
     function toggleModalThread(groupKey) {
@@ -1608,14 +1649,33 @@
         const res = await fetch(state.webAppUrl, {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ action: "adminReply", ids, targetId, replyText: lineText, adminName: state.selectedAdmin, sendToLine, token: authSession?.token || "" })
+          body: JSON.stringify({
+            action: "adminReply",
+            ids,
+            targetId,
+            replyText: lineText,
+            adminName: state.selectedAdmin,
+            sendToLine,
+            closeCase: isClose,
+            dealOutcome: isClose ? (outcome || "won") : "",
+            token: authSession?.token || ""
+          })
         });
         const json = await res.json();
         if (!json.ok) throw new Error(json.error);
 
         if (isClose) {
-          closedCasesMap[targetId] = { outcome: outcome || "won", code: rawText, closedAtTs: Date.now(), adminName: state.selectedAdmin, ids };
+          const closedAtTs = Date.now();
+          closedCasesMap[targetId] = { outcome: outcome || "won", code: rawText, closedAtTs, adminName: state.selectedAdmin, ids };
           saveClosedCases();
+          await persistClosedCaseToSheet({
+            targetId,
+            outcome: outcome || "won",
+            code: rawText,
+            ids,
+            adminName: state.selectedAdmin,
+            closedAt: new Date(closedAtTs).toISOString()
+          });
         }
 
         showToast(isClose ? "บันทึกและย้ายไปแถวปิดเคสแล้ว" : "บันทึกสำเร็จ", "ok");
