@@ -91,7 +91,17 @@
     body.sidebar-collapsed .workspace { grid-template-columns: minmax(0, 1fr); }
     body.sidebar-collapsed .sidebar { display: none; }
 
-    .wall-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; align-items: start; }
+    .wall-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; align-items: start; transition: grid-template-columns 0.2s ease; }
+    body.closed-collapsed .wall-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) 56px; }
+    body.closed-collapsed .lane.lane-closed { padding: 9px 6px; min-height: calc(100vh - 255px); align-items: center; }
+    body.closed-collapsed .lane.lane-closed .lane-head { flex-direction: column; border-bottom: none; padding-bottom: 0; gap: 8px; }
+    body.closed-collapsed .lane.lane-closed .lane-head h3 { writing-mode: vertical-rl; font-size: 0.96rem; }
+    body.closed-collapsed .lane.lane-closed .lane-controls { flex-direction: column; gap: 6px; }
+    body.closed-collapsed .lane.lane-closed #pageClosed,
+    body.closed-collapsed .lane.lane-closed #prevClosed,
+    body.closed-collapsed .lane.lane-closed #nextClosed,
+    body.closed-collapsed .lane.lane-closed .lane-cards { display: none; }
+
     .lane { background: rgba(30, 41, 59, 0.55); border: 1px solid var(--border); border-radius: var(--radius); padding: 9px; display: flex; flex-direction: column; gap: 8px; min-width: 0; min-height: calc(100vh - 255px); }
     .lane.lane-new { border-top: 4px solid var(--warn); }
     .lane.lane-overdue { border-top: 4px solid var(--danger); }
@@ -115,16 +125,8 @@
     .lane-card.stale-30m { animation: stalePurpleRed 1.4s ease-in-out infinite; }
     .lane-card.stale-30m .badge { animation: staleBadgePurpleRed 1.4s ease-in-out infinite; }
     @keyframes stalePurpleRed {
-      0%, 100% {
-        border-color: #a855f7;
-        background: linear-gradient(180deg, rgba(168, 85, 247, 0.22), var(--surface) 65%);
-        box-shadow: 0 0 0 2px rgba(168, 85, 247, 0.42), 0 0 16px rgba(168, 85, 247, 0.24);
-      }
-      50% {
-        border-color: #ef4444;
-        background: linear-gradient(180deg, rgba(239, 68, 68, 0.24), var(--surface) 65%);
-        box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.55), 0 0 18px rgba(239, 68, 68, 0.30);
-      }
+      0%, 100% { border-color: #a855f7; background: linear-gradient(180deg, rgba(168, 85, 247, 0.22), var(--surface) 65%); box-shadow: 0 0 0 2px rgba(168, 85, 247, 0.42), 0 0 16px rgba(168, 85, 247, 0.24); }
+      50% { border-color: #ef4444; background: linear-gradient(180deg, rgba(239, 68, 68, 0.24), var(--surface) 65%); box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.55), 0 0 18px rgba(239, 68, 68, 0.30); }
     }
     @keyframes staleBadgePurpleRed {
       0%, 100% { background: rgba(168, 85, 247, 0.26); color: #f3e8ff; border: 1px solid rgba(192, 132, 252, 0.8); }
@@ -204,7 +206,6 @@
 
     .quick-close-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
     .quick-close-label { font-size: 0.86rem; color: var(--muted); }
-
     .print-report { display: none; }
 
     body.queue-mode-off #btnAutoAssign,
@@ -258,6 +259,7 @@
       <button class="btn auto-off" id="btnAutoReply" type="button" onclick="toggleAutoReply()">Auto-Reply: OFF</button>
       <button class="btn active" id="btnToggleSummary" type="button" onclick="toggleAdminSummary()">ซ่อนสรุป</button>
       <button class="btn active" id="btnToggleSidebar" type="button" onclick="toggleSidebarPanel()">ซ่อนทีม</button>
+      <button class="btn" id="btnToggleClosedLane" type="button" onclick="toggleClosedLane()">พับปิดเคส</button>
       <button class="btn auto-off" id="btnToggleQueueMode" type="button" onclick="toggleQueueMode()">ระบบคิว: OFF</button>
       <button class="btn btn-primary" id="btnAutoAssign" type="button" onclick="autoAssignQueue(this)">จัดคิว</button>
       <button class="btn" type="button" onclick="runDiagnostics()">ตรวจสอบระบบ</button>
@@ -270,7 +272,6 @@
   </header>
 
   <button class="btn btn-primary btn-sm tv-restore-btn" id="btnRestoreTvMode" type="button" onclick="toggleTvMode()">แสดงแถบบน</button>
-
   <div class="toast-container" id="toastContainer"></div>
 
   <main>
@@ -375,7 +376,16 @@
           <div class="lane-cards" id="laneDone"></div>
         </div>
         <div class="lane lane-closed">
-          <div class="lane-head"><h3>ปิดเคส</h3><div class="lane-controls"><span class="badge closed" id="badgeClosed">0 / 5</span><button class="btn btn-icon" id="prevClosed" type="button" onclick="stepLanePage('closed', -1)">‹</button><span class="lane-page-info" id="pageClosed">1/1</span><button class="btn btn-icon" id="nextClosed" type="button" onclick="stepLanePage('closed', 1)">›</button></div></div>
+          <div class="lane-head">
+            <h3>ปิดเคส</h3>
+            <div class="lane-controls">
+              <span class="badge closed" id="badgeClosed">0 / 5</span>
+              <button class="btn btn-icon" id="prevClosed" type="button" onclick="stepLanePage('closed', -1)">‹</button>
+              <span class="lane-page-info" id="pageClosed">1/1</span>
+              <button class="btn btn-icon" id="nextClosed" type="button" onclick="stepLanePage('closed', 1)">›</button>
+              <button class="btn btn-icon" id="btnLaneCollapseClosed" type="button" title="พับช่องปิดเคสไปทางขวา" onclick="toggleClosedLane()">›</button>
+            </div>
+          </div>
           <div class="lane-cards" id="laneClosed"></div>
         </div>
       </section>
@@ -487,7 +497,6 @@
     const LANE_LIMIT = 5;
     const BUMP_HIGHLIGHT_MS = 12000;
     const STORAGE_CLOSED_KEY = "mt_closed_cases_v1";
-    const STORAGE_QUOTE_KEY = "mt_waiting_quote_v1";
     const AUTH_SESSION_KEY = "mt_auth_session_v1";
 
     const CLOSE_CODES_WON = ["/ขอบคุณครับ", "/ขอบคุณค่ะ"];
@@ -495,30 +504,36 @@
     const ALL_CLOSE_CODES = [...CLOSE_CODES_WON, ...CLOSE_CODES_LOST];
 
     let closedCasesMap = loadClosedCases();
-    let waitingQuoteMap = loadWaitingQuotes();
     let authSession = loadAuthSession();
     let confirmModalResolver = null;
     let isFetchingChats = false;
     let audioCtx = null;
     let lastDropSoundAt = 0;
 
+    function readLocalStorageFlag(key, defaultValue) {
+      const raw = localStorage.getItem(key);
+      if (raw === null) return defaultValue;
+      return raw === "true";
+    }
+
     let state = {
       webAppUrl: localStorage.getItem("mt_webapp_url") || DEFAULT_WEB_APP_URL,
       refreshSec: Number(localStorage.getItem("mt_refresh_sec")) || 2,
       selectedAdmin: localStorage.getItem("mt_admin_name") || "",
-      heartbeatEnabled: localStorage.getItem("mt_heartbeat") === "true",
-      adminSummaryHidden: localStorage.getItem("mt_admin_summary_hidden") === "true",
-      sidebarCollapsed: localStorage.getItem("mt_sidebar_collapsed") === "true",
-      tvMode: localStorage.getItem("mt_tv_mode") === "true",
-      soundEnabled: localStorage.getItem("mt_sound_enabled") !== "false",
-      queueModeEnabled: localStorage.getItem("mt_queue_mode") === "true",
+      heartbeatEnabled: readLocalStorageFlag("mt_heartbeat", false),
+      adminSummaryHidden: readLocalStorageFlag("mt_admin_summary_hidden", false),
+      sidebarCollapsed: readLocalStorageFlag("mt_sidebar_collapsed", false),
+      closedCollapsed: readLocalStorageFlag("mt_closed_collapsed", false),
+      tvMode: readLocalStorageFlag("mt_tv_mode", false),
+      soundEnabled: readLocalStorageFlag("mt_sound_enabled", true),
+      queueModeEnabled: readLocalStorageFlag("mt_queue_mode", false),
       adminFilter: "all", dealFilter: "all", dateMode: "today", selectedDate: getLocalTodayYmd(),
       laneFocus: "all", scope: "all", search: "", activeCaseKey: "", modalThreadOpen: true,
       lanePages: { new: 0, overdue: 0, done: 0, closed: 0 },
       laneManualPageUntil: { new: 0, overdue: 0, done: 0, closed: 0 },
       bumpedTargets: {},
-      autoSlideEnabled: localStorage.getItem("mt_auto_slide") === "true",
-      slideLoop: localStorage.getItem("mt_slide_loop") !== "false",
+      autoSlideEnabled: readLocalStorageFlag("mt_auto_slide", false),
+      slideLoop: readLocalStorageFlag("mt_slide_loop", true),
       slideIntervalMs: Number(localStorage.getItem("mt_slide_speed")) || 5000,
       chats: [], lastRowIndex: 1, chatRev: "",
       admins: [...DEFAULT_ADMINS],
@@ -527,86 +542,41 @@
       timerId: null, hbTimerId: null, slideTimerId: null
     };
 
+    function syncClosedLane() {
+      document.body.classList.toggle("closed-collapsed", state.closedCollapsed);
+      const btnTop = document.getElementById("btnToggleClosedLane"), btnLane = document.getElementById("btnLaneCollapseClosed");
+      if (btnTop) { btnTop.textContent = state.closedCollapsed ? "กางปิดเคส" : "พับปิดเคส"; btnTop.classList.toggle("active", state.closedCollapsed); }
+      if (btnLane) { btnLane.textContent = state.closedCollapsed ? "‹" : "›"; btnLane.title = state.closedCollapsed ? "กางช่องปิดเคส" : "พับช่องปิดเคสไปทางขวา"; }
+    }
+    function toggleClosedLane() { state.closedCollapsed = !state.closedCollapsed; localStorage.setItem("mt_closed_collapsed", String(state.closedCollapsed)); syncClosedLane(); }
+
     function ensureAudioContext() {
-      const Ctx = window.AudioContext || window.webkitAudioContext;
-      if (!Ctx) return null;
+      const Ctx = window.AudioContext || window.webkitAudioContext; if (!Ctx) return null;
       if (!audioCtx) audioCtx = new Ctx();
       if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
       return audioCtx;
     }
-
     function playSingleDroplet(ctx, startTime, baseFreq = 680) {
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = "sine";
-      osc.frequency.setValueAtTime(baseFreq, startTime);
-      osc.frequency.exponentialRampToValueAtTime(baseFreq * 2.15, startTime + 0.085);
-
-      gain.gain.setValueAtTime(0.0001, startTime);
-      gain.gain.exponentialRampToValueAtTime(0.24, startTime + 0.012);
-      gain.gain.exponentialRampToValueAtTime(0.0001, startTime + 0.14);
-
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(startTime);
-      osc.stop(startTime + 0.16);
+      const osc = ctx.createOscillator(), gain = ctx.createGain();
+      osc.type = "sine"; osc.frequency.setValueAtTime(baseFreq, startTime); osc.frequency.exponentialRampToValueAtTime(baseFreq * 2.15, startTime + 0.085);
+      gain.gain.setValueAtTime(0.0001, startTime); gain.gain.exponentialRampToValueAtTime(0.24, startTime + 0.012); gain.gain.exponentialRampToValueAtTime(0.0001, startTime + 0.14);
+      osc.connect(gain); gain.connect(ctx.destination); osc.start(startTime); osc.stop(startTime + 0.16);
     }
-
     function playWaterDropTwice() {
       if (!state.soundEnabled) return;
-      const nowMs = Date.now();
-      if (nowMs - lastDropSoundAt < 1500) return;
-      const ctx = ensureAudioContext();
-      if (!ctx || ctx.state !== "running") return;
-      lastDropSoundAt = nowMs;
-      const t = ctx.currentTime + 0.02;
-      playSingleDroplet(ctx, t, 660);
-      playSingleDroplet(ctx, t + 0.19, 760);
+      const nowMs = Date.now(); if (nowMs - lastDropSoundAt < 1500) return;
+      const ctx = ensureAudioContext(); if (!ctx || ctx.state !== "running") return;
+      lastDropSoundAt = nowMs; const t = ctx.currentTime + 0.02;
+      playSingleDroplet(ctx, t, 660); playSingleDroplet(ctx, t + 0.19, 760);
     }
+    function syncSoundButton() { const btn = document.getElementById("btnToggleSound"); if (!btn) return; btn.textContent = state.soundEnabled ? "เสียง: ON" : "เสียง: OFF"; btn.className = state.soundEnabled ? "btn btn-sm auto-on" : "btn btn-sm auto-off"; }
+    function toggleSoundAlert() { state.soundEnabled = !state.soundEnabled; localStorage.setItem("mt_sound_enabled", String(state.soundEnabled)); syncSoundButton(); if (state.soundEnabled) { ensureAudioContext(); setTimeout(playWaterDropTwice, 80); showToast("เปิดเสียงแจ้งเตือนหยดน้ำ (ติ๋ง ติ๋ง) แล้ว", "ok"); } else showToast("ปิดเสียงแจ้งเตือนแล้ว", "warn"); }
 
-    function syncSoundButton() {
-      const btn = document.getElementById("btnToggleSound");
-      if (!btn) return;
-      btn.textContent = state.soundEnabled ? "เสียง: ON" : "เสียง: OFF";
-      btn.className = state.soundEnabled ? "btn btn-sm auto-on" : "btn btn-sm auto-off";
-    }
+    function syncTvMode() { document.body.classList.toggle("tv-mode", state.tvMode); const btn = document.getElementById("btnToggleTvMode"); if (btn) btn.classList.toggle("active", state.tvMode); }
+    function toggleTvMode() { state.tvMode = !state.tvMode; localStorage.setItem("mt_tv_mode", String(state.tvMode)); syncTvMode(); showToast(state.tvMode ? "ซ่อน Header และ Toolbar แล้ว" : "แสดงแถบบนกลับมาแล้ว", "ok"); }
 
-    function toggleSoundAlert() {
-      state.soundEnabled = !state.soundEnabled;
-      localStorage.setItem("mt_sound_enabled", String(state.soundEnabled));
-      syncSoundButton();
-      if (state.soundEnabled) {
-        ensureAudioContext();
-        setTimeout(playWaterDropTwice, 80);
-        showToast("เปิดเสียงแจ้งเตือนหยดน้ำ (ติ๋ง ติ๋ง) แล้ว", "ok");
-      } else {
-        showToast("ปิดเสียงแจ้งเตือนแล้ว", "warn");
-      }
-    }
-
-    function syncTvMode() {
-      document.body.classList.toggle("tv-mode", state.tvMode);
-      const btn = document.getElementById("btnToggleTvMode");
-      if (btn) btn.classList.toggle("active", state.tvMode);
-    }
-    function toggleTvMode() {
-      state.tvMode = !state.tvMode;
-      localStorage.setItem("mt_tv_mode", String(state.tvMode));
-      syncTvMode();
-      showToast(state.tvMode ? "ซ่อน Header และ Toolbar แล้ว (กด Esc หรือปุ่มมุมขวาบนเพื่อคืน)" : "แสดงแถบบนกลับมาแล้ว", "ok");
-    }
-
-    function syncQueueModeUi() {
-      document.body.classList.toggle("queue-mode-off", !state.queueModeEnabled);
-      const btn = document.getElementById("btnToggleQueueMode");
-      if (btn) { btn.textContent = state.queueModeEnabled ? "ระบบคิว: ON" : "ระบบคิว: OFF"; btn.className = state.queueModeEnabled ? "btn auto-on" : "btn auto-off"; }
-    }
-    function toggleQueueMode() {
-      state.queueModeEnabled = !state.queueModeEnabled;
-      localStorage.setItem("mt_queue_mode", String(state.queueModeEnabled));
-      syncQueueModeUi(); renderAll();
-      showToast(state.queueModeEnabled ? "เปิดระบบรันคิวแล้ว" : "ปิดระบบรันคิวแล้ว", state.queueModeEnabled ? "ok" : "warn");
-    }
+    function syncQueueModeUi() { document.body.classList.toggle("queue-mode-off", !state.queueModeEnabled); const btn = document.getElementById("btnToggleQueueMode"); if (btn) { btn.textContent = state.queueModeEnabled ? "ระบบคิว: ON" : "ระบบคิว: OFF"; btn.className = state.queueModeEnabled ? "btn auto-on" : "btn auto-off"; } }
+    function toggleQueueMode() { state.queueModeEnabled = !state.queueModeEnabled; localStorage.setItem("mt_queue_mode", String(state.queueModeEnabled)); syncQueueModeUi(); renderAll(); }
 
     function loadAuthSession() { try { const r = JSON.parse(localStorage.getItem(AUTH_SESSION_KEY) || "null"); return r && r.token ? r : null; } catch (_) { return null; } }
     function syncAuthUi() {
@@ -617,12 +587,10 @@
       if (btnLogout) btnLogout.style.display = loggedIn ? "inline-flex" : "none";
       const isAdmin = loggedIn && authSession.role === "admin";
       document.querySelectorAll('[onclick="openAdminModal()"], [onclick="repairAdminsSheet()"]').forEach(el => { el.style.display = isAdmin ? "" : "none"; });
-      const globalSel = document.getElementById("globalAdminSelect");
-      if (globalSel && loggedIn) globalSel.disabled = !isAdmin;
+      const globalSel = document.getElementById("globalAdminSelect"); if (globalSel && loggedIn) globalSel.disabled = !isAdmin;
     }
     function populateLoginAdminSelect() {
-      const sel = document.getElementById("loginAdminSelect");
-      if (!sel) return;
+      const sel = document.getElementById("loginAdminSelect"); if (!sel) return;
       const names = [...new Set([...(state.allAdmins || []).map(a => a.name), ...(state.admins || [])])];
       const preferred = state.selectedAdmin && names.includes(state.selectedAdmin) ? state.selectedAdmin : names[0];
       sel.innerHTML = names.map(n => `<option value="${escapeHtml(n)}" ${n === preferred ? "selected" : ""}>${escapeHtml(n)}</option>`).join("");
@@ -630,8 +598,7 @@
     async function fetchAdminListForLogin() {
       if (!isValidUrl(state.webAppUrl)) return;
       try {
-        const res = await fetch(`${state.webAppUrl}?action=getChats&mode=login&t=${Date.now()}`);
-        const json = await res.json();
+        const json = await (await fetch(`${state.webAppUrl}?action=getChats&mode=login&t=${Date.now()}`)).json();
         if (!json.ok) return;
         if (Array.isArray(json.admins) && json.admins.length > 0) state.admins = json.admins;
         if (Array.isArray(json.allAdmins) && json.allAdmins.length > 0) state.allAdmins = json.allAdmins;
@@ -646,15 +613,14 @@
       if (!adminName || !password) { errEl.textContent = "กรุณาเลือกแอดมินและกรอกรหัสผ่าน"; return; }
       btn.disabled = true;
       try {
-        const res = await fetch(state.webAppUrl, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "login", adminName, password, setupIfMissing }) });
-        const json = await res.json();
+        const json = await (await fetch(state.webAppUrl, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "login", adminName, password, setupIfMissing }) })).json();
         if (!json.ok) throw new Error(json.error || "เข้าสู่ระบบไม่สำเร็จ");
         authSession = { token: json.token, adminName: json.adminName, role: json.role || "staff" };
         localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(authSession));
         state.selectedAdmin = json.adminName; state.heartbeatEnabled = true;
         localStorage.setItem("mt_admin_name", json.adminName); localStorage.setItem("mt_heartbeat", "true");
         document.getElementById("loginPasswordInput").value = "";
-        syncPanelToggles(); syncTvMode(); syncSoundButton(); syncAuthUi(); renderAdminOptions();
+        syncPanelToggles(); syncTvMode(); syncClosedLane(); syncSoundButton(); syncAuthUi(); renderAdminOptions();
         showToast(`ยินดีต้อนรับ ${json.adminName}`, "ok");
         await fetchChats(true); sendHeartbeat();
       } catch (err) { errEl.textContent = err.message; } finally { btn.disabled = false; }
@@ -677,10 +643,7 @@
         document.getElementById("confirmModal").classList.add("open");
       });
     }
-    function resolveConfirmModal(result) {
-      document.getElementById("confirmModal").classList.remove("open");
-      if (confirmModalResolver) { const fn = confirmModalResolver; confirmModalResolver = null; fn(Boolean(result)); }
-    }
+    function resolveConfirmModal(result) { document.getElementById("confirmModal").classList.remove("open"); if (confirmModalResolver) { const fn = confirmModalResolver; confirmModalResolver = null; fn(Boolean(result)); } }
 
     function loadClosedCases() { try { return JSON.parse(localStorage.getItem(STORAGE_CLOSED_KEY) || "{}"); } catch (_) { return {}; } }
     function saveClosedCases() { try { localStorage.setItem(STORAGE_CLOSED_KEY, JSON.stringify(closedCasesMap)); } catch (_) {} }
@@ -692,22 +655,47 @@
       } catch (_) { return false; }
     }
 
-    function loadWaitingQuotes() { try { return JSON.parse(localStorage.getItem(STORAGE_QUOTE_KEY) || "{}"); } catch (_) { return {}; } }
-    function saveWaitingQuotes() { try { localStorage.setItem(STORAGE_QUOTE_KEY, JSON.stringify(waitingQuoteMap)); } catch (_) {} }
+    function applyLocalRoomStatus(targetId, ids, status, replyMsg, adminName) {
+      const idSet = new Set((ids || []).map(String)), tidKey = String(targetId || "").trim().toLowerCase();
+      const nowHm = new Date().toLocaleTimeString("th-TH", { hour12: false }).slice(0, 5);
+      state.chats = state.chats.map(c => {
+        const match = (tidKey && String(c.targetId || "").trim().toLowerCase() === tidKey) || idSet.has(String(c.id));
+        if (!match) return c;
+        return {
+          ...c,
+          status,
+          isClosed: false,
+          closedAt: "",
+          closedOutcome: "",
+          waitingQuote: true,
+          replyMsg: replyMsg || c.replyMsg || "รอเสนอราคา",
+          repliedBy: adminName || c.repliedBy || state.selectedAdmin || "แอดมิน",
+          replyTime: nowHm
+        };
+      });
+    }
+
     async function persistWaitingQuoteToSheet(payload) {
       if (!isValidUrl(state.webAppUrl)) return false;
       try {
-        const res = await fetch(state.webAppUrl, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "setWaitingQuote", ...payload, token: authSession?.token || "" }) });
+        const res = await fetch(state.webAppUrl, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "setWaitingQuote", markWaitingQuote: true, ...payload, token: authSession?.token || "" })
+        });
         return Boolean((await res.json())?.ok);
       } catch (_) { return false; }
     }
 
     function detectDealOutcome(text) {
-      const t = String(text || "").trim();
-      if (!t) return "";
+      const t = String(text || "").trim(); if (!t) return "";
       if (CLOSE_CODES_WON.some(c => t.includes(c)) || t.includes("ขอบคุณครับ") || t.includes("ขอบคุณค่ะ")) return "won";
       if (CLOSE_CODES_LOST.some(c => t.includes(c)) || t.includes("ของหมด") || t.includes("ไม่มีของ") || t.includes("ไม่มีข้อมูล") || t.includes("ไม่มีการ์ด")) return "lost";
       return "";
+    }
+    function isWaitingQuoteRoom(room) {
+      if (room.waitingQuote || room.isWaitingQuote) return true;
+      return (room.messages || []).map(m => String(m.replyMsg || "")).join("\n").includes("รอเสนอราคา");
     }
     function isCloseCodeReply(text) { const t = String(text || "").trim(); return ALL_CLOSE_CODES.some(c => t === c || t.startsWith(c + " ") || t.startsWith(c + "\n")); }
     function stripLeadingSlashCommand(text) {
@@ -722,20 +710,16 @@
     function getLocalTodayYmd() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; }
     function parseCaseTimeMs(timeStr) {
       if (!timeStr) return NaN;
-      const raw = String(timeStr).trim();
-      const iso = Date.parse(raw.includes("T") ? raw : raw.replace(" ", "T"));
+      const raw = String(timeStr).trim(), iso = Date.parse(raw.includes("T") ? raw : raw.replace(" ", "T"));
       if (!Number.isNaN(iso)) return iso;
       const hm = raw.match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?$/);
       if (hm) { const now = new Date(); return new Date(now.getFullYear(), now.getMonth(), now.getDate(), Number(hm[1]), Number(hm[2]), Number(hm[3] || 0)).getTime(); }
       return NaN;
     }
     function extractDateYmd(timeStr) {
-      const m = String(timeStr || "").trim().match(/^(\d{4}-\d{2}-\d{2})/);
-      if (m) return m[1];
-      const ts = parseCaseTimeMs(timeStr);
-      if (Number.isNaN(ts)) return "";
-      const d = new Date(ts);
-      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      const m = String(timeStr || "").trim().match(/^(\d{4}-\d{2}-\d{2})/); if (m) return m[1];
+      const ts = parseCaseTimeMs(timeStr); if (Number.isNaN(ts)) return "";
+      const d = new Date(ts); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
     }
     function getEffectiveDateYmd() { return state.dateMode === "all" ? "" : (state.dateMode === "date" && state.selectedDate ? state.selectedDate : getLocalTodayYmd()); }
 
@@ -760,21 +744,14 @@
     function toggleAutoSlide() { state.autoSlideEnabled = !state.autoSlideEnabled; localStorage.setItem("mt_auto_slide", String(state.autoSlideEnabled)); syncSlideControls(); startAutoSlide(); }
     function toggleSlideLoop() { state.slideLoop = !state.slideLoop; localStorage.setItem("mt_slide_loop", String(state.slideLoop)); syncSlideControls(); }
     function setSlideSpeed(ms) { state.slideIntervalMs = Number(ms) || 5000; localStorage.setItem("mt_slide_speed", String(state.slideIntervalMs)); startAutoSlide(); }
-    function stepLanePage(laneKey, delta) {
-      state.lanePages[laneKey] = Math.max(0, (state.lanePages[laneKey] || 0) + delta);
-      state.laneManualPageUntil[laneKey] = Date.now() + 10000;
-      renderAll();
-    }
+    function stepLanePage(laneKey, delta) { state.lanePages[laneKey] = Math.max(0, (state.lanePages[laneKey] || 0) + delta); state.laneManualPageUntil[laneKey] = Date.now() + 10000; renderAll(); }
 
     function markBumpedTargets(chats, laneHint = "") {
       const now = Date.now();
       chats.forEach(c => {
-        const tid = String(c.targetId || "").trim();
-        if (!tid) return;
+        const tid = String(c.targetId || "").trim(); if (!tid) return;
         state.bumpedTargets[tid] = now + BUMP_HIGHLIGHT_MS;
-        if (!state.autoSlideEnabled && laneHint && now > (state.laneManualPageUntil[laneHint] || 0)) {
-          state.lanePages[laneHint] = 0;
-        }
+        if (!state.autoSlideEnabled && laneHint && now > (state.laneManualPageUntil[laneHint] || 0)) state.lanePages[laneHint] = 0;
       });
       Object.keys(state.bumpedTargets).forEach(k => { if (state.bumpedTargets[k] <= now) delete state.bumpedTargets[k]; });
     }
@@ -834,16 +811,11 @@
     async function refreshGroupCoverage(days = 30) {
       if (!isValidUrl(state.webAppUrl)) return;
       try {
-        const res = await fetch(`${state.webAppUrl}?action=getGroupCoverage&days=${encodeURIComponent(days)}&t=${Date.now()}`);
-        const json = await res.json();
+        const json = await (await fetch(`${state.webAppUrl}?action=getGroupCoverage&days=${encodeURIComponent(days)}&t=${Date.now()}`)).json();
         if (json && json.ok) { state.groupCoverage = json; syncGroupCoverageButton(); renderGroupCoverageModal(); }
       } catch (_) {}
     }
-    function openGroupCoverageModal() {
-      document.getElementById("groupCoverageModal").classList.add("open");
-      populateCoverageRegionOptions(); renderGroupCoverageModal();
-      refreshGroupCoverage(document.getElementById("covDaysSelect")?.value || 30);
-    }
+    function openGroupCoverageModal() { document.getElementById("groupCoverageModal").classList.add("open"); populateCoverageRegionOptions(); renderGroupCoverageModal(); refreshGroupCoverage(document.getElementById("covDaysSelect")?.value || 30); }
     function closeGroupCoverageModal() { document.getElementById("groupCoverageModal").classList.remove("open"); }
     function populateCoverageRegionOptions() {
       const sel = document.getElementById("covRegionFilter"); if (!sel) return;
@@ -855,7 +827,6 @@
       if (!groupId) return;
       const inp = document.getElementById("searchInput"); if (inp) { inp.value = groupId; setSearch(groupId); }
       syncSearchClearButton(); setDatePreset("all"); closeGroupCoverageModal();
-      showToast(`กรอง Wallboard ตาม GroupID ${groupId.slice(0, 10)}...`, "ok");
     }
     function renderGroupCoverageModal() {
       const cov = state.groupCoverage; if (!cov) return;
@@ -892,9 +863,8 @@
       if (modalOpen || (active && (active.tagName === "INPUT" || active.tagName === "TEXTAREA"))) return;
       const counts = getCurrentLaneCounts(); let movedAny = false;
       ["new", "overdue", "done", "closed"].forEach(key => {
-        const totalPages = Math.max(1, Math.ceil((counts[key] || 0) / LANE_LIMIT));
+        const totalPages = Math.max(1, Math.ceil((counts[key] || 0) / LANE_LIMIT)), cur = state.lanePages[key] || 0;
         if (totalPages <= 1) { state.lanePages[key] = 0; return; }
-        const cur = state.lanePages[key] || 0;
         if (cur + 1 < totalPages) { state.lanePages[key] = cur + 1; movedAny = true; }
         else if (state.slideLoop) { state.lanePages[key] = 0; movedAny = true; }
       });
@@ -917,8 +887,7 @@
     function escapeHtml(str) { const div = document.createElement("div"); div.textContent = String(str || ""); return div.innerHTML; }
     function showToast(message, type = "ok", durationMs = 3000) {
       const container = document.getElementById("toastContainer"), toast = document.createElement("div");
-      toast.className = `toast ${type}`;
-      toast.innerHTML = `<span>${escapeHtml(message)}</span><button class="toast-close" type="button">×</button>`;
+      toast.className = `toast ${type}`; toast.innerHTML = `<span>${escapeHtml(message)}</span><button class="toast-close" type="button">×</button>`;
       toast.querySelector(".toast-close").addEventListener("click", () => toast.remove());
       container.appendChild(toast); if (durationMs > 0) setTimeout(() => toast.remove(), durationMs);
     }
@@ -941,8 +910,7 @@
     function getDoneIdleInfo(card) {
       if (!card || card.status !== "ตอบแล้ว") return { isStale: false, idleMin: 0 };
       const tMsg = parseCaseTimeMs(card.time), tReply = parseCaseTimeMs(card.replyTime);
-      const quoteTs = waitingQuoteMap[card.targetId]?.markedAtTs || 0;
-      const latestTs = Math.max(Number.isNaN(tMsg) ? 0 : tMsg, Number.isNaN(tReply) ? 0 : tReply, quoteTs);
+      const latestTs = Math.max(Number.isNaN(tMsg) ? 0 : tMsg, Number.isNaN(tReply) ? 0 : tReply);
       if (!latestTs) return { isStale: false, idleMin: 0 };
       const idleMs = Math.max(0, Date.now() - latestTs);
       return { isStale: idleMs >= STALE_DONE_THRESHOLD_MS, idleMin: Math.floor(idleMs / 60000) };
@@ -964,18 +932,14 @@
     function sortCardsForLane(cards, laneKey) {
       const now = Date.now();
       return cards.slice().sort((a, b) => {
-        const aBump = (state.bumpedTargets[a.targetId] || 0) > now ? 1 : 0;
-        const bBump = (state.bumpedTargets[b.targetId] || 0) > now ? 1 : 0;
+        const aBump = (state.bumpedTargets[a.targetId] || 0) > now ? 1 : 0, bBump = (state.bumpedTargets[b.targetId] || 0) > now ? 1 : 0;
         if (aBump !== bBump) return bBump - aBump;
         if (laneKey === "done") {
-          const aStale = getDoneIdleInfo(a).isStale ? 1 : 0;
-          const bStale = getDoneIdleInfo(b).isStale ? 1 : 0;
+          const aStale = getDoneIdleInfo(a).isStale ? 1 : 0, bStale = getDoneIdleInfo(b).isStale ? 1 : 0;
           if (aStale !== bStale) return bStale - aStale;
         }
-        const aTs = parseCaseTimeMs(a.time) || 0;
-        const bTs = parseCaseTimeMs(b.time) || 0;
-        if (laneKey === "overdue") return aTs - bTs;
-        return bTs - aTs;
+        const aTs = parseCaseTimeMs(a.time) || 0, bTs = parseCaseTimeMs(b.time) || 0;
+        return laneKey === "overdue" ? aTs - bTs : bTs - aTs;
       });
     }
 
@@ -989,6 +953,7 @@
             groupKey: "ROOM_" + targetId, targetId, targetLabel: chat.targetLabel || "", status: entry.status,
             assignedAdmin: chat.assignedAdmin || "-", repliedBy: chat.repliedBy || "", time: chat.time,
             replyTime: chat.replyTime || "", replyMsg: chat.replyMsg || "", dealOutcome: "", quotePending: false,
+            waitingQuote: Boolean(chat.waitingQuote || chat.isWaitingQuote),
             serverClosed: Boolean(chat.isClosed || chat.closedAt || chat.status === "ปิดเคส"),
             serverClosedOutcome: String(chat.closedOutcome || chat.dealOutcome || "").trim(),
             serverClosedAtTs: parseCaseTimeMs(chat.closedAt || chat.replyTime || "") || 0,
@@ -999,6 +964,7 @@
           room.ids.push(chat.id); room.messages.push(entry);
           if (chat.targetLabel) room.targetLabel = chat.targetLabel;
           if (chat.assignedAdmin && chat.assignedAdmin !== "-") room.assignedAdmin = chat.assignedAdmin;
+          if (chat.waitingQuote || chat.isWaitingQuote) room.waitingQuote = true;
           if (chat.isClosed || chat.closedAt || chat.status === "ปิดเคส") {
             room.serverClosed = true;
             const ts = parseCaseTimeMs(chat.closedAt || chat.replyTime || "") || 0;
@@ -1015,19 +981,19 @@
 
       return [...byTarget.values()].map(room => {
         const allReplies = room.messages.map(m => m.replyMsg).filter(Boolean).join("\n");
-        const detected = detectDealOutcome(allReplies), closedRec = closedCasesMap[room.targetId], quoteRec = waitingQuoteMap[room.targetId];
+        const detected = detectDealOutcome(allReplies), closedRec = closedCasesMap[room.targetId];
         const hasPending = room.messages.some(m => m.status !== "ตอบแล้ว"), hasCloseCode = ALL_CLOSE_CODES.some(code => allReplies.includes(code));
         const latestMsgTs = Math.max(...room.messages.map(m => parseCaseTimeMs(m.time) || 0));
-        const isWaitingQuote = Boolean(quoteRec && latestMsgTs <= (quoteRec.markedAtTs || 0));
+        const isWaitingQuote = isWaitingQuoteRoom(room);
         room.quotePending = isWaitingQuote;
 
-        if (room.serverClosed && (!hasPending || room.serverClosedAtTs >= latestMsgTs)) room.status = "ปิดเคส";
+        if (isWaitingQuote && !hasPending) room.status = "ตอบแล้ว";
+        else if (room.serverClosed && (!hasPending || room.serverClosedAtTs >= latestMsgTs)) room.status = "ปิดเคส";
         else if (closedRec && !hasPending) room.status = latestMsgTs > (closedRec.closedAtTs || 0) ? "รอตอบ" : "ปิดเคส";
-        else if (isWaitingQuote) room.status = "ตอบแล้ว";
         else if (!hasPending && hasCloseCode) room.status = "ปิดเคส";
         else room.status = hasPending ? "รอตอบ" : "ตอบแล้ว";
 
-        room.dealOutcome = room.serverClosedOutcome || (closedRec && closedRec.outcome) || detected || "";
+        room.dealOutcome = isWaitingQuote ? "" : (room.serverClosedOutcome || (closedRec && closedRec.outcome) || detected || "");
         return room;
       });
     }
@@ -1081,18 +1047,14 @@
       if (prevBtn) prevBtn.disabled = page <= 0;
       if (nextBtn) nextBtn.disabled = page >= totalPages - 1;
 
-      const now = Date.now();
-      const slice = sorted.slice(page * LANE_LIMIT, page * LANE_LIMIT + LANE_LIMIT);
+      const now = Date.now(), slice = sorted.slice(page * LANE_LIMIT, page * LANE_LIMIT + LANE_LIMIT);
       const html = slice.map(card => {
         const color = getCardColorState(card), lastMsg = card.messages[card.messages.length - 1]?.text || "";
         const actualReplier = (card.repliedBy || "").trim(), assigned = (card.assignedAdmin || "-").trim(), isPending = card.status === "รอตอบ";
         const isSwitched = !isPending && actualReplier && assigned && assigned !== "-" && actualReplier !== assigned;
-        const quoteAdmin = waitingQuoteMap[card.targetId]?.adminName || "";
-        const queueText = isPending ? `คิว: ${assigned}` : (card.quotePending ? `รอเสนอราคา: ${actualReplier || quoteAdmin || assigned}` : `ตอบ: ${actualReplier || assigned}`);
+        const queueText = isPending ? `คิว: ${assigned}` : (card.quotePending ? `รอเสนอราคา: ${actualReplier || assigned}` : `ตอบ: ${actualReplier || assigned}`);
         const switchedText = (state.queueModeEnabled && isSwitched) ? ` (คิวเดิม: ${escapeHtml(assigned)})` : "";
-        const isBumped = (state.bumpedTargets[card.targetId] || 0) > now;
-        const doneIdle = getDoneIdleInfo(card);
-        const isStaleDone = variant === "done" && doneIdle.isStale;
+        const isBumped = (state.bumpedTargets[card.targetId] || 0) > now, doneIdle = getDoneIdleInfo(card), isStaleDone = variant === "done" && doneIdle.isStale;
         const badgeCls = isBumped ? "live" : (isStaleDone ? "closed" : color.badgeCls);
         const badgeText = isBumped ? "ใหม่ล่าสุด" : (isStaleDone ? `${color.label} • เงียบ ${doneIdle.idleMin}น.` : color.label);
         return `<div class="lane-card ${variant} ${isBumped ? "bumped" : ""} ${isStaleDone ? "stale-30m" : ""}" onclick="openCaseModal('${escapeHtml(card.groupKey)}')"><div class="card-top"><div class="card-title">${escapeHtml(formatTargetTitle(card.targetLabel, card.targetId))}</div><span class="badge ${badgeCls}">${escapeHtml(badgeText)}</span></div><div class="card-msg">${card.messages.length > 1 ? `[${card.messages.length}] ` : ""}${escapeHtml(lastMsg)}</div><div class="card-foot"><span class="queue-pill ${isPending ? "is-pending-queue" : ""} ${isSwitched && state.queueModeEnabled ? "switched" : ""}">${escapeHtml(queueText)}${switchedText}</span><span>${escapeHtml(formatShortTime(card.time))}</span></div></div>`;
@@ -1113,8 +1075,7 @@
     }
 
     function buildModalThreadHtml(card) {
-      const tid = String((card && card.targetId) || "").trim();
-      if (!tid) return `<div class="line-date-divider">ไม่พบ TargetId</div>`;
+      const tid = String((card && card.targetId) || "").trim(); if (!tid) return `<div class="line-date-divider">ไม่พบ TargetId</div>`;
       const rows = (state.chats || []).filter(c => String(c.targetId || "").trim() === tid).slice().sort((a, b) => (parseCaseTimeMs(a.time) || 0) - (parseCaseTimeMs(b.time) || 0) || String(a.id || "").localeCompare(String(b.id || "")));
       if (!rows.length) return `<div class="line-date-divider">ไม่พบประวัติการสนทนา</div>`;
       const roomTitle = formatTargetTitle(card.targetLabel, tid), timeline = [], seenReplies = new Set();
@@ -1146,18 +1107,18 @@
 
     async function markWaitingQuoteDirect(targetId, idsEncoded) {
       let ids = []; try { ids = JSON.parse(decodeURIComponent(idsEncoded)); } catch (_) {}
-      const adminName = authSession?.adminName || state.selectedAdmin || "แอดมิน", markedAtTs = Date.now();
+      const adminName = authSession?.adminName || state.selectedAdmin || "แอดมิน", markedAtIso = new Date().toISOString();
       if (closedCasesMap[targetId]) { delete closedCasesMap[targetId]; saveClosedCases(); }
-      waitingQuoteMap[targetId] = { markedAtTs, adminName, ids }; saveWaitingQuotes();
-      const synced = await persistWaitingQuoteToSheet({ targetId, ids, adminName, markedAt: new Date(markedAtTs).toISOString() });
-      showToast(synced ? "ย้ายไปเลน 'ตอบแล้ว' (รอเสนอราคา) และซิงก์ชีตแล้ว" : "ย้ายไปเลน 'ตอบแล้ว' (รอเสนอราคา) แล้ว", synced ? "ok" : "warn");
-      closeCaseModal(); renderAll(); fetchChats(false);
+      applyLocalRoomStatus(targetId, ids, "ตอบแล้ว", "รอเสนอราคา", adminName);
+      renderAll(); closeCaseModal();
+      const synced = await persistWaitingQuoteToSheet({ targetId, ids, adminName, status: "ตอบแล้ว", markedAt: markedAtIso });
+      showToast(synced ? "ย้ายไป 'ตอบแล้ว' (รอเสนอราคา) และซิงก์แล้ว" : "ย้ายไป 'ตอบแล้ว' แล้ว (รอซิงก์ชีต)", synced ? "ok" : "warn");
+      await fetchChats(true);
     }
 
     async function closeCaseDirect(targetId, idsEncoded, outcome) {
       let ids = []; try { ids = JSON.parse(decodeURIComponent(idsEncoded)); } catch (_) {}
       const code = outcome === "won" ? "/ขอบคุณครับ" : "/ของหมดครับ", adminName = authSession?.adminName || state.selectedAdmin || "แอดมิน", closedAtTs = Date.now();
-      if (waitingQuoteMap[targetId]) { delete waitingQuoteMap[targetId]; saveWaitingQuotes(); }
       closedCasesMap[targetId] = { outcome: outcome || "won", code, closedAtTs, adminName, ids }; saveClosedCases();
       const synced = await persistClosedCaseToSheet({ targetId, outcome: outcome || "won", code, ids, adminName, closedAt: new Date(closedAtTs).toISOString() });
       showToast(synced ? `ปิดเคส (${outcome === "won" ? "ขายได้" : "ขายไม่ได้"}) และซิงก์ลงชีตแล้ว` : `ย้ายไปแถวปิดเคสแล้ว (รอซิงก์ชีต)`, synced ? "ok" : "warn");
@@ -1231,7 +1192,6 @@
       try {
         const res = await fetch(state.webAppUrl, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "adminReply", ids, targetId, replyText: lineText, adminName: state.selectedAdmin, sendToLine, closeCase: isClose, dealOutcome: isClose ? (outcome || "won") : "", token: authSession?.token || "" }) });
         if (!(await res.json()).ok) throw new Error("บันทึกไม่สำเร็จ");
-        if (waitingQuoteMap[targetId]) { delete waitingQuoteMap[targetId]; saveWaitingQuotes(); }
         if (isClose) {
           const closedAtTs = Date.now();
           closedCasesMap[targetId] = { outcome: outcome || "won", code: rawText, closedAtTs, adminName: state.selectedAdmin, ids }; saveClosedCases();
@@ -1245,8 +1205,8 @@
       if (!isValidUrl(state.webAppUrl)) return showToast("กรุณาตั้งค่า Web App URL ก่อนครับ", "warn");
       btnEl.disabled = true;
       try {
-        const res = await fetch(state.webAppUrl, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "autoAssignQueue", onlyToday: state.dateMode !== "all", token: authSession?.token || "" }) });
-        const json = await res.json(); if (!json.ok) throw new Error(json.error || "จัดคิวไม่สำเร็จ");
+        const json = await (await fetch(state.webAppUrl, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "autoAssignQueue", onlyToday: state.dateMode !== "all", token: authSession?.token || "" }) })).json();
+        if (!json.ok) throw new Error(json.error || "จัดคิวไม่สำเร็จ");
         const moved = (json.assignedCount || 0) + (json.reassignedCount || 0);
         showToast(moved > 0 ? `จัดคิวสำเร็จ (ใหม่ ${json.assignedCount || 0} • ปรับสมดุล ${json.reassignedCount || 0} เคส)` : "คิวสมดุลอยู่แล้วครับ", "ok");
         await fetchChats(true);
@@ -1259,9 +1219,8 @@
       try {
         const d = await (await fetch(`${state.webAppUrl}?action=diagnostics&t=${Date.now()}`)).json();
         if (!d.ok) throw new Error(d.error || "ตรวจสอบไม่สำเร็จ");
-        const dbg = d.lastWebhook ? `Webhook ล่าสุด: ${d.lastWebhook.time || "-"} | userId=${d.lastWebhook.userId || "-"} | sender=${d.lastWebhook.senderName || "-"} | apiCode=${d.lastWebhook.apiCode ?? "-"} | matched=${d.lastWebhook.matchedAdmin || "-"}` : "ยังไม่มีข้อมูล Webhook ล่าสุด";
         const issuesHtml = Array.isArray(d.issues) && d.issues.length ? d.issues.map(i => `<div class="diag-issue">• ${escapeHtml(i)}</div>`).join("") : `<div class="diag-ok">• ไม่พบข้อผิดพลาดในชีตหรือ Token</div>`;
-        box.innerHTML = `<div><strong>รอตอบ:</strong> ${d.pendingCount ?? 0} | <strong>ตอบแล้วแต่ไร้ผู้ตอบ:</strong> ${d.repliedWithoutBy ?? 0} | <strong>Token:</strong> ${d.hasToken ? "พร้อม" : "ขาด"}</div><div class="row-time">${escapeHtml(dbg)}</div>${issuesHtml}`;
+        box.innerHTML = `<div><strong>รอตอบ:</strong> ${d.pendingCount ?? 0} | <strong>ตอบแล้วแต่ไร้ผู้ตอบ:</strong> ${d.repliedWithoutBy ?? 0} | <strong>Token:</strong> ${d.hasToken ? "พร้อม" : "ขาด"}</div>${issuesHtml}`;
       } catch (err) { box.innerHTML = `<div class="diag-issue">ตรวจสอบไม่สำเร็จ: ${escapeHtml(err.message)}</div>`; }
     }
 
@@ -1343,18 +1302,14 @@
         const qs = new URLSearchParams({
           action: "getChats", admin: state.selectedAdmin, mode: "wallboard",
           afterRow: String(useIncremental ? state.lastRowIndex : 1),
-          includeCoverage: needCoverage ? "1" : "0",
-          days: String(days), t: String(Date.now())
+          includeCoverage: needCoverage ? "1" : "0", days: String(days), t: String(Date.now())
         });
         let json = await (await fetch(`${state.webAppUrl}?${qs.toString()}`)).json();
         if (!json.ok) throw new Error(json.error);
 
         const revChanged = Boolean(json.chatRev && state.chatRev && json.chatRev !== state.chatRev);
         if (useIncremental && revChanged) {
-          const fullQs = new URLSearchParams({
-            action: "getChats", admin: state.selectedAdmin, mode: "wallboard",
-            afterRow: "1", includeCoverage: "0", days: String(days), t: String(Date.now())
-          });
+          const fullQs = new URLSearchParams({ action: "getChats", admin: state.selectedAdmin, mode: "wallboard", afterRow: "1", includeCoverage: "0", days: String(days), t: String(Date.now()) });
           const fullJson = await (await fetch(`${state.webAppUrl}?${fullQs.toString()}`)).json();
           if (fullJson && fullJson.ok) json = fullJson;
         }
@@ -1375,15 +1330,9 @@
         } else {
           if (hadPrev && revChanged) {
             const prevById = new Map(state.chats.map(c => [String(c.id), c]));
-            const changed = incoming.filter(c => {
-              const p = prevById.get(String(c.id));
-              return !p || p.status !== c.status || p.replyMsg !== c.replyMsg || p.assignedAdmin !== c.assignedAdmin;
-            });
+            const changed = incoming.filter(c => { const p = prevById.get(String(c.id)); return !p || p.status !== c.status || p.replyMsg !== c.replyMsg || p.assignedAdmin !== c.assignedAdmin; });
             const brandNewPending = incoming.filter(c => !prevById.has(String(c.id)) && c.status !== "ตอบแล้ว" && c.status !== "ปิดเคส");
-            if (changed.length > 0) {
-              const laneGuess = brandNewPending.length > 0 ? "new" : (changed[0].status === "ปิดเคส" ? "closed" : (changed[0].status === "ตอบแล้ว" ? "done" : "overdue"));
-              markBumpedTargets(changed, laneGuess);
-            }
+            if (changed.length > 0) markBumpedTargets(changed, brandNewPending.length > 0 ? "new" : (changed[0].status === "ปิดเคส" ? "closed" : (changed[0].status === "ตอบแล้ว" ? "done" : "overdue")));
             if (brandNewPending.length > 0) playWaterDropTwice();
           }
           state.chats = incoming;
@@ -1391,7 +1340,6 @@
 
         if (typeof json.lastRowIndex === "number") state.lastRowIndex = json.lastRowIndex;
         if (typeof json.chatRev === "string" && json.chatRev) state.chatRev = json.chatRev;
-
         if (Array.isArray(json.admins) && json.admins.length > 0) state.admins = json.admins;
         if (Array.isArray(json.allAdmins)) state.allAdmins = json.allAdmins;
         if (Array.isArray(json.onlineAdmins)) state.onlineAdmins = json.onlineAdmins;
@@ -1405,9 +1353,7 @@
       } catch (err) {
         statusDot.classList.add("offline");
         lastUpdated.textContent = "เชื่อมต่อไม่สำเร็จ: " + err.message;
-      } finally {
-        isFetchingChats = false;
-      }
+      } finally { isFetchingChats = false; }
     }
 
     function openSettings() { document.getElementById("inputWebAppUrl").value = state.webAppUrl; document.getElementById("inputRefreshSec").value = state.refreshSec; document.getElementById("settingsModal").classList.add("open"); }
@@ -1424,10 +1370,7 @@
     function startPolling() {
       if (state.timerId) clearInterval(state.timerId);
       if (state.hbTimerId) clearInterval(state.hbTimerId);
-      state.timerId = setInterval(() => {
-        if (!authSession?.token || document.hidden) return;
-        if (!document.querySelector(".modal-backdrop.open")) fetchChats(false);
-      }, state.refreshSec * 1000);
+      state.timerId = setInterval(() => { if (!authSession?.token || document.hidden) return; if (!document.querySelector(".modal-backdrop.open")) fetchChats(false); }, state.refreshSec * 1000);
       state.hbTimerId = setInterval(sendHeartbeat, 45000);
     }
 
@@ -1442,7 +1385,7 @@
         }
       });
       document.addEventListener("visibilitychange", () => { if (!document.hidden && authSession?.token) fetchChats(true); });
-      syncPanelToggles(); syncTvMode(); syncSoundButton(); syncSlideControls(); syncDateFilterUi(); syncGroupCoverageButton(); syncSearchClearButton(); syncQueueModeUi();
+      syncPanelToggles(); syncTvMode(); syncClosedLane(); syncSoundButton(); syncSlideControls(); syncDateFilterUi(); syncGroupCoverageButton(); syncSearchClearButton(); syncQueueModeUi();
       renderAdminOptions(); renderAutoReplyButton(); syncAuthUi();
       startAutoSlide(); startPolling();
       if (authSession?.token) { fetchChats(true); sendHeartbeat(); } else { fetchAdminListForLogin(); }
