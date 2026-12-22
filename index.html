@@ -175,6 +175,11 @@
 
     .print-report { display: none; }
 
+    /* ซ่อนส่วนระบบคิวทั้งหมดเมื่อปิดโหมดคิว */
+    body.queue-mode-off #btnAutoAssign,
+    body.queue-mode-off .queue-only,
+    body.queue-mode-off .queue-pill.is-pending-queue { display: none !important; }
+
     @media (max-width: 1360px) {
       .workspace { grid-template-columns: minmax(0, 1fr) 210px; }
       .wall-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -230,6 +235,7 @@
       <button class="btn auto-off" id="btnAutoReply" type="button" onclick="toggleAutoReply()">Auto-Reply: OFF</button>
       <button class="btn active" id="btnToggleSummary" type="button" onclick="toggleAdminSummary()">ซ่อนสรุป</button>
       <button class="btn active" id="btnToggleSidebar" type="button" onclick="toggleSidebarPanel()">ซ่อนทีม</button>
+      <button class="btn auto-off" id="btnToggleQueueMode" type="button" onclick="toggleQueueMode()">ระบบคิว: OFF</button>
       <button class="btn btn-primary" id="btnAutoAssign" type="button" onclick="autoAssignQueue(this)">จัดคิว</button>
       <button class="btn" type="button" onclick="runDiagnostics()">ตรวจสอบระบบ</button>
       <button class="btn" type="button" onclick="repairAdminsSheet()">ซ่อม Admins</button>
@@ -554,6 +560,7 @@
       heartbeatEnabled: localStorage.getItem("mt_heartbeat") === "true",
       adminSummaryHidden: localStorage.getItem("mt_admin_summary_hidden") === "true",
       sidebarCollapsed: localStorage.getItem("mt_sidebar_collapsed") === "true",
+      queueModeEnabled: localStorage.getItem("mt_queue_mode") === "true",
       adminFilter: "all",
       dealFilter: "all",
       dateMode: "today",
@@ -578,6 +585,23 @@
       hbTimerId: null,
       slideTimerId: null
     };
+
+    function syncQueueModeUi() {
+      document.body.classList.toggle("queue-mode-off", !state.queueModeEnabled);
+      const btn = document.getElementById("btnToggleQueueMode");
+      if (btn) {
+        btn.textContent = state.queueModeEnabled ? "ระบบคิว: ON" : "ระบบคิว: OFF";
+        btn.className = state.queueModeEnabled ? "btn auto-on" : "btn auto-off";
+      }
+    }
+
+    function toggleQueueMode() {
+      state.queueModeEnabled = !state.queueModeEnabled;
+      localStorage.setItem("mt_queue_mode", String(state.queueModeEnabled));
+      syncQueueModeUi();
+      renderAll();
+      showToast(state.queueModeEnabled ? "เปิดระบบรันคิวแล้ว" : "ปิดระบบรันคิวแล้ว", state.queueModeEnabled ? "ok" : "warn");
+    }
 
     function loadAuthSession() {
       try {
@@ -910,7 +934,9 @@
         const color = getCardColorState(card);
         const lastMsg = card.messages[card.messages.length - 1]?.text || "-";
         const replyText = card.replyMsg ? ` / ตอบ: ${card.replyMsg}` : "";
-        const owner = card.status === "รอตอบ" ? `คิว: ${card.assignedAdmin || "-"}` : `ตอบ: ${card.repliedBy || card.assignedAdmin || "-"}`;
+        const owner = card.status === "รอตอบ"
+          ? (state.queueModeEnabled ? `คิว: ${card.assignedAdmin || "-"}` : "-")
+          : `ตอบ: ${card.repliedBy || card.assignedAdmin || "-"}`;
         return `
           <tr>
             <td>${idx + 1}</td>
@@ -1409,8 +1435,10 @@
         const lastMsg = card.messages[card.messages.length - 1]?.text || "";
         const actualReplier = (card.repliedBy || "").trim();
         const assigned = (card.assignedAdmin || "-").trim();
-        const isSwitched = card.status !== "รอตอบ" && actualReplier && assigned && assigned !== "-" && actualReplier !== assigned;
-        const queueText = card.status === "รอตอบ" ? `คิว: ${assigned}` : `ตอบ: ${actualReplier || assigned}`;
+        const isPending = card.status === "รอตอบ";
+        const isSwitched = !isPending && actualReplier && assigned && assigned !== "-" && actualReplier !== assigned;
+        const queueText = isPending ? `คิว: ${assigned}` : `ตอบ: ${actualReplier || assigned}`;
+        const switchedText = (state.queueModeEnabled && isSwitched) ? ` (คิวเดิม: ${escapeHtml(assigned)})` : "";
         return `
           <div class="lane-card ${variant}" onclick="openCaseModal('${escapeHtml(card.groupKey)}')">
             <div class="card-top">
@@ -1419,7 +1447,7 @@
             </div>
             <div class="card-msg">${card.messages.length > 1 ? `[${card.messages.length}] ` : ""}${escapeHtml(lastMsg)}</div>
             <div class="card-foot">
-              <span class="queue-pill ${isSwitched ? "switched" : ""}">${escapeHtml(queueText)}${isSwitched ? ` (คิวเดิม: ${escapeHtml(assigned)})` : ""}</span>
+              <span class="queue-pill ${isPending ? "is-pending-queue" : ""} ${isSwitched && state.queueModeEnabled ? "switched" : ""}">${escapeHtml(queueText)}${switchedText}</span>
               <span>${escapeHtml(formatShortTime(card.time))}</span>
             </div>
           </div>
@@ -1507,7 +1535,7 @@
         if (msg.side === "customer") {
           html += `<div class="line-msg-row is-customer"><div class="line-avatar">${escapeHtml(initial)}</div><div class="line-msg-col"><div class="line-sender-name">${escapeHtml(msg.sender)}</div><div class="line-bubble-wrap"><div class="line-bubble">${escapeHtml(msg.text)}</div><div class="line-msg-meta">${escapeHtml(shortTime)}</div></div></div></div>`;
         } else {
-          const sub = msg.switchedFrom ? ` (สลับจาก ${msg.switchedFrom})` : "";
+          const sub = (state.queueModeEnabled && msg.switchedFrom) ? ` (สลับจาก ${msg.switchedFrom})` : "";
           html += `<div class="line-msg-row is-admin"><div class="line-msg-col"><div class="line-sender-name">ตอบโดย ${escapeHtml(msg.sender)}${escapeHtml(sub)}</div><div class="line-bubble-wrap"><div class="line-bubble">${escapeHtml(msg.text)}</div><div class="line-msg-meta">อ่านแล้ว<br>${escapeHtml(shortTime)}</div></div></div></div>`;
         }
       });
@@ -1581,10 +1609,12 @@
       const actualReplier = String(card.repliedBy || "").trim();
       const assigned = String(card.assignedAdmin || "-").trim();
       const isSwitched = card.status !== "รอตอบ" && actualReplier && assigned !== "-" && actualReplier !== assigned;
+      const queueHeaderInfo = state.queueModeEnabled ? ` • คิว: ${escapeHtml(assigned)}` : "";
+      const switchedHeaderInfo = (state.queueModeEnabled && isSwitched) ? " (สลับคิว)" : "";
 
       document.getElementById("caseModalBody").innerHTML = `
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-          <span class="row-time">ID: ${escapeHtml(card.targetId || "-")} • คิว: ${escapeHtml(assigned)}${card.status !== "รอตอบ" ? ` • ตอบจริง: <strong>${escapeHtml(actualReplier || assigned)}</strong>${isSwitched ? " (สลับคิว)" : ""}` : ""}</span>
+          <span class="row-time">ID: ${escapeHtml(card.targetId || "-")}${queueHeaderInfo}${card.status !== "รอตอบ" ? ` • ตอบจริง: <strong>${escapeHtml(actualReplier || assigned)}</strong>${switchedHeaderInfo}` : ""}</span>
           <button class="btn btn-sm" id="btnModalThread" type="button" onclick="toggleModalThread('${escapeHtml(card.groupKey)}')">ซ่อนประวัติการสนทนา</button>
         </div>
         <div id="modalThreadBox" style="display:flex; flex-direction:column;">${buildModalThreadHtml(card)}</div>
@@ -1595,8 +1625,10 @@
         <textarea id="modalReplyText" rows="2" placeholder="พิมพ์คำตอบ หรือใส่โค้ดปิดเคส เช่น /ขอบคุณครับ, /ของหมดครับ..."></textarea>
         <div class="modal-footer">
           <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
-            <select id="modalAssignSelect">${assignOptions}</select>
-            <button class="btn btn-sm" type="button" onclick="reassignFromModal('${idsJson}', this)">เปลี่ยนคิว</button>
+            <span class="queue-only" style="display:inline-flex; gap:6px; align-items:center;">
+              <select id="modalAssignSelect">${assignOptions}</select>
+              <button class="btn btn-sm" type="button" onclick="reassignFromModal('${idsJson}', this)">เปลี่ยนคิว</button>
+            </span>
             <button class="btn btn-sm btn-closed" type="button" onclick="closeCaseDirect('${escapeHtml(card.targetId)}', '${idsJson}', 'won')">ปิดเคส (ขายได้)</button>
             <button class="btn btn-sm btn-closed" type="button" onclick="closeCaseDirect('${escapeHtml(card.targetId)}', '${idsJson}', 'lost')">ปิดเคส (ขายไม่ได้)</button>
           </div>
@@ -1839,7 +1871,7 @@
           resolveConfirmModal(false);
         }
       });
-      syncPanelToggles(); syncSlideControls(); syncDateFilterUi(); syncGroupCoverageButton(); syncSearchClearButton();
+      syncPanelToggles(); syncSlideControls(); syncDateFilterUi(); syncGroupCoverageButton(); syncSearchClearButton(); syncQueueModeUi();
       renderAdminOptions(); renderAutoReplyButton(); syncAuthUi();
       startAutoSlide(); startPolling();
       if (authSession?.token) {
