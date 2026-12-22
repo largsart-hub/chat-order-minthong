@@ -916,7 +916,12 @@
       return { isStale: idleMs >= STALE_DONE_THRESHOLD_MS, idleMin: Math.floor(idleMs / 60000) };
     }
     function getCardColorState(card) {
-      if (card.status === "ปิดเคส") return { lane: "closed", badgeCls: "closed", label: card.dealOutcome === "won" ? "ขายได้" : (card.dealOutcome === "lost" ? "ขายไม่ได้" : "ปิดเคส"), isOverdue: false };
+      if (card.status === "ปิดเคส") {
+  const label = card.dealOutcome === "won"
+    ? "ขายได้"
+    : (card.dealOutcome === "lost" ? "ขายไม่ได้" : "ปิดเคส");
+  return { lane: "closed", badgeCls: "closed", label, isOverdue: false };
+}
       if (card.status === "ตอบแล้ว") return { lane: "done", badgeCls: "ok", label: card.quotePending ? "รอเสนอราคา" : "ตอบแล้ว", isOverdue: false };
       const { elapsedMs, elapsedMin } = getElapsedMinutes(card);
       return elapsedMs >= OVERDUE_THRESHOLD_MS ? { lane: "overdue", badgeCls: "danger", label: `เกิน 5 นาที (${elapsedMin}น.)`, isOverdue: true } : { lane: "new", badgeCls: "warn", label: elapsedMin > 0 ? `มาใหม่ (${elapsedMin}น.)` : "มาใหม่", isOverdue: false };
@@ -1117,13 +1122,63 @@
     }
 
     async function closeCaseDirect(targetId, idsEncoded, outcome) {
-      let ids = []; try { ids = JSON.parse(decodeURIComponent(idsEncoded)); } catch (_) {}
-      const code = outcome === "won" ? "/ขอบคุณครับ" : "/ของหมดครับ", adminName = authSession?.adminName || state.selectedAdmin || "แอดมิน", closedAtTs = Date.now();
-      closedCasesMap[targetId] = { outcome: outcome || "won", code, closedAtTs, adminName, ids }; saveClosedCases();
-      const synced = await persistClosedCaseToSheet({ targetId, outcome: outcome || "won", code, ids, adminName, closedAt: new Date(closedAtTs).toISOString() });
-      showToast(synced ? `ปิดเคส (${outcome === "won" ? "ขายได้" : "ขายไม่ได้"}) และซิงก์ลงชีตแล้ว` : `ย้ายไปแถวปิดเคสแล้ว (รอซิงก์ชีต)`, synced ? "ok" : "warn");
-      closeCaseModal(); await fetchChats(true);
-    }
+  let ids = [];
+  try { ids = JSON.parse(decodeURIComponent(idsEncoded)); } catch (_) {}
+
+  const normalizedOutcome = (outcome === "ended" || outcome === "lost") ? outcome : "won";
+  const code = normalizedOutcome === "ended"
+    ? "จบการสนทนา"
+    : (normalizedOutcome === "won" ? "/ขอบคุณครับ" : "/ของหมดครับ");
+  const adminName = authSession?.adminName || state.selectedAdmin || "แอดมิน";
+  const closedAtTs = Date.now();
+
+  closedCasesMap[targetId] = {
+    outcome: normalizedOutcome,
+    code,
+    closedAtTs,
+    adminName,
+    ids
+  };
+  saveClosedCases();
+
+  // อัปเดตสถานะใน state ทันทีก่อนซิงก์
+  const idSet = new Set(ids.map(String));
+  const tidKey = String(targetId || "").trim().toLowerCase();
+  state.chats = state.chats.map(c => {
+    const match = (tidKey && String(c.targetId || "").trim().toLowerCase() === tidKey) || idSet.has(String(c.id));
+    if (!match) return c;
+    return {
+      ...c,
+      status: "ปิดเคส",
+      isClosed: true,
+      waitingQuote: false,
+      closedOutcome: normalizedOutcome,
+      closedAt: new Date(closedAtTs).toISOString(),
+      replyMsg: c.replyMsg || code,
+      repliedBy: adminName
+    };
+  });
+  renderAll();
+  closeCaseModal();
+
+  const synced = await persistClosedCaseToSheet({
+    targetId,
+    outcome: normalizedOutcome,
+    code,
+    ids,
+    adminName,
+    closedAt: new Date(closedAtTs).toISOString()
+  });
+
+  const label = normalizedOutcome === "ended"
+    ? "จบการสนทนา"
+    : (normalizedOutcome === "won" ? "ขายได้" : "ขายไม่ได้");
+  showToast(
+    synced ? `ย้ายไปปิดเคส (${label}) และซิงก์แล้ว` : `ย้ายไปปิดเคส (${label}) แล้ว (รอซิงก์ชีต)`,
+    synced ? "ok" : "warn"
+  );
+  await fetchChats(true);
+}
 
     function toggleModalThread(groupKey) {
       state.modalThreadOpen = !state.modalThreadOpen;
@@ -1158,6 +1213,7 @@
             <button class="btn btn-sm btn-closed" type="button" onclick="closeCaseDirect('${escapeHtml(card.targetId)}', '${idsJson}', 'won')">ปิดเคส (ขายได้)</button>
             <button class="btn btn-sm btn-closed" type="button" onclick="closeCaseDirect('${escapeHtml(card.targetId)}', '${idsJson}', 'lost')">ปิดเคส (ขายไม่ได้)</button>
             <button class="btn btn-sm btn-quote" type="button" onclick="markWaitingQuoteDirect('${escapeHtml(card.targetId)}', '${idsJson}')">รอเสนอราคา</button>
+            <button class="btn btn-sm" type="button" onclick="closeCaseDirect('${escapeHtml(card.targetId)}', '${idsJson}', 'ended')">จบการสนทนา</button>
           </div>
           <div style="display:flex; gap:8px;">
             <button class="btn btn-sm" type="button" onclick="replyFromModal('${escapeHtml(card.targetId)}', '${idsJson}', this, false)">บันทึกไม่ส่ง LINE</button>
