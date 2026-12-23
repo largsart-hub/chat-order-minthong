@@ -91,7 +91,6 @@
     body.sidebar-collapsed .workspace { grid-template-columns: minmax(0, 1fr); }
     body.sidebar-collapsed .sidebar { display: none; }
 
-    /* 4 เลนหลัก: รอตอบ (มาใหม่/เกิน 5 นาที) | ตอบแล้ว/กำลังดำเนินการ | รอการตัดสินใจ/เสนอราคา | ปิดเคส */
     .wall-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; align-items: start; transition: grid-template-columns 0.2s ease; }
     body.closed-collapsed .wall-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) 56px; }
     body.closed-collapsed .lane.lane-closed { padding: 9px 6px; min-height: calc(100vh - 255px); align-items: center; }
@@ -123,20 +122,11 @@
     .lane-card.bumped { border-color: #38bdf8; box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.45), 0 0 18px rgba(56, 189, 248, 0.22); animation: cardPulse 1.1s ease-in-out 3; }
     @keyframes cardPulse { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
 
-    /* ข้อ 1: เกิน 5 นาที ยังไม่มีคนตอบ -> กระพริบสลับเหลือง-แดง */
     .lane-card.overdue-blink { animation: overdueYellowRed 1.2s ease-in-out infinite; }
     .lane-card.overdue-blink .badge { animation: overdueBadgeYellowRed 1.2s ease-in-out infinite; }
     @keyframes overdueYellowRed {
-      0%, 100% {
-        border-color: #f59e0b;
-        background: linear-gradient(180deg, rgba(245, 158, 11, 0.24), var(--surface) 65%);
-        box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.48), 0 0 16px rgba(245, 158, 11, 0.24);
-      }
-      50% {
-        border-color: #ef4444;
-        background: linear-gradient(180deg, rgba(239, 68, 68, 0.26), var(--surface) 65%);
-        box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.58), 0 0 18px rgba(239, 68, 68, 0.30);
-      }
+      0%, 100% { border-color: #f59e0b; background: linear-gradient(180deg, rgba(245, 158, 11, 0.24), var(--surface) 65%); box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.48), 0 0 16px rgba(245, 158, 11, 0.24); }
+      50% { border-color: #ef4444; background: linear-gradient(180deg, rgba(239, 68, 68, 0.26), var(--surface) 65%); box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.58), 0 0 18px rgba(239, 68, 68, 0.30); }
     }
     @keyframes overdueBadgeYellowRed {
       0%, 100% { background: rgba(245, 158, 11, 0.28); color: #fef3c7; border: 1px solid rgba(251, 191, 36, 0.85); }
@@ -505,7 +495,6 @@
     const STORAGE_CLOSED_KEY = "mt_closed_cases_v1";
     const AUTH_SESSION_KEY = "mt_auth_session_v1";
 
-    // คีย์เวิร์ดตามโจทย์ใหม่ (ไม่สนครับ/ค่ะ)
     const QUOTE_KEYWORDS = ["เสนอราคา", "ราคา", "ใบเสนอราคา", "แจ้งราคา", "บาท", "แวท", "vat", "ลด", "เนท", "net"];
     const PROGRESS_KEYWORDS = ["เช็คสินค้าซักครู่", "เตรียมสินค้าซักครู่", "รุ่นไหน", "เบอร์อะไร", "ขอเลขพาร์ท", "เช็คซักครู่", "ขนาดเท่าไหร่", "ขอขนาด", "เช็กสต๊อก", "เช็คของ", "เช็คให้", "เช็คพาร์ท", "เทียบของ", "เทียบเบอร์", "ขอรูป", "เทียบขนาด", "ขอตัวอย่าง"];
     const WON_KEYWORDS = ["ขอบคุณ", "จัดส่งให้ครับ", "จัดส่งให้ค่ะ", "จัดส่งให้", "จัดส่งเรียบร้อย", "ส่งของให้แล้ว", "ส่งแล้วครับ", "รับยอด", "โอนแล้ว", "ออกบิล"];
@@ -553,6 +542,15 @@
       timerId: null, hbTimerId: null, slideTimerId: null
     };
 
+    function escapeHtml(s) {
+      return String(s ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
     function normalizeThaiMatch(text) {
       return String(text || "")
         .replace(/(ครับ|ค่ะ|คะ|นะ|จ้า|จ๊ะ|เลย|ครับผม)/g, "")
@@ -586,6 +584,45 @@
       if (t.includes("รอเสนอราคา") || includesAnyKeyword(t, QUOTE_KEYWORDS)) return "quote";
       if (includesAnyKeyword(t, PROGRESS_KEYWORDS)) return "done";
       return "done";
+    }
+
+    function parseCaseTimeMs(timeStr) {
+      if (!timeStr) return NaN;
+      const raw = String(timeStr).trim();
+      if (/^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2}$/.test(raw)) {
+        const t = Date.parse(raw.replace(" ", "T") + "+07:00");
+        return Number.isNaN(t) ? NaN : t;
+      }
+      if (/^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}$/.test(raw)) {
+        const t = Date.parse(raw.replace(" ", "T") + ":00+07:00");
+        return Number.isNaN(t) ? NaN : t;
+      }
+      const iso = Date.parse(raw.includes("T") ? raw : raw.replace(" ", "T"));
+      if (!Number.isNaN(iso)) return iso;
+      const hm = raw.match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?$/);
+      if (hm) {
+        const now = new Date();
+        return new Date(now.getFullYear(), now.getMonth(), now.getDate(), Number(hm[1]), Number(hm[2]), Number(hm[3] || 0)).getTime();
+      }
+      return NaN;
+    }
+
+    function getLocalTodayYmd() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+
+    function extractDateYmd(timeStr) {
+      const m = String(timeStr || "").trim().match(/^(\d{4}-\d{2}-\d{2})/);
+      if (m) return m[1];
+      const ts = parseCaseTimeMs(timeStr);
+      if (Number.isNaN(ts)) return "";
+      const d = new Date(ts);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+
+    function getEffectiveDateYmd() {
+      return state.dateMode === "all" ? "" : (state.dateMode === "date" && state.selectedDate ? state.selectedDate : getLocalTodayYmd());
     }
 
     function syncClosedLane() {
@@ -644,7 +681,7 @@
     async function fetchAdminListForLogin() {
       if (!isValidUrl(state.webAppUrl)) return;
       try {
-        const json = await (await fetch(`${state.webAppUrl}?action=getChats&mode=login&t=${Date.now()}`)).json();
+        const json = await (await fetch(`${state.webAppUrl}?action=getChats&mode=login&t=${Date.now()}`, { cache: "no-store" })).json();
         if (!json.ok) return;
         if (Array.isArray(json.admins) && json.admins.length > 0) state.admins = json.admins;
         if (Array.isArray(json.allAdmins) && json.allAdmins.length > 0) state.allAdmins = json.allAdmins;
@@ -693,6 +730,26 @@
 
     function loadClosedCases() { try { return JSON.parse(localStorage.getItem(STORAGE_CLOSED_KEY) || "{}"); } catch (_) { return {}; } }
     function saveClosedCases() { try { localStorage.setItem(STORAGE_CLOSED_KEY, JSON.stringify(closedCasesMap)); } catch (_) {} }
+    function mergeServerClosedCases(serverClosed) {
+      if (!serverClosed || typeof serverClosed !== "object") return;
+      Object.entries(serverClosed).forEach(([targetId, rec]) => {
+        if (!targetId || !rec) return;
+        const incomingTs = parseCaseTimeMs(rec.closedAt) || Number(rec.closedAtTs) || Date.now();
+        const existing = closedCasesMap[targetId];
+        const existingTs = existing ? (parseCaseTimeMs(existing.closedAt) || Number(existing.closedAtTs) || 0) : -1;
+        if (!existing || incomingTs >= existingTs) {
+          closedCasesMap[targetId] = {
+            outcome: rec.outcome || "ended",
+            code: rec.code || "",
+            closedAt: rec.closedAt || new Date(incomingTs).toISOString(),
+            closedAtTs: incomingTs,
+            adminName: rec.adminName || rec.closedBy || ""
+          };
+        }
+      });
+      saveClosedCases();
+    }
+
     async function persistClosedCaseToSheet(payload) {
       if (!isValidUrl(state.webAppUrl)) return false;
       try {
@@ -742,22 +799,6 @@
       }
       return t;
     }
-
-    function getLocalTodayYmd() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; }
-    function parseCaseTimeMs(timeStr) {
-      if (!timeStr) return NaN;
-      const raw = String(timeStr).trim(), iso = Date.parse(raw.includes("T") ? raw : raw.replace(" ", "T"));
-      if (!Number.isNaN(iso)) return iso;
-      const hm = raw.match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?$/);
-      if (hm) { const now = new Date(); return new Date(now.getFullYear(), now.getMonth(), now.getDate(), Number(hm[1]), Number(hm[2]), Number(hm[3] || 0)).getTime(); }
-      return NaN;
-    }
-    function extractDateYmd(timeStr) {
-      const m = String(timeStr || "").trim().match(/^(\d{4}-\d{2}-\d{2})/); if (m) return m[1];
-      const ts = parseCaseTimeMs(timeStr); if (Number.isNaN(ts)) return "";
-      const d = new Date(ts); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-    }
-    function getEffectiveDateYmd() { return state.dateMode === "all" ? "" : (state.dateMode === "date" && state.selectedDate ? state.selectedDate : getLocalTodayYmd()); }
 
     function syncPanelToggles() {
       document.body.classList.toggle("admin-summary-hidden", state.adminSummaryHidden);
@@ -847,7 +888,7 @@
     async function refreshGroupCoverage(days = 30) {
       if (!isValidUrl(state.webAppUrl)) return;
       try {
-        const json = await (await fetch(`${state.webAppUrl}?action=getGroupCoverage&days=${encodeURIComponent(days)}&t=${Date.now()}`)).json();
+        const json = await (await fetch(`${state.webAppUrl}?action=getGroupCoverage&days=${encodeURIComponent(days)}&t=${Date.now()}`, { cache: "no-store" })).json();
         if (json && json.ok) { state.groupCoverage = json; syncGroupCoverageButton(); renderGroupCoverageModal(); }
       } catch (_) {}
     }
@@ -920,7 +961,6 @@
     function setDealFilter(val) { state.dealFilter = val || "all"; state.lanePages = { pending: 0, done: 0, quote: 0, closed: 0 }; renderAll(); }
     function toggleDealKpi(outcome) { const next = state.dealFilter === outcome ? "all" : outcome; state.dealFilter = next; state.lanePages = { pending: 0, done: 0, quote: 0, closed: 0 }; const sel = document.getElementById("dealFilterSelect"); if (sel) sel.value = next; renderAll(); }
 
-    function escapeHtml(str) { const div = document.createElement("div"); div.textContent = String(str || ""); return div.innerHTML; }
     function showToast(message, type = "ok", durationMs = 3000) {
       const container = document.getElementById("toastContainer"), toast = document.createElement("div");
       toast.className = `toast ${type}`; toast.innerHTML = `<span>${escapeHtml(message)}</span><button class="toast-close" type="button">×</button>`;
@@ -949,12 +989,8 @@
         const label = card.dealOutcome === "won" ? "ขายได้" : (card.dealOutcome === "lost" ? "ขายไม่ได้" : (card.dealOutcome === "ended" ? "จบการสนทนา" : "ปิดเคส"));
         return { lane: "closed", badgeCls: "closed", label, isOverdue: false };
       }
-      if (card.lane === "quote") {
-        return { lane: "quote", badgeCls: "quote", label: "รอเสนอราคา", isOverdue: false };
-      }
-      if (card.lane === "done") {
-        return { lane: "done", badgeCls: "ok", label: "กำลังดำเนินการ", isOverdue: false };
-      }
+      if (card.lane === "quote") return { lane: "quote", badgeCls: "quote", label: "รอเสนอราคา", isOverdue: false };
+      if (card.lane === "done") return { lane: "done", badgeCls: "ok", label: "กำลังดำเนินการ", isOverdue: false };
       const { elapsedMs, elapsedMin } = getElapsedMinutes(card);
       return elapsedMs >= OVERDUE_THRESHOLD_MS
         ? { lane: "pending", badgeCls: "danger", label: `เกิน 5 นาที (${elapsedMin}น.)`, isOverdue: true }
@@ -977,8 +1013,7 @@
           const aOver = getCardColorState(a).isOverdue ? 1 : 0, bOver = getCardColorState(b).isOverdue ? 1 : 0;
           if (aOver !== bOver) return bOver - aOver;
         }
-        const aTs = parseCaseTimeMs(a.time) || 0, bTs = parseCaseTimeMs(b.time) || 0;
-        return bTs - aTs;
+        return (parseCaseTimeMs(b.time) || 0) - (parseCaseTimeMs(a.time) || 0);
       });
     }
 
@@ -986,16 +1021,7 @@
       const byTarget = new Map();
       chats.forEach(chat => {
         const targetId = String(chat.targetId || "").trim() || ("ROW_" + chat.id);
-        const entry = {
-  id: chat.id,
-  time: chat.time,
-  text: chat.customerMsg || "",
-  status: chat.status || "รอตอบ",
-  replyMsg: chat.replyMsg || "",
-  repliedBy: chat.repliedBy || "",
-  replyTime: chat.replyTime || ""
-};
-
+        const entry = { id: chat.id, time: chat.time, text: chat.customerMsg || "", status: chat.status || "รอตอบ", replyMsg: chat.replyMsg || "", repliedBy: chat.repliedBy || "", replyTime: chat.replyTime || "" };
         if (!byTarget.has(targetId)) {
           byTarget.set(targetId, {
             groupKey: "ROOM_" + targetId, targetId, targetLabel: chat.targetLabel || "", status: entry.status,
@@ -1028,42 +1054,32 @@
       });
 
       return [...byTarget.values()].map(room => {
+        room.messages.sort((a, b) => (parseCaseTimeMs(a.time) || 0) - (parseCaseTimeMs(b.time) || 0) || String(a.id).localeCompare(String(b.id)));
         const customerMsgs = room.messages.filter(m => String(m.text || "").trim());
-    const replyMsgs = room.messages.filter(m => String(m.replyMsg || "").trim() || m.status === "ตอบแล้ว");
+        const replyMsgs = room.messages.filter(m => String(m.replyMsg || "").trim() || m.status === "ตอบแล้ว");
+        const latestCustomerTs = customerMsgs.length ? Math.max(...customerMsgs.map(m => parseCaseTimeMs(m.time) || 0)) : 0;
+        const latestReplyTs = replyMsgs.length ? Math.max(...replyMsgs.map(m => parseCaseTimeMs(m.replyTime || m.time) || 0)) : 0;
+        const isAnsweredAfterLastCustomer = latestReplyTs > 0 && latestReplyTs >= latestCustomerTs;
+        const allReplies = replyMsgs.map(m => m.replyMsg).filter(Boolean).join("\n");
+        const detectedOutcome = detectDealOutcome(allReplies);
+        const closedRec = closedCasesMap[room.targetId];
+        const closedRecTs = closedRec ? (parseCaseTimeMs(closedRec.closedAt) || Number(closedRec.closedAtTs) || 0) : 0;
+        const isWaitingQuote = isWaitingQuoteRoom(room);
 
-    const latestCustomerTs = customerMsgs.length
-      ? Math.max(...customerMsgs.map(m => parseCaseTimeMs(m.time) || 0))
-      : 0;
-    const latestReplyTs = replyMsgs.length
-      ? Math.max(...replyMsgs.map(m => parseCaseTimeMs(m.replyTime || m.time) || 0))
-      : 0;
+        let lane = "pending", dealOutcome = "";
+        if (room.serverClosed && (isAnsweredAfterLastCustomer || room.serverClosedAtTs >= latestCustomerTs)) {
+          lane = "closed"; dealOutcome = room.serverClosedOutcome || detectedOutcome || "";
+        } else if (closedRec && (isAnsweredAfterLastCustomer || closedRecTs >= latestCustomerTs)) {
+          lane = "closed"; dealOutcome = closedRec.outcome || detectedOutcome || "";
+        } else if (isAnsweredAfterLastCustomer && detectedOutcome) {
+          lane = "closed"; dealOutcome = detectedOutcome;
+        } else if (isAnsweredAfterLastCustomer && isWaitingQuote) {
+          lane = "quote";
+        } else if (isAnsweredAfterLastCustomer) {
+          lane = detectReplyStage(allReplies);
+        }
 
-    const isAnsweredAfterLastCustomer = latestReplyTs > 0 && latestReplyTs >= latestCustomerTs;
-    const allReplies = replyMsgs.map(m => m.replyMsg).filter(Boolean).join("\n");
-    const detectedOutcome = detectDealOutcome(allReplies);
-    const closedRec = closedCasesMap[room.targetId];
-    const isWaitingQuote = isWaitingQuoteRoom(room);
-
-    let lane = "pending";
-    let dealOutcome = "";
-
-    if (room.serverClosed && (isAnsweredAfterLastCustomer || room.serverClosedAtTs >= latestCustomerTs)) {
-      lane = "closed";
-      dealOutcome = room.serverClosedOutcome || detectedOutcome || "";
-    } else if (closedRec && (isAnsweredAfterLastCustomer || (closedRec.closedAtTs || 0) >= latestCustomerTs)) {
-      lane = "closed";
-      dealOutcome = closedRec.outcome || detectedOutcome || "";
-    } else if (isAnsweredAfterLastCustomer && detectedOutcome) {
-      lane = "closed";
-      dealOutcome = detectedOutcome;
-    } else if (isAnsweredAfterLastCustomer && isWaitingQuote) {
-      lane = "quote";
-    } else if (isAnsweredAfterLastCustomer) {
-      lane = detectReplyStage(allReplies);
-    }
-
-        room.lane = lane;
-        room.dealOutcome = dealOutcome;
+        room.lane = lane; room.dealOutcome = dealOutcome;
         room.status = lane === "closed" ? "ปิดเคส" : (lane === "pending" ? "รอตอบ" : "ตอบแล้ว");
         return room;
       });
@@ -1133,9 +1149,7 @@
         const switchedText = (state.queueModeEnabled && isSwitched) ? ` (คิวเดิม: ${escapeHtml(assigned)})` : "";
         const isBumped = (state.bumpedTargets[card.targetId] || 0) > now;
         const isOverdueBlink = variant === "pending" && color.isOverdue;
-        const badgeCls = isBumped ? "live" : color.badgeCls;
-        const badgeText = isBumped ? "ใหม่ล่าสุด" : color.label;
-        return `<div class="lane-card ${variant} ${isBumped ? "bumped" : ""} ${isOverdueBlink ? "overdue-blink" : ""}" onclick="openCaseModal('${escapeHtml(card.groupKey)}')"><div class="card-top"><div class="card-title">${escapeHtml(formatTargetTitle(card.targetLabel, card.targetId))}</div><span class="badge ${badgeCls}">${escapeHtml(badgeText)}</span></div><div class="card-msg">${card.messages.length > 1 ? `[${card.messages.length}] ` : ""}${escapeHtml(lastMsg)}</div><div class="card-foot"><span class="queue-pill ${isPending ? "is-pending-queue" : ""} ${isSwitched && state.queueModeEnabled ? "switched" : ""}">${escapeHtml(queueText)}${switchedText}</span><span>${escapeHtml(formatShortTime(card.time))}</span></div></div>`;
+        return `<div class="lane-card ${variant} ${isBumped ? "bumped" : ""} ${isOverdueBlink ? "overdue-blink" : ""}" onclick="openCaseModal('${escapeHtml(card.groupKey)}')"><div class="card-top"><div class="card-title">${escapeHtml(formatTargetTitle(card.targetLabel, card.targetId))}</div><span class="badge ${isBumped ? "live" : color.badgeCls}">${escapeHtml(isBumped ? "ใหม่ล่าสุด" : color.label)}</span></div><div class="card-msg">${card.messages.length > 1 ? `[${card.messages.length}] ` : ""}${escapeHtml(lastMsg)}</div><div class="card-foot"><span class="queue-pill ${isPending ? "is-pending-queue" : ""} ${isSwitched && state.queueModeEnabled ? "switched" : ""}">${escapeHtml(queueText)}${switchedText}</span><span>${escapeHtml(formatShortTime(card.time))}</span></div></div>`;
       });
       while (html.length < LANE_LIMIT) html.push(`<div class="lane-card placeholder"></div>`);
       document.getElementById(elId).innerHTML = html.join("");
@@ -1302,7 +1316,7 @@
       if (!isValidUrl(state.webAppUrl)) return showToast("กรุณาตั้งค่า Web App URL ก่อนครับ", "warn");
       const box = document.getElementById("diagBox"); box.classList.add("open"); box.innerHTML = `<span class="row-time">กำลังตรวจสอบระบบ...</span>`;
       try {
-        const d = await (await fetch(`${state.webAppUrl}?action=diagnostics&t=${Date.now()}`)).json();
+        const d = await (await fetch(`${state.webAppUrl}?action=diagnostics&t=${Date.now()}`, { cache: "no-store" })).json();
         if (!d.ok) throw new Error(d.error || "ตรวจสอบไม่สำเร็จ");
         const issuesHtml = Array.isArray(d.issues) && d.issues.length ? d.issues.map(i => `<div class="diag-issue">• ${escapeHtml(i)}</div>`).join("") : `<div class="diag-ok">• ไม่พบข้อผิดพลาดในชีตหรือ Token</div>`;
         box.innerHTML = `<div><strong>รอตอบ:</strong> ${d.pendingCount ?? 0} | <strong>ตอบแล้วแต่ไร้ผู้ตอบ:</strong> ${d.repliedWithoutBy ?? 0} | <strong>Token:</strong> ${d.hasToken ? "พร้อม" : "ขาด"}</div>${issuesHtml}`;
@@ -1389,24 +1403,33 @@
           afterRow: String(useIncremental ? state.lastRowIndex : 1),
           includeCoverage: needCoverage ? "1" : "0", days: String(days), t: String(Date.now())
         });
-        let json = await (await fetch(`${state.webAppUrl}?${qs.toString()}`)).json();
-        if (!json.ok) throw new Error(json.error);
+        if (authSession?.token) qs.set("token", authSession.token);
+
+        let json = await (await fetch(`${state.webAppUrl}?${qs.toString()}`, { cache: "no-store" })).json();
+        if (!json.ok) {
+          if (json.authExpired) logoutAdmin();
+          throw new Error(json.error || "โหลดข้อมูลไม่สำเร็จ");
+        }
 
         const revChanged = Boolean(json.chatRev && state.chatRev && json.chatRev !== state.chatRev);
-        if (useIncremental && revChanged) {
-          const fullQs = new URLSearchParams({ action: "getChats", admin: state.selectedAdmin, mode: "wallboard", afterRow: "1", includeCoverage: "0", days: String(days), t: String(Date.now()) });
-          const fullJson = await (await fetch(`${state.webAppUrl}?${fullQs.toString()}`)).json();
+        if (useIncremental && (revChanged || json.forceFull)) {
+          const fullQs = new URLSearchParams({
+            action: "getChats", admin: state.selectedAdmin, mode: "wallboard",
+            afterRow: "1", includeCoverage: "0", days: String(days), t: String(Date.now())
+          });
+          if (authSession?.token) fullQs.set("token", authSession.token);
+          const fullJson = await (await fetch(`${state.webAppUrl}?${fullQs.toString()}`, { cache: "no-store" })).json();
           if (fullJson && fullJson.ok) json = fullJson;
         }
 
         const incoming = Array.isArray(json.chats) ? json.chats : [];
         const hadPrev = state.chats.length > 0;
-        if (json.incremental && !revChanged) {
+        if (json.incremental && !revChanged && !json.forceFull) {
           if (incoming.length > 0) {
             const byId = new Map(state.chats.map(c => [String(c.id), c]));
             const trulyNew = incoming.filter(c => !byId.has(String(c.id)));
             incoming.forEach(c => byId.set(String(c.id), c));
-            state.chats = [...byId.values()].slice(-400);
+            state.chats = [...byId.values()].slice(-500);
             if (hadPrev) {
               markBumpedTargets(incoming, "pending");
               if (trulyNew.some(c => c.status !== "ตอบแล้ว" && c.status !== "ปิดเคส")) playWaterDropTwice();
@@ -1415,7 +1438,10 @@
         } else {
           if (hadPrev && revChanged) {
             const prevById = new Map(state.chats.map(c => [String(c.id), c]));
-            const changed = incoming.filter(c => { const p = prevById.get(String(c.id)); return !p || p.status !== c.status || p.replyMsg !== c.replyMsg || p.assignedAdmin !== c.assignedAdmin; });
+            const changed = incoming.filter(c => {
+              const p = prevById.get(String(c.id));
+              return !p || p.status !== c.status || p.replyMsg !== c.replyMsg || p.assignedAdmin !== c.assignedAdmin || p.isClosed !== c.isClosed;
+            });
             const brandNewPending = incoming.filter(c => !prevById.has(String(c.id)) && c.status !== "ตอบแล้ว" && c.status !== "ปิดเคส");
             if (changed.length > 0) markBumpedTargets(changed, brandNewPending.length > 0 ? "pending" : (changed[0].status === "ปิดเคส" ? "closed" : "done"));
             if (brandNewPending.length > 0) playWaterDropTwice();
@@ -1423,6 +1449,7 @@
           state.chats = incoming;
         }
 
+        if (json.closedCases) mergeServerClosedCases(json.closedCases);
         if (typeof json.lastRowIndex === "number") state.lastRowIndex = json.lastRowIndex;
         if (typeof json.chatRev === "string" && json.chatRev) state.chatRev = json.chatRev;
         if (Array.isArray(json.admins) && json.admins.length > 0) state.admins = json.admins;
@@ -1433,7 +1460,7 @@
 
         renderAdminOptions();
         statusDot.classList.remove("offline");
-        lastUpdated.textContent = `อัปเดตล่าสุด ${new Date().toLocaleTimeString("th-TH")} (ทุก ${state.refreshSec} วิ)`;
+        lastUpdated.textContent = `อัปเดตล่าสุด ${new Date().toLocaleTimeString("th-TH")} (rev ${state.chatRev || "-"})`;
         renderAll();
       } catch (err) {
         statusDot.classList.add("offline");
@@ -1446,7 +1473,7 @@
     function saveSettings() {
       const nextUrl = document.getElementById("inputWebAppUrl").value.trim(), nextSec = Math.max(2, Math.min(60, Number(document.getElementById("inputRefreshSec").value) || 2));
       if (!isValidUrl(nextUrl)) return showToast("URL ต้องขึ้นต้นด้วย https://script.google.com/ และลงท้ายด้วย /exec", "warn");
-      state.webAppUrl = nextUrl; state.refreshSec = nextSec;
+      state.webAppUrl = nextUrl; state.refreshSec = nextSec; state.chatRev = "";
       localStorage.setItem("mt_webapp_url", nextUrl); localStorage.setItem("mt_refresh_sec", String(nextSec));
       closeSettings(); startPolling();
       if (authSession?.token) fetchChats(true); else fetchAdminListForLogin();
