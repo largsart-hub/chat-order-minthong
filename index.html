@@ -503,7 +503,8 @@
 
     const WON_PHRASES = [
       "ขอบคุณมากครับ", "ขอบคุณมากค่ะ", "ขอบคุณครับที่อุดหนุน", "ขอบคุณค่ะที่อุดหนุน",
-      "จัดส่งให้เรียบร้อย", "ส่งของให้แล้ว", "โอนเงินแล้ว", "โอนแล้วครับ", "โอนแล้วค่ะ", "ออกบิลแล้ว"
+      "จัดส่งให้เรียบร้อย", "ส่งของให้แล้ว", "โอนเงินแล้ว", "โอนแล้วครับ", "โอนแล้วค่ะ",
+      "ออกบิลแล้ว", "รับมัดจำแล้ว"
     ];
     const LOST_PHRASES = [
       "สินค้าหมดสต็อก", "ของหมดสต็อก", "ไม่มีสินค้าเลย", "ไม่มีของเลย",
@@ -514,9 +515,47 @@
       "ราคารวม vat", "ราคาสุทธิ", "ขอเลขบัญชี", "มัดจำ"
     ];
     const PROGRESS_PHRASES = [
-      "เช็คสินค้า", "เช็กสินค้า", "เช็คสต๊อก", "เช็กสต๊อก", "เช็คของ", "เช็คพาร์ท",
+      "เช็คสินค้า", "เช็คสต็อก", "เช็คของ", "เช็คพาร์ท",
       "เทียบของ", "เทียบเบอร์", "เทียบขนาด", "ขอเลขพาร์ท", "ขอรูป", "ขอขนาด", "รุ่นไหน"
     ];
+
+    function hasPriceMentionQuote(text) {
+      const s = String(text || "").trim();
+      if (!s) return false;
+      const withoutWordMentions = s.replace(/@(?=[A-Za-zก-๙_])/g, "");
+      return /(?:^|\s)@\s*\d[\d,]*(?:\.\d+)?(?:\s*[-–~ถึง]\s*\d[\d,]*(?:\.\d+)?)?(?:\s*(?:บาท|บ\.|฿))?(?=$|\s|[,!?.\/-])/i.test(withoutWordMentions);
+    }
+
+    function includesAnyPhrase(haystack, phrases) {
+      if (!Array.isArray(phrases) || !phrases.length) return false;
+      return phrases.some(p => {
+        const k = String(p || "").trim().toLowerCase();
+        return k && haystack.includes(k);
+      });
+    }
+
+    function classifyReplyText(replyText) {
+      const raw = String(replyText || "").trim();
+      const low = raw.toLowerCase();
+      if (!raw) return { lane: "done", outcome: "" };
+
+      if (raw.startsWith("/จบ") || low.includes("จบการสนทนา")) return { lane: "closed", outcome: "ended" };
+      if (CLOSE_SLASH_LOST.some(p => low.startsWith(String(p).toLowerCase()))) return { lane: "closed", outcome: "lost" };
+      if (CLOSE_SLASH_WON.some(p => low.startsWith(String(p).toLowerCase()))) return { lane: "closed", outcome: "won" };
+
+      if (includesAnyPhrase(low, WON_PHRASES)) return { lane: "closed", outcome: "won" };
+      if (includesAnyPhrase(low, LOST_PHRASES)) return { lane: "closed", outcome: "lost" };
+
+      if (hasPriceMentionQuote(raw) || includesAnyPhrase(low, QUOTE_PHRASES)) {
+        return { lane: "quote", outcome: "" };
+      }
+
+      if (includesAnyPhrase(low, PROGRESS_PHRASES)) {
+        return { lane: "done", outcome: "" };
+      }
+
+      return { lane: "done", outcome: "" };
+    }
 
     const CLOSE_CODES_WON = ["/ขอบคุณครับ", "/ขอบคุณค่ะ"];
     const CLOSE_CODES_LOST = ["/ของหมดครับ", "/ของหมดค่ะ", "/ไม่มีของครับ", "/ไม่มีของค่ะ"];
@@ -562,34 +601,12 @@
     };
 
     function escapeHtml(s) {
-  return String(s ?? "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
-}
-
-    function classifyReplyText(replyText) {
-      const raw = String(replyText || "").trim();
-      if (!raw) return { lane: "done", outcome: "" };
-      const lower = raw.toLowerCase();
-
-      if (raw.startsWith("/จบ") || lower.includes("จบการสนทนา")) return { lane: "closed", outcome: "ended" };
-      if (CLOSE_SLASH_LOST.some(p => lower.startsWith(p))) return { lane: "closed", outcome: "lost" };
-      if (CLOSE_SLASH_WON.some(p => lower.startsWith(p))) return { lane: "closed", outcome: "won" };
-
-      const norm = raw
-        .toLowerCase()
-        .replace(/(ครับ|ค่ะ|คะ|นะ|จ้า|จ๊ะ|ครับผม|ฮะ|น้า)/g, " ")
-        .replace(/\s+/g, " ")
-        .trim();
-
-      if (LOST_PHRASES.some(p => norm.includes(p.toLowerCase()))) return { lane: "closed", outcome: "lost" };
-      if (WON_PHRASES.some(p => norm.includes(p.toLowerCase()))) return { lane: "closed", outcome: "won" };
-      if (QUOTE_PHRASES.some(p => norm.includes(p.toLowerCase()))) return { lane: "quote", outcome: "" };
-      if (PROGRESS_PHRASES.some(p => norm.includes(p.toLowerCase()))) return { lane: "done", outcome: "" };
-      return { lane: "done", outcome: "" };
+      return String(s ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
     }
 
     function detectDealOutcome(text) {
@@ -607,6 +624,12 @@
       if (/^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}$/.test(raw)) {
         const t = Date.parse(raw.replace(" ", "T") + ":00+07:00");
         return Number.isNaN(t) ? NaN : t;
+      }
+      const dmy = raw.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{1,2}):(\d{2})(?::(\d{2}))?)?$/);
+      if (dmy) {
+        let year = Number(dmy[3]);
+        if (year > 2400) year -= 543;
+        return new Date(year, Number(dmy[2]) - 1, Number(dmy[1]), Number(dmy[4] || 0), Number(dmy[5] || 0), Number(dmy[6] || 0)).getTime();
       }
       const iso = Date.parse(raw.includes("T") ? raw : raw.replace(" ", "T"));
       if (!Number.isNaN(iso)) return iso;
@@ -1157,7 +1180,7 @@
       return [...byTarget.values()].map(room => {
         room.messages.sort((a, b) => (parseCaseTimeMs(a.time) || 0) - (parseCaseTimeMs(b.time) || 0) || String(a.id).localeCompare(String(b.id)));
         const customerMsgs = room.messages.filter(m => String(m.text || "").trim());
-        const replyMsgs = room.messages.filter(m => String(m.replyMsg || "").trim() || m.status === "ตอบแล้ว");
+        const replyMsgs = room.messages.filter(m => String(m.replyMsg || "").trim() || m.status === "ตอบแล้ว" || m.status === "รอเสนอราคา");
         const latestCustomerTs = customerMsgs.length ? Math.max(...customerMsgs.map(m => parseCaseTimeMs(m.time) || 0)) : 0;
         const latestReplyTs = replyMsgs.length ? Math.max(...replyMsgs.map(m => parseCaseTimeMs(m.replyTime || m.time) || 0)) : 0;
         const isAnsweredAfterLastCustomer = latestReplyTs > 0 && latestReplyTs >= latestCustomerTs;
@@ -1184,7 +1207,7 @@
           if (classifiedLatest.lane === "closed") {
             lane = "closed";
             dealOutcome = classifiedLatest.outcome;
-          } else if (classifiedLatest.lane === "quote") {
+          } else if (classifiedLatest.lane === "quote" || room.waitingQuote || latestReplyObj?.status === "รอเสนอราคา") {
             lane = "quote";
           } else {
             lane = "done";
@@ -1202,7 +1225,7 @@
 
         room.lane = lane;
         room.dealOutcome = dealOutcome;
-        room.status = lane === "closed" ? "ปิดเคส" : (lane === "pending" ? "รอตอบ" : "ตอบแล้ว");
+        room.status = lane === "closed" ? "ปิดเคส" : (lane === "pending" ? "รอตอบ" : (lane === "quote" ? "รอเสนอราคา" : "ตอบแล้ว"));
         return room;
       });
     }
@@ -1299,7 +1322,7 @@
       rows.forEach(row => {
         const assigned = String(row.assignedAdmin || "").trim(), repliedBy = String(row.repliedBy || "").trim();
         if (String(row.customerMsg || "").trim()) { const p = parseGroupSender(row.customerMsg, roomTitle); timeline.push({ side: "customer", sender: p.sender, text: p.text, time: row.time || "", ts: parseCaseTimeMs(row.time) || 0 }); }
-        if (String(row.replyMsg || "").trim() || row.status === "ตอบแล้ว") {
+        if (String(row.replyMsg || "").trim() || row.status === "ตอบแล้ว" || row.status === "รอเสนอราคา") {
           const actual = repliedBy || assigned || "ไม่ระบุชื่อผู้ตอบ", switched = repliedBy && assigned && assigned !== "-" && repliedBy !== assigned;
           const replyText = row.replyMsg || "(ปิดเคสโดยไม่บันทึกข้อความตอบ)", replyTime = row.replyTime || row.time || "", key = `${replyTime}|${actual}|${replyText}`;
           if (!seenReplies.has(key)) { seenReplies.add(key); timeline.push({ side: "admin", sender: actual, switchedFrom: switched ? assigned : "", text: replyText, time: replyTime, ts: parseCaseTimeMs(replyTime) || parseCaseTimeMs(row.time) || 0 }); }
@@ -1326,9 +1349,9 @@
       let ids = []; try { ids = JSON.parse(decodeURIComponent(idsEncoded)); } catch (_) {}
       const adminName = authSession?.adminName || state.selectedAdmin || "แอดมิน", markedAtIso = new Date().toISOString();
       if (closedCasesMap[targetId]) { delete closedCasesMap[targetId]; saveClosedCases(); }
-      applyLocalRoomStatus(targetId, ids, "ตอบแล้ว", "รอเสนอราคา", adminName);
+      applyLocalRoomStatus(targetId, ids, "รอเสนอราคา", "รอเสนอราคา", adminName);
       renderAll(); closeCaseModal();
-      const synced = await persistWaitingQuoteToSheet({ targetId, ids, adminName, status: "ตอบแล้ว", markedAt: markedAtIso });
+      const synced = await persistWaitingQuoteToSheet({ targetId, ids, adminName, status: "รอเสนอราคา", markedAt: markedAtIso });
       showToast(synced ? "ย้ายไป 'รอการตัดสินใจ/เสนอราคา' และซิงก์แล้ว" : "ย้ายไปแล้ว (รอซิงก์ชีต)", synced ? "ok" : "warn");
       await fetchChats(true);
     }
