@@ -34,6 +34,8 @@
     .btn.auto-off { background: var(--warn-bg); border-color: var(--warn); color: var(--warn); }
     .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
     .btn-danger { background: rgba(239, 68, 68, 0.15); border-color: rgba(239, 68, 68, 0.5); color: #fca5a5; }
+    .btn-pending { background: var(--warn-bg); border-color: rgba(245, 158, 11, 0.65); color: #fde68a; }
+    .btn-done { background: rgba(59, 130, 246, 0.18); border-color: rgba(59, 130, 246, 0.65); color: #bfdbfe; }
     .btn-closed { background: var(--ok-bg); border-color: rgba(16, 185, 129, 0.65); color: #a7f3d0; }
     .btn-quote { background: var(--quote-bg); border-color: rgba(168, 85, 247, 0.7); color: #e9d5ff; }
     .btn-sm { padding: 5px 10px; font-size: 0.86rem; }
@@ -165,7 +167,7 @@
 
     .modal-backdrop { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.78); backdrop-filter: blur(2px); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 100; }
     .modal-backdrop.open { display: flex; }
-    .modal { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; width: 100%; max-width: 740px; max-height: 88vh; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65); }
+    .modal { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; width: 100%; max-width: 780px; max-height: 88vh; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65); }
     .modal-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
     .modal-header h2 { font-size: 1.18rem; font-weight: 700; }
     .modal-close { background: var(--surface-2); border: 1px solid var(--border); color: var(--text); width: 34px; height: 34px; border-radius: 8px; font-size: 1.25rem; cursor: pointer; }
@@ -493,18 +495,35 @@
     const LANE_LIMIT = 5;
     const BUMP_HIGHLIGHT_MS = 12000;
     const STORAGE_CLOSED_KEY = "mt_closed_cases_v1";
+    const STORAGE_LANE_OVERRIDE_KEY = "mt_lane_overrides_v1";
     const AUTH_SESSION_KEY = "mt_auth_session_v1";
 
-    const QUOTE_KEYWORDS = ["เสนอราคา", "ราคา", "ใบเสนอราคา", "แจ้งราคา", "บาท", "แวท", "vat", "ลด", "เนท", "net"];
-    const PROGRESS_KEYWORDS = ["เช็คสินค้าซักครู่", "เตรียมสินค้าซักครู่", "รุ่นไหน", "เบอร์อะไร", "ขอเลขพาร์ท", "เช็คซักครู่", "ขนาดเท่าไหร่", "ขอขนาด", "เช็กสต๊อก", "เช็คของ", "เช็คให้", "เช็คพาร์ท", "เทียบของ", "เทียบเบอร์", "ขอรูป", "เทียบขนาด", "ขอตัวอย่าง"];
-    const WON_KEYWORDS = ["ขอบคุณ", "จัดส่งให้ครับ", "จัดส่งให้ค่ะ", "จัดส่งให้", "จัดส่งเรียบร้อย", "ส่งของให้แล้ว", "ส่งแล้วครับ", "รับยอด", "โอนแล้ว", "ออกบิล"];
-    const LOST_KEYWORDS = ["ไม่มีของ", "ไม่มีสินค้า", "สินค้าหมด", "ของหมด", "ของไม่มี", "ไม่มีการ์ด", "หมด", "ของขาด", "สต็อกหมด", "ไม่มีเลย", "ไม่รับทำ", "ไม่ทำรุ่นนี้", "เลิกผลิต", "เทียบไม่ได้", "หาไม่ได้"];
+    const CLOSE_SLASH_WON = ["/ขอบคุณครับ", "/ขอบคุณค่ะ", "/ขอบคุณ", "/ปิดขาย", "/ส่งแล้ว"];
+    const CLOSE_SLASH_LOST = ["/ของหมดครับ", "/ของหมดค่ะ", "/ของหมด", "/ไม่มีของ", "/ปิดไม่ขาย"];
+
+    const WON_PHRASES = [
+      "ขอบคุณมากครับ", "ขอบคุณมากค่ะ", "ขอบคุณครับที่อุดหนุน", "ขอบคุณค่ะที่อุดหนุน",
+      "จัดส่งให้เรียบร้อย", "ส่งของให้แล้ว", "โอนเงินแล้ว", "โอนแล้วครับ", "โอนแล้วค่ะ", "ออกบิลแล้ว"
+    ];
+    const LOST_PHRASES = [
+      "สินค้าหมดสต็อก", "ของหมดสต็อก", "ไม่มีสินค้าเลย", "ไม่มีของเลย",
+      "เลิกผลิตแล้ว", "เทียบเบอร์ไม่ได้", "หาของไม่ได้", "ไม่รับทำรุ่นนี้"
+    ];
+    const QUOTE_PHRASES = [
+      "รอเสนอราคา", "ใบเสนอราคา", "ทำใบเสนอราคา", "แจ้งราคาเรียบร้อย",
+      "ราคารวม vat", "ราคาสุทธิ", "ขอเลขบัญชี", "มัดจำ"
+    ];
+    const PROGRESS_PHRASES = [
+      "เช็คสินค้า", "เช็กสินค้า", "เช็คสต๊อก", "เช็กสต๊อก", "เช็คของ", "เช็คพาร์ท",
+      "เทียบของ", "เทียบเบอร์", "เทียบขนาด", "ขอเลขพาร์ท", "ขอรูป", "ขอขนาด", "รุ่นไหน"
+    ];
 
     const CLOSE_CODES_WON = ["/ขอบคุณครับ", "/ขอบคุณค่ะ"];
     const CLOSE_CODES_LOST = ["/ของหมดครับ", "/ของหมดค่ะ", "/ไม่มีของครับ", "/ไม่มีของค่ะ"];
     const ALL_CLOSE_CODES = [...CLOSE_CODES_WON, ...CLOSE_CODES_LOST];
 
     let closedCasesMap = loadClosedCases();
+    let manualLaneMap = loadManualLaneMap();
     let authSession = loadAuthSession();
     let confirmModalResolver = null;
     let isFetchingChats = false;
@@ -543,47 +562,39 @@
     };
 
     function escapeHtml(s) {
-      return String(s ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
-    }
+  return String(s ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
 
-    function normalizeThaiMatch(text) {
-      return String(text || "")
-        .replace(/(ครับ|ค่ะ|คะ|นะ|จ้า|จ๊ะ|เลย|ครับผม)/g, "")
+    function classifyReplyText(replyText) {
+      const raw = String(replyText || "").trim();
+      if (!raw) return { lane: "done", outcome: "" };
+      const lower = raw.toLowerCase();
+
+      if (raw.startsWith("/จบ") || lower.includes("จบการสนทนา")) return { lane: "closed", outcome: "ended" };
+      if (CLOSE_SLASH_LOST.some(p => lower.startsWith(p))) return { lane: "closed", outcome: "lost" };
+      if (CLOSE_SLASH_WON.some(p => lower.startsWith(p))) return { lane: "closed", outcome: "won" };
+
+      const norm = raw
+        .toLowerCase()
+        .replace(/(ครับ|ค่ะ|คะ|นะ|จ้า|จ๊ะ|ครับผม|ฮะ|น้า)/g, " ")
         .replace(/\s+/g, " ")
-        .trim()
-        .toLowerCase();
-    }
+        .trim();
 
-    function includesAnyKeyword(text, list) {
-      const raw = String(text || "").toLowerCase();
-      const norm = normalizeThaiMatch(text);
-      return list.some(kw => {
-        const kRaw = String(kw || "").toLowerCase();
-        const kNorm = normalizeThaiMatch(kw);
-        return (kRaw && raw.includes(kRaw)) || (kNorm && norm.includes(kNorm));
-      });
+      if (LOST_PHRASES.some(p => norm.includes(p.toLowerCase()))) return { lane: "closed", outcome: "lost" };
+      if (WON_PHRASES.some(p => norm.includes(p.toLowerCase()))) return { lane: "closed", outcome: "won" };
+      if (QUOTE_PHRASES.some(p => norm.includes(p.toLowerCase()))) return { lane: "quote", outcome: "" };
+      if (PROGRESS_PHRASES.some(p => norm.includes(p.toLowerCase()))) return { lane: "done", outcome: "" };
+      return { lane: "done", outcome: "" };
     }
 
     function detectDealOutcome(text) {
-      const t = String(text || "").trim();
-      if (!t) return "";
-      if (t === "จบการสนทนา" || t.includes("จบการสนทนา")) return "ended";
-      if (includesAnyKeyword(t, LOST_KEYWORDS)) return "lost";
-      if (includesAnyKeyword(t, WON_KEYWORDS)) return "won";
-      return "";
-    }
-
-    function detectReplyStage(text) {
-      const t = String(text || "").trim();
-      if (!t) return "done";
-      if (t.includes("รอเสนอราคา") || includesAnyKeyword(t, QUOTE_KEYWORDS)) return "quote";
-      if (includesAnyKeyword(t, PROGRESS_KEYWORDS)) return "done";
-      return "done";
+      const r = classifyReplyText(text);
+      return r.lane === "closed" ? r.outcome : "";
     }
 
     function parseCaseTimeMs(timeStr) {
@@ -731,23 +742,39 @@
     function loadClosedCases() { try { return JSON.parse(localStorage.getItem(STORAGE_CLOSED_KEY) || "{}"); } catch (_) { return {}; } }
     function saveClosedCases() { try { localStorage.setItem(STORAGE_CLOSED_KEY, JSON.stringify(closedCasesMap)); } catch (_) {} }
     function mergeServerClosedCases(serverClosed) {
-      if (!serverClosed || typeof serverClosed !== "object") return;
+      closedCasesMap = {};
+      if (!serverClosed || typeof serverClosed !== "object") { saveClosedCases(); return; }
       Object.entries(serverClosed).forEach(([targetId, rec]) => {
         if (!targetId || !rec) return;
         const incomingTs = parseCaseTimeMs(rec.closedAt) || Number(rec.closedAtTs) || Date.now();
-        const existing = closedCasesMap[targetId];
-        const existingTs = existing ? (parseCaseTimeMs(existing.closedAt) || Number(existing.closedAtTs) || 0) : -1;
-        if (!existing || incomingTs >= existingTs) {
-          closedCasesMap[targetId] = {
-            outcome: rec.outcome || "ended",
-            code: rec.code || "",
-            closedAt: rec.closedAt || new Date(incomingTs).toISOString(),
-            closedAtTs: incomingTs,
-            adminName: rec.adminName || rec.closedBy || ""
-          };
-        }
+        closedCasesMap[targetId] = {
+          outcome: rec.outcome || "ended",
+          code: rec.code || "",
+          closedAt: rec.closedAt || new Date(incomingTs).toISOString(),
+          closedAtTs: incomingTs,
+          adminName: rec.adminName || rec.closedBy || ""
+        };
       });
       saveClosedCases();
+    }
+
+    function loadManualLaneMap() { try { return JSON.parse(localStorage.getItem(STORAGE_LANE_OVERRIDE_KEY) || "{}"); } catch (_) { return {}; } }
+    function saveManualLaneMap() { try { localStorage.setItem(STORAGE_LANE_OVERRIDE_KEY, JSON.stringify(manualLaneMap)); } catch (_) {} }
+    function mergeServerLaneOverrides(serverMap) {
+      manualLaneMap = {};
+      if (!serverMap || typeof serverMap !== "object") { saveManualLaneMap(); return; }
+      Object.entries(serverMap).forEach(([targetId, rec]) => {
+        if (!targetId || !rec) return;
+        const ts = parseCaseTimeMs(rec.updatedAt) || Date.now();
+        manualLaneMap[targetId] = {
+          lane: rec.lane || "done",
+          outcome: rec.outcome || "",
+          updatedAt: rec.updatedAt || new Date(ts).toISOString(),
+          updatedAtTs: ts,
+          adminName: rec.adminName || ""
+        };
+      });
+      saveManualLaneMap();
     }
 
     async function persistClosedCaseToSheet(payload) {
@@ -782,10 +809,63 @@
       } catch (_) { return false; }
     }
 
+    async function moveCaseToLane(targetId, idsEncoded, targetLane, outcome = "") {
+      let ids = [];
+      try { ids = JSON.parse(decodeURIComponent(idsEncoded)); } catch (_) {}
+      const adminName = authSession?.adminName || state.selectedAdmin || "แอดมิน";
+      const nowTs = Date.now();
+      const tidKey = String(targetId || "").trim().toLowerCase();
+
+      manualLaneMap[targetId] = { lane: targetLane, outcome, updatedAt: new Date(nowTs).toISOString(), updatedAtTs: nowTs, adminName };
+      saveManualLaneMap();
+
+      if (targetLane !== "closed") {
+        Object.keys(closedCasesMap).forEach(k => { if (String(k || "").trim().toLowerCase() === tidKey) delete closedCasesMap[k]; });
+        saveClosedCases();
+      } else {
+        closedCasesMap[targetId] = { outcome: outcome || "ended", code: "", closedAtTs: nowTs, adminName, ids };
+        saveClosedCases();
+      }
+
+      const idSet = new Set(ids.map(String));
+      state.chats = state.chats.map(c => {
+        const match = (tidKey && String(c.targetId || "").trim().toLowerCase() === tidKey) || idSet.has(String(c.id));
+        if (!match) return c;
+        return {
+          ...c,
+          status: targetLane === "closed" ? "ปิดเคส" : (targetLane === "pending" ? "รอตอบ" : "ตอบแล้ว"),
+          isClosed: targetLane === "closed",
+          closedOutcome: targetLane === "closed" ? (outcome || "ended") : "",
+          waitingQuote: targetLane === "quote",
+          replyMsg: targetLane === "pending" ? "" : (c.replyMsg || (targetLane === "quote" ? "รอเสนอราคา" : "กำลังดำเนินการ")),
+          repliedBy: targetLane === "pending" ? "" : (c.repliedBy || adminName)
+        };
+      });
+
+      renderAll();
+      closeCaseModal();
+
+      let synced = false;
+      if (isValidUrl(state.webAppUrl)) {
+        try {
+          const res = await fetch(state.webAppUrl, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ action: "setCaseLane", targetId, ids, lane: targetLane, outcome, adminName, token: authSession?.token || "" })
+          });
+          synced = Boolean((await res.json())?.ok);
+        } catch (_) { synced = false; }
+      }
+
+      const laneLabelMap = { pending: "มาใหม่ / รอตอบ", done: "กำลังดำเนินการ", quote: "รอเสนอราคา", closed: "ปิดเคส" };
+      showToast(synced ? `ย้ายเคสไป "${laneLabelMap[targetLane]}" แล้ว` : `ย้ายเคสชั่วคราว (รอซิงก์ชีต)`, synced ? "ok" : "warn");
+      await fetchChats(true);
+    }
+
     function isWaitingQuoteRoom(room) {
       if (room.waitingQuote || room.isWaitingQuote) return true;
-      const allReplies = (room.messages || []).map(m => String(m.replyMsg || "")).join("\n");
-      return allReplies.includes("รอเสนอราคา") || includesAnyKeyword(allReplies, QUOTE_KEYWORDS);
+      const latestReply = (room.messages || []).slice().reverse().find(m => String(m.replyMsg || "").trim());
+      return latestReply ? classifyReplyText(latestReply.replyMsg).lane === "quote" : false;
     }
     function isCloseCodeReply(text) {
       const t = String(text || "").trim();
@@ -1021,28 +1101,49 @@
       const byTarget = new Map();
       chats.forEach(chat => {
         const targetId = String(chat.targetId || "").trim() || ("ROW_" + chat.id);
-        const entry = { id: chat.id, time: chat.time, text: chat.customerMsg || "", status: chat.status || "รอตอบ", replyMsg: chat.replyMsg || "", repliedBy: chat.repliedBy || "", replyTime: chat.replyTime || "" };
+        const entry = {
+          id: chat.id,
+          time: chat.time,
+          text: chat.customerMsg || "",
+          status: chat.status || "รอตอบ",
+          replyMsg: chat.replyMsg || "",
+          repliedBy: chat.repliedBy || "",
+          replyTime: chat.replyTime || ""
+        };
         if (!byTarget.has(targetId)) {
           byTarget.set(targetId, {
-            groupKey: "ROOM_" + targetId, targetId, targetLabel: chat.targetLabel || "", status: entry.status,
-            assignedAdmin: chat.assignedAdmin || "-", repliedBy: chat.repliedBy || "", time: chat.time,
-            replyTime: chat.replyTime || "", replyMsg: chat.replyMsg || "", dealOutcome: "", lane: "pending",
+            groupKey: "ROOM_" + targetId,
+            targetId,
+            targetLabel: chat.targetLabel || "",
+            status: entry.status,
+            assignedAdmin: chat.assignedAdmin || "-",
+            repliedBy: chat.repliedBy || "",
+            time: chat.time,
+            replyTime: chat.replyTime || "",
+            replyMsg: chat.replyMsg || "",
+            dealOutcome: "",
+            lane: "pending",
             waitingQuote: Boolean(chat.waitingQuote || chat.isWaitingQuote),
             serverClosed: Boolean(chat.isClosed || chat.closedAt || chat.status === "ปิดเคส"),
             serverClosedOutcome: String(chat.closedOutcome || chat.dealOutcome || "").trim(),
             serverClosedAtTs: parseCaseTimeMs(chat.closedAt || chat.replyTime || "") || 0,
-            ids: [chat.id], messages: [entry]
+            ids: [chat.id],
+            messages: [entry]
           });
         } else {
           const room = byTarget.get(targetId);
-          room.ids.push(chat.id); room.messages.push(entry);
+          room.ids.push(chat.id);
+          room.messages.push(entry);
           if (chat.targetLabel) room.targetLabel = chat.targetLabel;
           if (chat.assignedAdmin && chat.assignedAdmin !== "-") room.assignedAdmin = chat.assignedAdmin;
           if (chat.waitingQuote || chat.isWaitingQuote) room.waitingQuote = true;
           if (chat.isClosed || chat.closedAt || chat.status === "ปิดเคส") {
             room.serverClosed = true;
             const ts = parseCaseTimeMs(chat.closedAt || chat.replyTime || "") || 0;
-            if (ts >= room.serverClosedAtTs) { room.serverClosedAtTs = ts; room.serverClosedOutcome = String(chat.closedOutcome || chat.dealOutcome || room.serverClosedOutcome || "").trim(); }
+            if (ts >= room.serverClosedAtTs) {
+              room.serverClosedAtTs = ts;
+              room.serverClosedOutcome = String(chat.closedOutcome || chat.dealOutcome || room.serverClosedOutcome || "").trim();
+            }
           }
           if ((parseCaseTimeMs(chat.time) || 0) >= (parseCaseTimeMs(room.time) || 0)) {
             room.time = chat.time;
@@ -1060,26 +1161,47 @@
         const latestCustomerTs = customerMsgs.length ? Math.max(...customerMsgs.map(m => parseCaseTimeMs(m.time) || 0)) : 0;
         const latestReplyTs = replyMsgs.length ? Math.max(...replyMsgs.map(m => parseCaseTimeMs(m.replyTime || m.time) || 0)) : 0;
         const isAnsweredAfterLastCustomer = latestReplyTs > 0 && latestReplyTs >= latestCustomerTs;
-        const allReplies = replyMsgs.map(m => m.replyMsg).filter(Boolean).join("\n");
-        const detectedOutcome = detectDealOutcome(allReplies);
-        const closedRec = closedCasesMap[room.targetId];
+
+        const latestReplyObj = replyMsgs.length ? replyMsgs[replyMsgs.length - 1] : null;
+        const latestReplyText = latestReplyObj ? String(latestReplyObj.replyMsg || "").trim() : "";
+        const classifiedLatest = classifyReplyText(latestReplyText);
+
+        const tidKey = String(room.targetId || "").trim().toLowerCase();
+        const closedRec = closedCasesMap[room.targetId] || closedCasesMap[tidKey];
         const closedRecTs = closedRec ? (parseCaseTimeMs(closedRec.closedAt) || Number(closedRec.closedAtTs) || 0) : 0;
-        const isWaitingQuote = isWaitingQuoteRoom(room);
+        const overrideRec = manualLaneMap[room.targetId] || manualLaneMap[tidKey];
+        const overrideTs = overrideRec ? (parseCaseTimeMs(overrideRec.updatedAt) || Number(overrideRec.updatedAtTs) || 0) : 0;
+
+        const latestReplyAfterCustomer = isAnsweredAfterLastCustomer;
+        const overrideAfterBoth = Boolean(overrideRec && overrideTs >= latestCustomerTs && overrideTs >= latestReplyTs);
+        const closedAfterBoth = Boolean(closedRec && closedRecTs >= latestCustomerTs && closedRecTs >= latestReplyTs);
+        const serverClosedAfterBoth = Boolean(room.serverClosed && room.serverClosedAtTs >= latestCustomerTs && room.serverClosedAtTs >= latestReplyTs);
 
         let lane = "pending", dealOutcome = "";
-        if (room.serverClosed && (isAnsweredAfterLastCustomer || room.serverClosedAtTs >= latestCustomerTs)) {
-          lane = "closed"; dealOutcome = room.serverClosedOutcome || detectedOutcome || "";
-        } else if (closedRec && (isAnsweredAfterLastCustomer || closedRecTs >= latestCustomerTs)) {
-          lane = "closed"; dealOutcome = closedRec.outcome || detectedOutcome || "";
-        } else if (isAnsweredAfterLastCustomer && detectedOutcome) {
-          lane = "closed"; dealOutcome = detectedOutcome;
-        } else if (isAnsweredAfterLastCustomer && isWaitingQuote) {
-          lane = "quote";
-        } else if (isAnsweredAfterLastCustomer) {
-          lane = detectReplyStage(allReplies);
+        if (latestCustomerTs > Math.max(latestReplyTs, closedRecTs, room.serverClosedAtTs, overrideTs)) {
+          lane = "pending";
+        } else if (latestReplyAfterCustomer) {
+          if (classifiedLatest.lane === "closed") {
+            lane = "closed";
+            dealOutcome = classifiedLatest.outcome;
+          } else if (classifiedLatest.lane === "quote") {
+            lane = "quote";
+          } else {
+            lane = "done";
+          }
+        } else if (overrideAfterBoth) {
+          lane = overrideRec.lane || "done";
+          dealOutcome = lane === "closed" ? (overrideRec.outcome || classifiedLatest.outcome || "") : "";
+        } else if (serverClosedAfterBoth) {
+          lane = "closed";
+          dealOutcome = room.serverClosedOutcome || classifiedLatest.outcome || "";
+        } else if (closedAfterBoth) {
+          lane = "closed";
+          dealOutcome = closedRec.outcome || classifiedLatest.outcome || "";
         }
 
-        room.lane = lane; room.dealOutcome = dealOutcome;
+        room.lane = lane;
+        room.dealOutcome = dealOutcome;
         room.status = lane === "closed" ? "ปิดเคส" : (lane === "pending" ? "รอตอบ" : "ตอบแล้ว");
         return room;
       });
@@ -1253,10 +1375,12 @@
         <div class="modal-footer">
           <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
             <span class="queue-only" style="display:inline-flex; gap:6px; align-items:center;"><select id="modalAssignSelect">${assignOptions}</select><button class="btn btn-sm" type="button" onclick="reassignFromModal('${idsJson}', this)">เปลี่ยนคิว</button></span>
-            <button class="btn btn-sm btn-closed" type="button" onclick="closeCaseDirect('${escapeHtml(card.targetId)}', '${idsJson}', 'won')">ปิดเคส (ขายได้)</button>
-            <button class="btn btn-sm btn-closed" type="button" onclick="closeCaseDirect('${escapeHtml(card.targetId)}', '${idsJson}', 'lost')">ปิดเคส (ขายไม่ได้)</button>
-            <button class="btn btn-sm btn-quote" type="button" onclick="markWaitingQuoteDirect('${escapeHtml(card.targetId)}', '${idsJson}')">รอเสนอราคา</button>
-            <button class="btn btn-sm" type="button" onclick="closeCaseDirect('${escapeHtml(card.targetId)}', '${idsJson}', 'ended')">จบการสนทนา</button>
+            <button class="btn btn-sm btn-pending" type="button" onclick="moveCaseToLane('${escapeHtml(card.targetId)}', '${idsJson}', 'pending')">ย้ายไป รอตอบ</button>
+            <button class="btn btn-sm btn-done" type="button" onclick="moveCaseToLane('${escapeHtml(card.targetId)}', '${idsJson}', 'done')">ย้ายไป ดำเนินการ</button>
+            <button class="btn btn-sm btn-quote" type="button" onclick="moveCaseToLane('${escapeHtml(card.targetId)}', '${idsJson}', 'quote')">รอเสนอราคา</button>
+            <button class="btn btn-sm btn-closed" type="button" onclick="moveCaseToLane('${escapeHtml(card.targetId)}', '${idsJson}', 'closed', 'won')">ปิดเคส (ขายได้)</button>
+            <button class="btn btn-sm btn-closed" type="button" onclick="moveCaseToLane('${escapeHtml(card.targetId)}', '${idsJson}', 'closed', 'lost')">ปิดเคส (ขายไม่ได้)</button>
+            <button class="btn btn-sm" type="button" onclick="moveCaseToLane('${escapeHtml(card.targetId)}', '${idsJson}', 'closed', 'ended')">จบการสนทนา</button>
           </div>
           <div style="display:flex; gap:8px;">
             <button class="btn btn-sm" type="button" onclick="replyFromModal('${escapeHtml(card.targetId)}', '${idsJson}', this, false)">บันทึกไม่ส่ง LINE</button>
@@ -1450,6 +1574,7 @@
         }
 
         if (json.closedCases) mergeServerClosedCases(json.closedCases);
+        if (json.laneOverrides) mergeServerLaneOverrides(json.laneOverrides);
         if (typeof json.lastRowIndex === "number") state.lastRowIndex = json.lastRowIndex;
         if (typeof json.chatRev === "string" && json.chatRev) state.chatRev = json.chatRev;
         if (Array.isArray(json.admins) && json.admins.length > 0) state.admins = json.admins;
