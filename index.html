@@ -12,7 +12,8 @@
       --bg: #0f172a; --surface: #1e293b; --surface-2: #334155; --text: #f8fafc; --muted: #94a3b8;
       --primary: #3b82f6; --warn: #f59e0b; --warn-bg: rgba(245, 158, 11, 0.16);
       --ok: #10b981; --ok-bg: rgba(16, 185, 129, 0.16); --danger: #ef4444; --danger-bg: rgba(239, 68, 68, 0.16);
-      --closed: #8b5cf6; --closed-bg: rgba(139, 92, 246, 0.18);
+      --quote: #a855f7; --quote-bg: rgba(168, 85, 247, 0.18);
+      --closed: #10b981; --closed-bg: rgba(16, 185, 129, 0.16);
       --border: #334155; --radius: 12px;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Noto Sans Thai", system-ui, -apple-system, sans-serif; }
@@ -34,15 +35,14 @@
     .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
     .btn-danger { background: rgba(239, 68, 68, 0.15); border-color: rgba(239, 68, 68, 0.5); color: #fca5a5; }
     .btn-closed { background: var(--ok-bg); border-color: rgba(16, 185, 129, 0.65); color: #a7f3d0; }
-    .btn-quote { background: rgba(168, 85, 247, 0.16); border-color: rgba(168, 85, 247, 0.7); color: #e9d5ff; }
+    .btn-quote { background: var(--quote-bg); border-color: rgba(168, 85, 247, 0.7); color: #e9d5ff; }
     .btn-sm { padding: 5px 10px; font-size: 0.86rem; }
     .btn-icon { width: 25px; height: 25px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: 7px; font-size: 0.92rem; }
     .btn-icon:disabled { opacity: 0.35; cursor: not-allowed; }
 
     main { width: 100%; max-width: 100%; margin: 0 auto; padding: 10px 12px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
 
-    body.tv-mode header,
-    body.tv-mode .toolbar { display: none; }
+    body.tv-mode header, body.tv-mode .toolbar { display: none; }
     body.tv-mode main { padding-top: 10px; }
     body.tv-mode .lane { min-height: calc(100vh - 150px); }
     .tv-restore-btn { position: fixed; top: 10px; right: 12px; z-index: 60; display: none; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45); }
@@ -91,6 +91,7 @@
     body.sidebar-collapsed .workspace { grid-template-columns: minmax(0, 1fr); }
     body.sidebar-collapsed .sidebar { display: none; }
 
+    /* 4 เลนหลัก: รอตอบ (มาใหม่/เกิน 5 นาที) | ตอบแล้ว/กำลังดำเนินการ | รอการตัดสินใจ/เสนอราคา | ปิดเคส */
     .wall-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; align-items: start; transition: grid-template-columns 0.2s ease; }
     body.closed-collapsed .wall-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) 56px; }
     body.closed-collapsed .lane.lane-closed { padding: 9px 6px; min-height: calc(100vh - 255px); align-items: center; }
@@ -103,34 +104,43 @@
     body.closed-collapsed .lane.lane-closed .lane-cards { display: none; }
 
     .lane { background: rgba(30, 41, 59, 0.55); border: 1px solid var(--border); border-radius: var(--radius); padding: 9px; display: flex; flex-direction: column; gap: 8px; min-width: 0; min-height: calc(100vh - 255px); }
-    .lane.lane-new { border-top: 4px solid var(--warn); }
-    .lane.lane-overdue { border-top: 4px solid var(--danger); }
-    .lane.lane-done { border-top: 4px solid var(--closed); }
+    .lane.lane-pending { border-top: 4px solid var(--warn); }
+    .lane.lane-done { border-top: 4px solid var(--primary); }
+    .lane.lane-quote { border-top: 4px solid var(--quote); }
     .lane.lane-closed { border-top: 4px solid var(--ok); }
     .lane-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
-    .lane-head h3 { font-size: 1.02rem; font-weight: 700; white-space: nowrap; }
-    .lane-controls { display: flex; align-items: center; gap: 4px; }
+    .lane-head h3 { font-size: 0.98rem; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .lane-controls { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
     .lane-page-info { font-size: 0.8rem; color: var(--muted); font-variant-numeric: tabular-nums; padding: 0 3px; white-space: nowrap; }
 
     .lane-cards { display: grid; flex: 1; grid-template-rows: repeat(5, minmax(126px, 1fr)); gap: 9px; }
     .lane-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 13px; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; cursor: pointer; transition: border-color 0.15s, box-shadow 0.25s; min-width: 0; }
     .lane-card:hover { border-color: var(--primary); }
-    .lane-card.overdue { border-color: rgba(239, 68, 68, 0.65); background: linear-gradient(180deg, rgba(239, 68, 68, 0.12), var(--surface) 60%); }
-    .lane-card.done { border-color: rgba(139, 92, 246, 0.55); background: linear-gradient(180deg, rgba(139, 92, 246, 0.10), var(--surface) 60%); }
+    .lane-card.done { border-color: rgba(59, 130, 246, 0.55); background: linear-gradient(180deg, rgba(59, 130, 246, 0.10), var(--surface) 60%); }
+    .lane-card.quote { border-color: rgba(168, 85, 247, 0.65); background: linear-gradient(180deg, rgba(168, 85, 247, 0.13), var(--surface) 60%); }
     .lane-card.closed { border-color: rgba(16, 185, 129, 0.5); background: linear-gradient(180deg, rgba(16, 185, 129, 0.10), var(--surface) 60%); }
     .lane-card.placeholder { background: rgba(15, 23, 42, 0.35); border-style: dashed; cursor: default; opacity: 0.45; }
     .lane-card.bumped { border-color: #38bdf8; box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.45), 0 0 18px rgba(56, 189, 248, 0.22); animation: cardPulse 1.1s ease-in-out 3; }
     @keyframes cardPulse { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
 
-    .lane-card.stale-30m { animation: stalePurpleRed 1.4s ease-in-out infinite; }
-    .lane-card.stale-30m .badge { animation: staleBadgePurpleRed 1.4s ease-in-out infinite; }
-    @keyframes stalePurpleRed {
-      0%, 100% { border-color: #a855f7; background: linear-gradient(180deg, rgba(168, 85, 247, 0.22), var(--surface) 65%); box-shadow: 0 0 0 2px rgba(168, 85, 247, 0.42), 0 0 16px rgba(168, 85, 247, 0.24); }
-      50% { border-color: #ef4444; background: linear-gradient(180deg, rgba(239, 68, 68, 0.24), var(--surface) 65%); box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.55), 0 0 18px rgba(239, 68, 68, 0.30); }
+    /* ข้อ 1: เกิน 5 นาที ยังไม่มีคนตอบ -> กระพริบสลับเหลือง-แดง */
+    .lane-card.overdue-blink { animation: overdueYellowRed 1.2s ease-in-out infinite; }
+    .lane-card.overdue-blink .badge { animation: overdueBadgeYellowRed 1.2s ease-in-out infinite; }
+    @keyframes overdueYellowRed {
+      0%, 100% {
+        border-color: #f59e0b;
+        background: linear-gradient(180deg, rgba(245, 158, 11, 0.24), var(--surface) 65%);
+        box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.48), 0 0 16px rgba(245, 158, 11, 0.24);
+      }
+      50% {
+        border-color: #ef4444;
+        background: linear-gradient(180deg, rgba(239, 68, 68, 0.26), var(--surface) 65%);
+        box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.58), 0 0 18px rgba(239, 68, 68, 0.30);
+      }
     }
-    @keyframes staleBadgePurpleRed {
-      0%, 100% { background: rgba(168, 85, 247, 0.26); color: #f3e8ff; border: 1px solid rgba(192, 132, 252, 0.8); }
-      50% { background: rgba(239, 68, 68, 0.28); color: #fee2e2; border: 1px solid rgba(248, 113, 113, 0.85); }
+    @keyframes overdueBadgeYellowRed {
+      0%, 100% { background: rgba(245, 158, 11, 0.28); color: #fef3c7; border: 1px solid rgba(251, 191, 36, 0.85); }
+      50% { background: rgba(239, 68, 68, 0.30); color: #fee2e2; border: 1px solid rgba(248, 113, 113, 0.85); }
     }
 
     .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; }
@@ -141,14 +151,12 @@
     .queue-pill.switched { border-color: var(--warn); color: #fcd34d; }
 
     .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.78rem; font-weight: 600; white-space: nowrap; }
-    .badge.warn { background: var(--warn-bg); color: var(--warn); }
-    .badge.ok { background: var(--ok-bg); color: var(--ok); border: 1px solid rgba(16, 185, 129, 0.45); }
+    .badge.warn { background: var(--warn-bg); color: var(--warn); border: 1px solid rgba(245, 158, 11, 0.45); }
+    .badge.ok { background: rgba(59, 130, 246, 0.18); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.5); }
+    .badge.quote { background: var(--quote-bg); color: #e9d5ff; border: 1px solid rgba(168, 85, 247, 0.55); }
     .badge.danger { background: var(--danger-bg); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.45); }
-    .badge.closed { background: var(--closed-bg); color: #ddd6fe; border: 1px solid rgba(139, 92, 246, 0.45); }
+    .badge.closed { background: var(--closed-bg); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.45); }
     .badge.live { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.5); }
-
-    #badgeDone.badge.ok, .lane-card.done .badge.ok { background: var(--closed-bg); color: #ddd6fe; border: 1px solid rgba(139, 92, 246, 0.45); }
-    #badgeClosed.badge.closed, .lane-card.closed .badge.closed { background: var(--ok-bg); color: var(--ok); border: 1px solid rgba(16, 185, 129, 0.45); }
 
     .sidebar { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 11px; position: sticky; top: 64px; display: flex; flex-direction: column; gap: 8px; }
     body.tv-mode .sidebar { top: 12px; }
@@ -167,7 +175,7 @@
 
     .modal-backdrop { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.78); backdrop-filter: blur(2px); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 100; }
     .modal-backdrop.open { display: flex; }
-    .modal { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; width: 100%; max-width: 720px; max-height: 88vh; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65); }
+    .modal { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; width: 100%; max-width: 740px; max-height: 88vh; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65); }
     .modal-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
     .modal-header h2 { font-size: 1.18rem; font-weight: 700; }
     .modal-close { background: var(--surface-2); border: 1px solid var(--border); color: var(--text); width: 34px; height: 34px; border-radius: 8px; font-size: 1.25rem; cursor: pointer; }
@@ -208,9 +216,7 @@
     .quick-close-label { font-size: 0.86rem; color: var(--muted); }
     .print-report { display: none; }
 
-    body.queue-mode-off #btnAutoAssign,
-    body.queue-mode-off .queue-only,
-    body.queue-mode-off .queue-pill.is-pending-queue { display: none !important; }
+    body.queue-mode-off #btnAutoAssign, body.queue-mode-off .queue-only, body.queue-mode-off .queue-pill.is-pending-queue { display: none !important; }
 
     @media (max-width: 1360px) { .workspace { grid-template-columns: minmax(0, 1fr) 230px; } .wall-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     @media (max-width: 820px) { .workspace { grid-template-columns: 1fr; } .sidebar { position: static; } .wall-grid { grid-template-columns: 1fr; } }
@@ -250,7 +256,7 @@
       </div>
     </div>
     <div class="controls">
-      <span class="badge ok" id="authUserBadge" style="display:none;"></span>
+      <span class="badge closed" id="authUserBadge" style="display:none;"></span>
       <button class="btn btn-sm" id="btnHome" type="button" onclick="resetToHome()">Home</button>
       <button class="btn btn-sm" id="btnToggleTvMode" type="button" onclick="toggleTvMode()">ซ่อนแถบบน</button>
       <button class="btn btn-sm auto-on" id="btnToggleSound" type="button" onclick="toggleSoundAlert()">เสียง: ON</button>
@@ -279,10 +285,10 @@
 
     <section class="kpi-grid">
       <button class="kpi-card active" type="button" data-kpi="all" onclick="setLaneFocus('all')"><div class="kpi-label">เคสทั้งหมด</div><div class="kpi-val" id="kpiTotal">0</div></button>
-      <button class="kpi-card" type="button" data-kpi="new" onclick="setLaneFocus('new')"><div class="kpi-label">มาใหม่</div><div class="kpi-val" style="color:var(--warn);" id="kpiNew">0</div></button>
+      <button class="kpi-card" type="button" data-kpi="pending" onclick="setLaneFocus('pending')"><div class="kpi-label">มาใหม่ / รอตอบ</div><div class="kpi-val" style="color:var(--warn);" id="kpiPending">0</div></button>
       <button class="kpi-card danger" type="button" data-kpi="overdue" onclick="setLaneFocus('overdue')"><div class="kpi-label">เกิน 5 นาที</div><div class="kpi-val" style="color:#fca5a5;" id="kpiOverdue">0</div></button>
-      <button class="kpi-card" type="button" data-kpi="done" onclick="setLaneFocus('done')"><div class="kpi-label">ตอบแล้ว</div><div class="kpi-val" style="color:#c4b5fd;" id="kpiDone">0</div></button>
-      <button class="kpi-card" type="button" data-kpi="closed" onclick="setLaneFocus('closed')"><div class="kpi-label">ปิดเคส</div><div class="kpi-val" style="color:var(--ok);" id="kpiClosed">0</div></button>
+      <button class="kpi-card" type="button" data-kpi="done" onclick="setLaneFocus('done')"><div class="kpi-label">ตอบแล้ว/ดำเนินการ</div><div class="kpi-val" style="color:#93c5fd;" id="kpiDone">0</div></button>
+      <button class="kpi-card" type="button" data-kpi="quote" onclick="setLaneFocus('quote')"><div class="kpi-label">รอตัดสินใจ/เสนอราคา</div><div class="kpi-val" style="color:#e9d5ff;" id="kpiQuote">0</div></button>
       <button class="kpi-card" type="button" data-deal-kpi="won" onclick="toggleDealKpi('won')"><div class="kpi-label">ขายได้</div><div class="kpi-val" style="color:#34d399;" id="kpiWon">0</div></button>
       <button class="kpi-card" type="button" data-deal-kpi="lost" onclick="toggleDealKpi('lost')"><div class="kpi-label">ขายไม่ได้</div><div class="kpi-val" style="color:#fb7185;" id="kpiLost">0</div></button>
     </section>
@@ -290,10 +296,10 @@
     <section class="admin-summary-strip" id="adminSummaryStrip">
       <div class="strip-head">
         <h2>สรุปรายแอดมิน (คลิกเพื่อกรองคิว)</h2>
-        <span class="badge ok" id="channelBadge">กลุ่ม 0 • 1:1 0</span>
+        <span class="badge closed" id="channelBadge">กลุ่ม 0 • 1:1 0</span>
       </div>
       <table class="summary-table">
-        <thead><tr><th>แอดมิน</th><th>ถืออยู่</th><th>ตอบแล้ว</th><th>ปิดเคส</th></tr></thead>
+        <thead><tr><th>แอดมิน</th><th>ถืออยู่</th><th>ดำเนินการ/เสนอราคา</th><th>ปิดเคส</th></tr></thead>
         <tbody id="adminTableBody"></tbody>
       </table>
     </section>
@@ -307,7 +313,7 @@
         <div class="print-meta" id="printMeta">พิมพ์เมื่อ: -</div>
       </div>
       <table class="print-table">
-        <thead><tr><th style="width:36px;">#</th><th style="width:170px;">กลุ่ม / ลูกค้า</th><th style="width:95px;">สถานะ</th><th style="width:120px;">คิว / ผู้ตอบ</th><th style="width:85px;">เวลาล่าสุด</th><th>ข้อความล่าสุด / คำตอบล่าสุด</th></tr></thead>
+        <thead><tr><th style="width:36px;">#</th><th style="width:170px;">กลุ่ม / ลูกค้า</th><th style="width:120px;">สถานะ</th><th style="width:120px;">คิว / ผู้ตอบ</th><th style="width:85px;">เวลาล่าสุด</th><th>ข้อความล่าสุด / คำตอบล่าสุด</th></tr></thead>
         <tbody id="printCasesBody"></tbody>
       </table>
     </section>
@@ -334,9 +340,10 @@
         <button class="btn btn-sm" type="button" data-scope="dm" onclick="setScope('dm')">1:1</button>
         <select id="dealFilterSelect" onchange="setDealFilter(this.value)">
           <option value="all">ผลปิดเคส: ทั้งหมด</option>
-          <option value="won">ขายได้ (ขอบคุณครับ, ขอบคุณค่ะ)</option>
-          <option value="lost">ขายไม่ได้ (ของหมด, ไม่มีของ, ไม่มีข้อมูล, ไม่มีการ์ด)</option>
-          <option value="quote">รอเสนอราคา</option>
+          <option value="won">ขายได้ (ขอบคุณ, จัดส่งให้)</option>
+          <option value="lost">ขายไม่ได้ (ไม่มีของ, หมด, ไม่มีการ์ด)</option>
+          <option value="quote">รอตัดสินใจ/เสนอราคา</option>
+          <option value="ended">จบการสนทนา</option>
         </select>
         <button class="btn btn-sm active" type="button" id="btnDateToday" onclick="setDatePreset('today')">วันนี้</button>
         <button class="btn btn-sm" type="button" id="btnDateAll" onclick="setDatePreset('all')">ทั้งหมด</button>
@@ -363,17 +370,17 @@
 
     <div class="workspace">
       <section class="wall-grid">
-        <div class="lane lane-new">
-          <div class="lane-head"><h3>มาใหม่</h3><div class="lane-controls"><span class="badge warn" id="badgeNew">0 / 5</span><button class="btn btn-icon" id="prevNew" type="button" onclick="stepLanePage('new', -1)">‹</button><span class="lane-page-info" id="pageNew">1/1</span><button class="btn btn-icon" id="nextNew" type="button" onclick="stepLanePage('new', 1)">›</button></div></div>
-          <div class="lane-cards" id="laneNew"></div>
-        </div>
-        <div class="lane lane-overdue">
-          <div class="lane-head"><h3>เกิน 5 นาที</h3><div class="lane-controls"><span class="badge danger" id="badgeOverdue">0 / 5</span><button class="btn btn-icon" id="prevOverdue" type="button" onclick="stepLanePage('overdue', -1)">‹</button><span class="lane-page-info" id="pageOverdue">1/1</span><button class="btn btn-icon" id="nextOverdue" type="button" onclick="stepLanePage('overdue', 1)">›</button></div></div>
-          <div class="lane-cards" id="laneOverdue"></div>
+        <div class="lane lane-pending">
+          <div class="lane-head"><h3>มาใหม่ / เกิน 5 นาที</h3><div class="lane-controls"><span class="badge warn" id="badgePending">0 / 5</span><button class="btn btn-icon" id="prevPending" type="button" onclick="stepLanePage('pending', -1)">‹</button><span class="lane-page-info" id="pagePending">1/1</span><button class="btn btn-icon" id="nextPending" type="button" onclick="stepLanePage('pending', 1)">›</button></div></div>
+          <div class="lane-cards" id="lanePending"></div>
         </div>
         <div class="lane lane-done">
-          <div class="lane-head"><h3>ตอบแล้ว</h3><div class="lane-controls"><span class="badge ok" id="badgeDone">0 / 5</span><button class="btn btn-icon" id="prevDone" type="button" onclick="stepLanePage('done', -1)">‹</button><span class="lane-page-info" id="pageDone">1/1</span><button class="btn btn-icon" id="nextDone" type="button" onclick="stepLanePage('done', 1)">›</button></div></div>
+          <div class="lane-head"><h3>ตอบแล้ว/กำลังดำเนินการ</h3><div class="lane-controls"><span class="badge ok" id="badgeDone">0 / 5</span><button class="btn btn-icon" id="prevDone" type="button" onclick="stepLanePage('done', -1)">‹</button><span class="lane-page-info" id="pageDone">1/1</span><button class="btn btn-icon" id="nextDone" type="button" onclick="stepLanePage('done', 1)">›</button></div></div>
           <div class="lane-cards" id="laneDone"></div>
+        </div>
+        <div class="lane lane-quote">
+          <div class="lane-head"><h3>รอการตัดสินใจ/เสนอราคา</h3><div class="lane-controls"><span class="badge quote" id="badgeQuote">0 / 5</span><button class="btn btn-icon" id="prevQuote" type="button" onclick="stepLanePage('quote', -1)">‹</button><span class="lane-page-info" id="pageQuote">1/1</span><button class="btn btn-icon" id="nextQuote" type="button" onclick="stepLanePage('quote', 1)">›</button></div></div>
+          <div class="lane-cards" id="laneQuote"></div>
         </div>
         <div class="lane lane-closed">
           <div class="lane-head">
@@ -391,7 +398,7 @@
       </section>
 
       <aside class="sidebar">
-        <h2><span>สถานะแอดมิน</span><span class="badge ok" id="onlineCountBadge">0 ออนไลน์</span></h2>
+        <h2><span>สถานะแอดมิน</span><span class="badge closed" id="onlineCountBadge">0 ออนไลน์</span></h2>
         <label style="display:flex; align-items:center; gap:6px; font-size:0.84rem; color:var(--muted); cursor:pointer;">
           <input type="checkbox" id="chkHeartbeat" onchange="toggleHeartbeat(this.checked)" />
           ส่งสถานะออนไลน์ของฉัน (heartbeat)
@@ -413,9 +420,9 @@
       </div>
       <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between;">
         <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
-          <span class="badge ok" id="covActiveBadge">แอคทีฟ: 0</span>
+          <span class="badge closed" id="covActiveBadge">แอคทีฟ: 0</span>
           <span class="badge warn" id="covDormantBadge">ยังไม่ทัก/เงียบ: 0</span>
-          <span class="badge closed" id="covUnmappedBadge">ยังไม่ผูก ID: 0</span>
+          <span class="badge quote" id="covUnmappedBadge">ยังไม่ผูก ID: 0</span>
           <span class="row-time" id="covLineGroupsTotal">LineGroups ทั้งหมด: 0</span>
         </div>
         <div style="display:flex; flex-wrap:wrap; gap:6px;">
@@ -493,11 +500,16 @@
     const DEFAULT_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbysmjQXRmxSmayLM5fy974DYta021M335DncnPkEDyLzxnGk6Llb4Ut86yZHnmFHip8/exec";
     const DEFAULT_ADMINS = ["แอดมิน A", "แอดมิน B", "แอดมิน C"];
     const OVERDUE_THRESHOLD_MS = 5 * 60 * 1000;
-    const STALE_DONE_THRESHOLD_MS = 30 * 60 * 1000;
     const LANE_LIMIT = 5;
     const BUMP_HIGHLIGHT_MS = 12000;
     const STORAGE_CLOSED_KEY = "mt_closed_cases_v1";
     const AUTH_SESSION_KEY = "mt_auth_session_v1";
+
+    // คีย์เวิร์ดตามโจทย์ใหม่ (ไม่สนครับ/ค่ะ)
+    const QUOTE_KEYWORDS = ["เสนอราคา", "ราคา", "ใบเสนอราคา", "แจ้งราคา"];
+    const PROGRESS_KEYWORDS = ["เช็คสินค้าซักครู่", "เตรียมสินค้าซักครู่", "รุ่นไหน", "เบอร์อะไร", "ขอเลขพาร์ท", "เช็คซักครู่", "ขนาดเท่าไหร่", "ขอขนาด"];
+    const WON_KEYWORDS = ["ขอบคุณ", "จัดส่งให้ครับ", "จัดส่งให้ค่ะ", "จัดส่งให้"];
+    const LOST_KEYWORDS = ["ไม่มีของ", "ไม่มีสินค้า", "สินค้าหมด", "ของหมด", "ของไม่มี", "ไม่มีการ์ด", "หมด"];
 
     const CLOSE_CODES_WON = ["/ขอบคุณครับ", "/ขอบคุณค่ะ"];
     const CLOSE_CODES_LOST = ["/ของหมดครับ", "/ของหมดค่ะ", "/ไม่มีของครับ", "/ไม่มีของค่ะ"];
@@ -512,8 +524,7 @@
 
     function readLocalStorageFlag(key, defaultValue) {
       const raw = localStorage.getItem(key);
-      if (raw === null) return defaultValue;
-      return raw === "true";
+      return raw === null ? defaultValue : raw === "true";
     }
 
     let state = {
@@ -529,8 +540,8 @@
       queueModeEnabled: readLocalStorageFlag("mt_queue_mode", false),
       adminFilter: "all", dealFilter: "all", dateMode: "today", selectedDate: getLocalTodayYmd(),
       laneFocus: "all", scope: "all", search: "", activeCaseKey: "", modalThreadOpen: true,
-      lanePages: { new: 0, overdue: 0, done: 0, closed: 0 },
-      laneManualPageUntil: { new: 0, overdue: 0, done: 0, closed: 0 },
+      lanePages: { pending: 0, done: 0, quote: 0, closed: 0 },
+      laneManualPageUntil: { pending: 0, done: 0, quote: 0, closed: 0 },
       bumpedTargets: {},
       autoSlideEnabled: readLocalStorageFlag("mt_auto_slide", false),
       slideLoop: readLocalStorageFlag("mt_slide_loop", true),
@@ -541,6 +552,41 @@
       onlineAdmins: [], draftAdmins: [], autoReplyEnabled: false, groupCoverage: null,
       timerId: null, hbTimerId: null, slideTimerId: null
     };
+
+    function normalizeThaiMatch(text) {
+      return String(text || "")
+        .replace(/(ครับ|ค่ะ|คะ|นะ|จ้า|จ๊ะ|เลย|ครับผม)/g, "")
+        .replace(/\s+/g, " ")
+        .trim()
+        .toLowerCase();
+    }
+
+    function includesAnyKeyword(text, list) {
+      const raw = String(text || "").toLowerCase();
+      const norm = normalizeThaiMatch(text);
+      return list.some(kw => {
+        const kRaw = String(kw || "").toLowerCase();
+        const kNorm = normalizeThaiMatch(kw);
+        return (kRaw && raw.includes(kRaw)) || (kNorm && norm.includes(kNorm));
+      });
+    }
+
+    function detectDealOutcome(text) {
+      const t = String(text || "").trim();
+      if (!t) return "";
+      if (t === "จบการสนทนา" || t.includes("จบการสนทนา")) return "ended";
+      if (includesAnyKeyword(t, LOST_KEYWORDS)) return "lost";
+      if (includesAnyKeyword(t, WON_KEYWORDS)) return "won";
+      return "";
+    }
+
+    function detectReplyStage(text) {
+      const t = String(text || "").trim();
+      if (!t) return "done";
+      if (t.includes("รอเสนอราคา") || includesAnyKeyword(t, QUOTE_KEYWORDS)) return "quote";
+      if (includesAnyKeyword(t, PROGRESS_KEYWORDS)) return "done";
+      return "done";
+    }
 
     function syncClosedLane() {
       document.body.classList.toggle("closed-collapsed", state.closedCollapsed);
@@ -662,15 +708,8 @@
         const match = (tidKey && String(c.targetId || "").trim().toLowerCase() === tidKey) || idSet.has(String(c.id));
         if (!match) return c;
         return {
-          ...c,
-          status,
-          isClosed: false,
-          closedAt: "",
-          closedOutcome: "",
-          waitingQuote: true,
-          replyMsg: replyMsg || c.replyMsg || "รอเสนอราคา",
-          repliedBy: adminName || c.repliedBy || state.selectedAdmin || "แอดมิน",
-          replyTime: nowHm
+          ...c, status, isClosed: false, closedAt: "", closedOutcome: "", waitingQuote: true,
+          replyMsg: replyMsg || c.replyMsg || "รอเสนอราคา", repliedBy: adminName || c.repliedBy || state.selectedAdmin || "แอดมิน", replyTime: nowHm
         };
       });
     }
@@ -679,25 +718,22 @@
       if (!isValidUrl(state.webAppUrl)) return false;
       try {
         const res = await fetch(state.webAppUrl, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify({ action: "setWaitingQuote", markWaitingQuote: true, ...payload, token: authSession?.token || "" })
         });
         return Boolean((await res.json())?.ok);
       } catch (_) { return false; }
     }
 
-    function detectDealOutcome(text) {
-      const t = String(text || "").trim(); if (!t) return "";
-      if (CLOSE_CODES_WON.some(c => t.includes(c)) || t.includes("ขอบคุณครับ") || t.includes("ขอบคุณค่ะ")) return "won";
-      if (CLOSE_CODES_LOST.some(c => t.includes(c)) || t.includes("ของหมด") || t.includes("ไม่มีของ") || t.includes("ไม่มีข้อมูล") || t.includes("ไม่มีการ์ด")) return "lost";
-      return "";
-    }
     function isWaitingQuoteRoom(room) {
       if (room.waitingQuote || room.isWaitingQuote) return true;
-      return (room.messages || []).map(m => String(m.replyMsg || "")).join("\n").includes("รอเสนอราคา");
+      const allReplies = (room.messages || []).map(m => String(m.replyMsg || "")).join("\n");
+      return allReplies.includes("รอเสนอราคา") || includesAnyKeyword(allReplies, QUOTE_KEYWORDS);
     }
-    function isCloseCodeReply(text) { const t = String(text || "").trim(); return ALL_CLOSE_CODES.some(c => t === c || t.startsWith(c + " ") || t.startsWith(c + "\n")); }
+    function isCloseCodeReply(text) {
+      const t = String(text || "").trim();
+      return ALL_CLOSE_CODES.some(c => t === c || t.startsWith(c + " ") || t.startsWith(c + "\n")) || Boolean(detectDealOutcome(t));
+    }
     function stripLeadingSlashCommand(text) {
       const t = String(text || "").trim();
       for (const c of ALL_CLOSE_CODES) {
@@ -761,7 +797,7 @@
 
     function resetToHome() {
       state.scope = "all"; state.dealFilter = "all"; state.adminFilter = "all"; state.laneFocus = "all"; state.search = "";
-      state.dateMode = "today"; state.selectedDate = getLocalTodayYmd(); state.lanePages = { new: 0, overdue: 0, done: 0, closed: 0 };
+      state.dateMode = "today"; state.selectedDate = getLocalTodayYmd(); state.lanePages = { pending: 0, done: 0, quote: 0, closed: 0 };
       const s = document.getElementById("searchInput"); if (s) s.value = ""; syncSearchClearButton();
       const d = document.getElementById("dealFilterSelect"); if (d) d.value = "all";
       const a = document.getElementById("adminFilterSelect"); if (a) a.value = "all";
@@ -769,7 +805,7 @@
     }
 
     function buildFilterSummaryText() {
-      const scopeMap = { all: "ทุกช่องทาง", group: "กลุ่ม", dm: "1:1" }, dealMap = { all: "ทั้งหมด", won: "ขายได้", lost: "ขายไม่ได้", quote: "รอเสนอราคา" }, laneMap = { all: "ทุกเลน", new: "มาใหม่", overdue: "เกิน 5 นาที", done: "ตอบแล้ว", closed: "ปิดเคส" };
+      const scopeMap = { all: "ทุกช่องทาง", group: "กลุ่ม", dm: "1:1" }, dealMap = { all: "ทั้งหมด", won: "ขายได้", lost: "ขายไม่ได้", quote: "รอตัดสินใจ/เสนอราคา", ended: "จบการสนทนา" }, laneMap = { all: "ทุกเลน", pending: "มาใหม่/เกิน 5 นาที", overdue: "เกิน 5 นาที", done: "ตอบแล้ว/กำลังดำเนินการ", quote: "รอการตัดสินใจ/เสนอราคา", closed: "ปิดเคส" };
       const dateText = state.dateMode === "all" ? "ทุกวันที่" : (state.dateMode === "date" ? state.selectedDate : `วันนี้ (${getLocalTodayYmd()})`);
       return [`วันที่: ${dateText}`, `ช่องทาง: ${scopeMap[state.scope] || "ทั้งหมด"}`, `เลน: ${laneMap[state.laneFocus] || "ทั้งหมด"}`, `ผลปิดเคส: ${dealMap[state.dealFilter] || "ทั้งหมด"}`, `แอดมิน: ${state.adminFilter === "all" ? "ทั้งหมด" : state.adminFilter}`, ...(state.search ? [`คำค้นหา: "${state.search}"`] : [])].join(" | ");
     }
@@ -782,11 +818,11 @@
       const sorted = cards.slice().sort((a, b) => (parseCaseTimeMs(b.time) || 0) - (parseCaseTimeMs(a.time) || 0));
       bodyEl.innerHTML = sorted.map((card, idx) => {
         const color = getCardColorState(card), lastMsg = card.messages[card.messages.length - 1]?.text || "-", replyText = card.replyMsg ? ` / ตอบ: ${card.replyMsg}` : "";
-        const owner = card.status === "รอตอบ" ? (state.queueModeEnabled ? `คิว: ${card.assignedAdmin || "-"}` : "-") : `ตอบ: ${card.repliedBy || card.assignedAdmin || "-"}`;
+        const owner = card.lane === "pending" ? (state.queueModeEnabled ? `คิว: ${card.assignedAdmin || "-"}` : "-") : `ตอบ: ${card.repliedBy || card.assignedAdmin || "-"}`;
         return `<tr><td>${idx + 1}</td><td><strong>${escapeHtml(formatTargetTitle(card.targetLabel, card.targetId))}</strong></td><td>${escapeHtml(color.label)}</td><td>${escapeHtml(owner)}</td><td>${escapeHtml(formatShortTime(card.time))}</td><td>${escapeHtml(lastMsg + replyText)}</td></tr>`;
       }).join("") || `<tr><td colspan="6">ไม่มีเคสตามตัวกรองที่เลือก</td></tr>`;
     }
-    function printReport() { document.body.classList.remove("printing-coverage"); renderPrintReport(getScopedCards().filter(c => state.laneFocus === "all" || getCardColorState(c).lane === state.laneFocus)); window.print(); }
+    function printReport() { document.body.classList.remove("printing-coverage"); renderPrintReport(getScopedCards().filter(c => state.laneFocus === "all" || (state.laneFocus === "overdue" ? getCardColorState(c).isOverdue : getCardColorState(c).lane === state.laneFocus))); window.print(); }
 
     function getFilteredCoverageRows() {
       const cov = state.groupCoverage; if (!cov) return [];
@@ -835,7 +871,7 @@
       document.getElementById("covDormantBadge").textContent = `ยังไม่ทัก/เงียบ: ${cov.dormantCount ?? 0}`;
       document.getElementById("covUnmappedBadge").textContent = `ยังไม่ผูก ID: ${cov.unmappedCount ?? 0}`;
       document.getElementById("covLineGroupsTotal").textContent = `LineGroups ทั้งหมด: ${cov.lineGroupsTotal ?? 0} (นอก Customers: ${cov.extraLineGroupsCount ?? 0})`;
-      const statusBadge = st => (st === "active" || st === "active_unlinked") ? `<span class="badge ok">แอคทีฟ</span>` : ((st === "dormant" || st === "dormant_unlinked") ? `<span class="badge warn">ยังไม่ทัก/เงียบ</span>` : `<span class="badge closed">ยังไม่ผูก ID</span>`);
+      const statusBadge = st => (st === "active" || st === "active_unlinked") ? `<span class="badge closed">แอคทีฟ</span>` : ((st === "dormant" || st === "dormant_unlinked") ? `<span class="badge warn">ยังไม่ทัก/เงียบ</span>` : `<span class="badge quote">ยังไม่ผูก ID</span>`);
       document.getElementById("groupCoverageTableBody").innerHTML = getFilteredCoverageRows().map(r => `<tr><td>${escapeHtml(r.customerCode || "-")}</td><td><strong>${escapeHtml(r.lineGroupName || "-")}</strong><div class="row-time">${escapeHtml(r.companyName || "")}</div></td><td>${escapeHtml(r.region || "-")}</td><td>${statusBadge(r.status)}</td><td class="row-time">${escapeHtml(r.lastActive || "-")}</td><td>${r.groupId ? `<button class="btn btn-sm" type="button" onclick="filterWallboardByGroupId('${escapeHtml(r.groupId)}')">ดูแชต</button>` : `<span class="row-time">รอทักเข้าบอท</span>`}</td></tr>`).join("") || `<tr><td colspan="6" class="row-time">ไม่พบข้อมูลตามตัวกรอง</td></tr>`;
     }
 
@@ -844,7 +880,7 @@
       if (state.scope === "group") scoped = scoped.filter(isGroupTarget);
       if (state.scope === "dm") scoped = scoped.filter(c => !isGroupTarget(c));
       if (state.adminFilter !== "all") scoped = scoped.filter(c => c.assignedAdmin === state.adminFilter || c.repliedBy === state.adminFilter);
-      if (state.dealFilter === "quote") scoped = scoped.filter(c => c.quotePending);
+      if (state.dealFilter === "quote") scoped = scoped.filter(c => c.lane === "quote");
       else if (state.dealFilter !== "all") scoped = scoped.filter(c => c.dealOutcome === state.dealFilter);
       if (state.search) scoped = scoped.filter(c => [c.targetLabel, c.targetId, c.assignedAdmin, c.repliedBy, ...(c.messages || []).map(m => m.text), c.replyMsg].join(" ").toLowerCase().includes(state.search));
       return scoped;
@@ -852,17 +888,17 @@
     function getCurrentLaneCounts() {
       const scoped = getScopedCards();
       return {
-        new: state.laneFocus === "all" || state.laneFocus === "new" ? scoped.filter(c => c.status === "รอตอบ" && !getCardColorState(c).isOverdue).length : 0,
-        overdue: state.laneFocus === "all" || state.laneFocus === "overdue" ? scoped.filter(c => c.status === "รอตอบ" && getCardColorState(c).isOverdue).length : 0,
-        done: state.laneFocus === "all" || state.laneFocus === "done" ? scoped.filter(c => c.status === "ตอบแล้ว").length : 0,
-        closed: state.laneFocus === "all" || state.laneFocus === "closed" ? scoped.filter(c => c.status === "ปิดเคส").length : 0
+        pending: state.laneFocus === "all" || state.laneFocus === "pending" || state.laneFocus === "overdue" ? scoped.filter(c => c.lane === "pending" && (state.laneFocus !== "overdue" || getCardColorState(c).isOverdue)).length : 0,
+        done: state.laneFocus === "all" || state.laneFocus === "done" ? scoped.filter(c => c.lane === "done").length : 0,
+        quote: state.laneFocus === "all" || state.laneFocus === "quote" ? scoped.filter(c => c.lane === "quote").length : 0,
+        closed: state.laneFocus === "all" || state.laneFocus === "closed" ? scoped.filter(c => c.lane === "closed").length : 0
       };
     }
     function advanceAllLanes() {
       const modalOpen = document.querySelector(".modal-backdrop.open"), active = document.activeElement;
       if (modalOpen || (active && (active.tagName === "INPUT" || active.tagName === "TEXTAREA"))) return;
       const counts = getCurrentLaneCounts(); let movedAny = false;
-      ["new", "overdue", "done", "closed"].forEach(key => {
+      ["pending", "done", "quote", "closed"].forEach(key => {
         const totalPages = Math.max(1, Math.ceil((counts[key] || 0) / LANE_LIMIT)), cur = state.lanePages[key] || 0;
         if (totalPages <= 1) { state.lanePages[key] = 0; return; }
         if (cur + 1 < totalPages) { state.lanePages[key] = cur + 1; movedAny = true; }
@@ -879,10 +915,10 @@
       document.getElementById("btnDateAll").classList.toggle("active", isAll);
       document.getElementById("dateFilterInput").value = isAll ? "" : targetYmd;
     }
-    function setDatePreset(preset) { state.dateMode = preset === "all" ? "all" : "today"; if (preset !== "all") state.selectedDate = getLocalTodayYmd(); state.lanePages = { new: 0, overdue: 0, done: 0, closed: 0 }; syncDateFilterUi(); renderAll(); }
-    function setDateValue(ymd) { if (!ymd) return setDatePreset("all"); state.selectedDate = ymd; state.dateMode = ymd === getLocalTodayYmd() ? "today" : "date"; state.lanePages = { new: 0, overdue: 0, done: 0, closed: 0 }; syncDateFilterUi(); renderAll(); }
-    function setDealFilter(val) { state.dealFilter = val || "all"; state.lanePages = { new: 0, overdue: 0, done: 0, closed: 0 }; renderAll(); }
-    function toggleDealKpi(outcome) { const next = state.dealFilter === outcome ? "all" : outcome; state.dealFilter = next; state.lanePages = { new: 0, overdue: 0, done: 0, closed: 0 }; const sel = document.getElementById("dealFilterSelect"); if (sel) sel.value = next; renderAll(); }
+    function setDatePreset(preset) { state.dateMode = preset === "all" ? "all" : "today"; if (preset !== "all") state.selectedDate = getLocalTodayYmd(); state.lanePages = { pending: 0, done: 0, quote: 0, closed: 0 }; syncDateFilterUi(); renderAll(); }
+    function setDateValue(ymd) { if (!ymd) return setDatePreset("all"); state.selectedDate = ymd; state.dateMode = ymd === getLocalTodayYmd() ? "today" : "date"; state.lanePages = { pending: 0, done: 0, quote: 0, closed: 0 }; syncDateFilterUi(); renderAll(); }
+    function setDealFilter(val) { state.dealFilter = val || "all"; state.lanePages = { pending: 0, done: 0, quote: 0, closed: 0 }; renderAll(); }
+    function toggleDealKpi(outcome) { const next = state.dealFilter === outcome ? "all" : outcome; state.dealFilter = next; state.lanePages = { pending: 0, done: 0, quote: 0, closed: 0 }; const sel = document.getElementById("dealFilterSelect"); if (sel) sel.value = next; renderAll(); }
 
     function escapeHtml(str) { const div = document.createElement("div"); div.textContent = String(str || ""); return div.innerHTML; }
     function showToast(message, type = "ok", durationMs = 3000) {
@@ -907,44 +943,42 @@
     }
     function parseGroupSender(customerMsg, fallbackName) { const m = String(customerMsg || "").match(/^\[([^\]]+)\]\s*([\s\S]*)$/); return m ? { sender: m[1].trim(), text: m[2].trim() } : { sender: fallbackName || "ลูกค้า", text: String(customerMsg || "") }; }
     function getElapsedMinutes(card) { const ts = parseCaseTimeMs(card.time), elapsedMs = Number.isNaN(ts) ? 0 : Math.max(0, Date.now() - ts); return { elapsedMs, elapsedMin: Math.floor(elapsedMs / 60000) }; }
-    function getDoneIdleInfo(card) {
-      if (!card || card.status !== "ตอบแล้ว") return { isStale: false, idleMin: 0 };
-      const tMsg = parseCaseTimeMs(card.time), tReply = parseCaseTimeMs(card.replyTime);
-      const latestTs = Math.max(Number.isNaN(tMsg) ? 0 : tMsg, Number.isNaN(tReply) ? 0 : tReply);
-      if (!latestTs) return { isStale: false, idleMin: 0 };
-      const idleMs = Math.max(0, Date.now() - latestTs);
-      return { isStale: idleMs >= STALE_DONE_THRESHOLD_MS, idleMin: Math.floor(idleMs / 60000) };
-    }
+
     function getCardColorState(card) {
-      if (card.status === "ปิดเคส") {
-  const label = card.dealOutcome === "won"
-    ? "ขายได้"
-    : (card.dealOutcome === "lost" ? "ขายไม่ได้" : "ปิดเคส");
-  return { lane: "closed", badgeCls: "closed", label, isOverdue: false };
-}
-      if (card.status === "ตอบแล้ว") return { lane: "done", badgeCls: "ok", label: card.quotePending ? "รอเสนอราคา" : "ตอบแล้ว", isOverdue: false };
+      if (card.lane === "closed") {
+        const label = card.dealOutcome === "won" ? "ขายได้" : (card.dealOutcome === "lost" ? "ขายไม่ได้" : (card.dealOutcome === "ended" ? "จบการสนทนา" : "ปิดเคส"));
+        return { lane: "closed", badgeCls: "closed", label, isOverdue: false };
+      }
+      if (card.lane === "quote") {
+        return { lane: "quote", badgeCls: "quote", label: "รอเสนอราคา", isOverdue: false };
+      }
+      if (card.lane === "done") {
+        return { lane: "done", badgeCls: "ok", label: "กำลังดำเนินการ", isOverdue: false };
+      }
       const { elapsedMs, elapsedMin } = getElapsedMinutes(card);
-      return elapsedMs >= OVERDUE_THRESHOLD_MS ? { lane: "overdue", badgeCls: "danger", label: `เกิน 5 นาที (${elapsedMin}น.)`, isOverdue: true } : { lane: "new", badgeCls: "warn", label: elapsedMin > 0 ? `มาใหม่ (${elapsedMin}น.)` : "มาใหม่", isOverdue: false };
+      return elapsedMs >= OVERDUE_THRESHOLD_MS
+        ? { lane: "pending", badgeCls: "danger", label: `เกิน 5 นาที (${elapsedMin}น.)`, isOverdue: true }
+        : { lane: "pending", badgeCls: "warn", label: elapsedMin > 0 ? `มาใหม่ (${elapsedMin}น.)` : "มาใหม่", isOverdue: false };
     }
     function getDateFilteredCards(allCards) { const ymd = getEffectiveDateYmd(); return !ymd ? allCards : allCards.filter(card => extractDateYmd(card.time) === ymd); }
 
-    function setLaneFocus(lane) { state.laneFocus = lane; state.lanePages = { new: 0, overdue: 0, done: 0, closed: 0 }; renderAll(); }
-    function setScope(scope) { state.scope = scope; state.lanePages = { new: 0, overdue: 0, done: 0, closed: 0 }; renderAll(); }
-    function setSearch(val) { state.search = String(val || "").trim().toLowerCase(); state.lanePages = { new: 0, overdue: 0, done: 0, closed: 0 }; syncSearchClearButton(); renderAll(); }
-    function toggleAdminFilter(name) { state.adminFilter = (name === "all" || state.adminFilter === name) ? "all" : name; document.getElementById("adminFilterSelect").value = state.adminFilter; state.lanePages = { new: 0, overdue: 0, done: 0, closed: 0 }; renderAll(); }
-    function setAdminFilter(val) { state.adminFilter = val || "all"; state.lanePages = { new: 0, overdue: 0, done: 0, closed: 0 }; renderAll(); }
+    function setLaneFocus(lane) { state.laneFocus = lane; state.lanePages = { pending: 0, done: 0, quote: 0, closed: 0 }; renderAll(); }
+    function setScope(scope) { state.scope = scope; state.lanePages = { pending: 0, done: 0, quote: 0, closed: 0 }; renderAll(); }
+    function setSearch(val) { state.search = String(val || "").trim().toLowerCase(); state.lanePages = { pending: 0, done: 0, quote: 0, closed: 0 }; syncSearchClearButton(); renderAll(); }
+    function toggleAdminFilter(name) { state.adminFilter = (name === "all" || state.adminFilter === name) ? "all" : name; document.getElementById("adminFilterSelect").value = state.adminFilter; state.lanePages = { pending: 0, done: 0, quote: 0, closed: 0 }; renderAll(); }
+    function setAdminFilter(val) { state.adminFilter = val || "all"; state.lanePages = { pending: 0, done: 0, quote: 0, closed: 0 }; renderAll(); }
 
     function sortCardsForLane(cards, laneKey) {
       const now = Date.now();
       return cards.slice().sort((a, b) => {
         const aBump = (state.bumpedTargets[a.targetId] || 0) > now ? 1 : 0, bBump = (state.bumpedTargets[b.targetId] || 0) > now ? 1 : 0;
         if (aBump !== bBump) return bBump - aBump;
-        if (laneKey === "done") {
-          const aStale = getDoneIdleInfo(a).isStale ? 1 : 0, bStale = getDoneIdleInfo(b).isStale ? 1 : 0;
-          if (aStale !== bStale) return bStale - aStale;
+        if (laneKey === "pending") {
+          const aOver = getCardColorState(a).isOverdue ? 1 : 0, bOver = getCardColorState(b).isOverdue ? 1 : 0;
+          if (aOver !== bOver) return bOver - aOver;
         }
         const aTs = parseCaseTimeMs(a.time) || 0, bTs = parseCaseTimeMs(b.time) || 0;
-        return laneKey === "overdue" ? aTs - bTs : bTs - aTs;
+        return bTs - aTs;
       });
     }
 
@@ -957,7 +991,7 @@
           byTarget.set(targetId, {
             groupKey: "ROOM_" + targetId, targetId, targetLabel: chat.targetLabel || "", status: entry.status,
             assignedAdmin: chat.assignedAdmin || "-", repliedBy: chat.repliedBy || "", time: chat.time,
-            replyTime: chat.replyTime || "", replyMsg: chat.replyMsg || "", dealOutcome: "", quotePending: false,
+            replyTime: chat.replyTime || "", replyMsg: chat.replyMsg || "", dealOutcome: "", lane: "pending",
             waitingQuote: Boolean(chat.waitingQuote || chat.isWaitingQuote),
             serverClosed: Boolean(chat.isClosed || chat.closedAt || chat.status === "ปิดเคส"),
             serverClosedOutcome: String(chat.closedOutcome || chat.dealOutcome || "").trim(),
@@ -986,31 +1020,49 @@
 
       return [...byTarget.values()].map(room => {
         const allReplies = room.messages.map(m => m.replyMsg).filter(Boolean).join("\n");
-        const detected = detectDealOutcome(allReplies), closedRec = closedCasesMap[room.targetId];
-        const hasPending = room.messages.some(m => m.status !== "ตอบแล้ว"), hasCloseCode = ALL_CLOSE_CODES.some(code => allReplies.includes(code));
+        const detectedOutcome = detectDealOutcome(allReplies);
+        const closedRec = closedCasesMap[room.targetId];
+        const hasPending = room.messages.some(m => m.status !== "ตอบแล้ว" && m.status !== "ปิดเคส");
         const latestMsgTs = Math.max(...room.messages.map(m => parseCaseTimeMs(m.time) || 0));
         const isWaitingQuote = isWaitingQuoteRoom(room);
-        room.quotePending = isWaitingQuote;
 
-        if (isWaitingQuote && !hasPending) room.status = "ตอบแล้ว";
-        else if (room.serverClosed && (!hasPending || room.serverClosedAtTs >= latestMsgTs)) room.status = "ปิดเคส";
-        else if (closedRec && !hasPending) room.status = latestMsgTs > (closedRec.closedAtTs || 0) ? "รอตอบ" : "ปิดเคส";
-        else if (!hasPending && hasCloseCode) room.status = "ปิดเคส";
-        else room.status = hasPending ? "รอตอบ" : "ตอบแล้ว";
+        let lane = "pending";
+        let dealOutcome = "";
 
-        room.dealOutcome = isWaitingQuote ? "" : (room.serverClosedOutcome || (closedRec && closedRec.outcome) || detected || "");
+        if (room.serverClosed && (!hasPending || room.serverClosedAtTs >= latestMsgTs)) {
+          lane = "closed";
+          dealOutcome = room.serverClosedOutcome || detectedOutcome || "";
+        } else if (closedRec && !hasPending && latestMsgTs <= (closedRec.closedAtTs || 0)) {
+          lane = "closed";
+          dealOutcome = closedRec.outcome || detectedOutcome || "";
+        } else if (!hasPending && detectedOutcome) {
+          lane = "closed";
+          dealOutcome = detectedOutcome;
+        } else if (isWaitingQuote && !hasPending) {
+          lane = "quote";
+        } else if (!hasPending || room.messages.some(m => m.status === "ตอบแล้ว")) {
+          lane = detectReplyStage(allReplies);
+        }
+
+        room.lane = lane;
+        room.dealOutcome = dealOutcome;
+        room.status = lane === "closed" ? "ปิดเคส" : (lane === "pending" ? "รอตอบ" : "ตอบแล้ว");
         return room;
       });
     }
 
     function renderSummaryAndSidebar(dateScopedCards) {
-      const pendingCards = dateScopedCards.filter(c => c.status === "รอตอบ"), doneCards = dateScopedCards.filter(c => c.status === "ตอบแล้ว"), closedCards = dateScopedCards.filter(c => c.status === "ปิดเคส");
-      const overdueCards = pendingCards.filter(c => getCardColorState(c).isOverdue), newCards = pendingCards.filter(c => !getCardColorState(c).isOverdue);
+      const pendingCards = dateScopedCards.filter(c => c.lane === "pending");
+      const doneCards = dateScopedCards.filter(c => c.lane === "done");
+      const quoteCards = dateScopedCards.filter(c => c.lane === "quote");
+      const closedCards = dateScopedCards.filter(c => c.lane === "closed");
+      const overdueCards = pendingCards.filter(c => getCardColorState(c).isOverdue);
+
       document.getElementById("kpiTotal").textContent = dateScopedCards.length;
-      document.getElementById("kpiNew").textContent = newCards.length;
+      document.getElementById("kpiPending").textContent = pendingCards.length;
       document.getElementById("kpiOverdue").textContent = overdueCards.length;
       document.getElementById("kpiDone").textContent = doneCards.length;
-      document.getElementById("kpiClosed").textContent = closedCards.length;
+      document.getElementById("kpiQuote").textContent = quoteCards.length;
       document.getElementById("kpiWon").textContent = dateScopedCards.filter(c => c.dealOutcome === "won").length;
       document.getElementById("kpiLost").textContent = dateScopedCards.filter(c => c.dealOutcome === "lost").length;
 
@@ -1023,9 +1075,11 @@
 
       const adminNames = [...new Set([...(state.allAdmins || []).map(a => a.name), ...state.admins, ...dateScopedCards.map(c => c.assignedAdmin).filter(Boolean), ...dateScopedCards.map(c => c.repliedBy).filter(Boolean)])];
       document.getElementById("adminTableBody").innerHTML = adminNames.map(name => {
-        const openCnt = pendingCards.filter(c => c.assignedAdmin === name).length, doneCnt = doneCards.filter(c => (c.repliedBy || c.assignedAdmin) === name).length, closedCnt = closedCards.filter(c => (c.repliedBy || c.assignedAdmin) === name).length;
-        const sum = openCnt + doneCnt + closedCnt, pct = sum > 0 ? Math.round(((doneCnt + closedCnt) / sum) * 100) : 0;
-        return `<tr class="clickable" onclick="toggleAdminFilter('${escapeHtml(name)}')"><td><strong>${escapeHtml(name)}</strong></td><td style="color:var(--warn);">${openCnt}</td><td style="color:#c4b5fd;">${doneCnt}</td><td style="min-width:110px;">${closedCnt} (${pct}%)<div class="bar-track"><div class="bar-fill" style="width:${pct}%;"></div></div></td></tr>`;
+        const openCnt = pendingCards.filter(c => c.assignedAdmin === name).length;
+        const activeCnt = [...doneCards, ...quoteCards].filter(c => (c.repliedBy || c.assignedAdmin) === name).length;
+        const closedCnt = closedCards.filter(c => (c.repliedBy || c.assignedAdmin) === name).length;
+        const sum = openCnt + activeCnt + closedCnt, pct = sum > 0 ? Math.round(((activeCnt + closedCnt) / sum) * 100) : 0;
+        return `<tr class="clickable" onclick="toggleAdminFilter('${escapeHtml(name)}')"><td><strong>${escapeHtml(name)}</strong></td><td style="color:var(--warn);">${openCnt}</td><td style="color:#c4b5fd;">${activeCnt}</td><td style="min-width:110px;">${closedCnt} (${pct}%)<div class="bar-track"><div class="bar-fill" style="width:${pct}%;"></div></div></td></tr>`;
       }).join("") || `<tr><td colspan="4" class="row-time">ไม่มีข้อมูล</td></tr>`;
 
       const onlineNames = new Set((state.onlineAdmins || []).map(o => o.name)), activeMap = {};
@@ -1055,14 +1109,15 @@
       const now = Date.now(), slice = sorted.slice(page * LANE_LIMIT, page * LANE_LIMIT + LANE_LIMIT);
       const html = slice.map(card => {
         const color = getCardColorState(card), lastMsg = card.messages[card.messages.length - 1]?.text || "";
-        const actualReplier = (card.repliedBy || "").trim(), assigned = (card.assignedAdmin || "-").trim(), isPending = card.status === "รอตอบ";
+        const actualReplier = (card.repliedBy || "").trim(), assigned = (card.assignedAdmin || "-").trim(), isPending = card.lane === "pending";
         const isSwitched = !isPending && actualReplier && assigned && assigned !== "-" && actualReplier !== assigned;
-        const queueText = isPending ? `คิว: ${assigned}` : (card.quotePending ? `รอเสนอราคา: ${actualReplier || assigned}` : `ตอบ: ${actualReplier || assigned}`);
+        const queueText = isPending ? `คิว: ${assigned}` : (card.lane === "quote" ? `เสนอราคา: ${actualReplier || assigned}` : `ตอบ: ${actualReplier || assigned}`);
         const switchedText = (state.queueModeEnabled && isSwitched) ? ` (คิวเดิม: ${escapeHtml(assigned)})` : "";
-        const isBumped = (state.bumpedTargets[card.targetId] || 0) > now, doneIdle = getDoneIdleInfo(card), isStaleDone = variant === "done" && doneIdle.isStale;
-        const badgeCls = isBumped ? "live" : (isStaleDone ? "closed" : color.badgeCls);
-        const badgeText = isBumped ? "ใหม่ล่าสุด" : (isStaleDone ? `${color.label} • เงียบ ${doneIdle.idleMin}น.` : color.label);
-        return `<div class="lane-card ${variant} ${isBumped ? "bumped" : ""} ${isStaleDone ? "stale-30m" : ""}" onclick="openCaseModal('${escapeHtml(card.groupKey)}')"><div class="card-top"><div class="card-title">${escapeHtml(formatTargetTitle(card.targetLabel, card.targetId))}</div><span class="badge ${badgeCls}">${escapeHtml(badgeText)}</span></div><div class="card-msg">${card.messages.length > 1 ? `[${card.messages.length}] ` : ""}${escapeHtml(lastMsg)}</div><div class="card-foot"><span class="queue-pill ${isPending ? "is-pending-queue" : ""} ${isSwitched && state.queueModeEnabled ? "switched" : ""}">${escapeHtml(queueText)}${switchedText}</span><span>${escapeHtml(formatShortTime(card.time))}</span></div></div>`;
+        const isBumped = (state.bumpedTargets[card.targetId] || 0) > now;
+        const isOverdueBlink = variant === "pending" && color.isOverdue;
+        const badgeCls = isBumped ? "live" : color.badgeCls;
+        const badgeText = isBumped ? "ใหม่ล่าสุด" : color.label;
+        return `<div class="lane-card ${variant} ${isBumped ? "bumped" : ""} ${isOverdueBlink ? "overdue-blink" : ""}" onclick="openCaseModal('${escapeHtml(card.groupKey)}')"><div class="card-top"><div class="card-title">${escapeHtml(formatTargetTitle(card.targetLabel, card.targetId))}</div><span class="badge ${badgeCls}">${escapeHtml(badgeText)}</span></div><div class="card-msg">${card.messages.length > 1 ? `[${card.messages.length}] ` : ""}${escapeHtml(lastMsg)}</div><div class="card-foot"><span class="queue-pill ${isPending ? "is-pending-queue" : ""} ${isSwitched && state.queueModeEnabled ? "switched" : ""}">${escapeHtml(queueText)}${switchedText}</span><span>${escapeHtml(formatShortTime(card.time))}</span></div></div>`;
       });
       while (html.length < LANE_LIMIT) html.push(`<div class="lane-card placeholder"></div>`);
       document.getElementById(elId).innerHTML = html.join("");
@@ -1072,11 +1127,14 @@
       syncDateFilterUi();
       const scoped = getScopedCards();
       renderSummaryAndSidebar(scoped);
-      renderLane("laneNew", "badgeNew", state.laneFocus === "all" || state.laneFocus === "new" ? scoped.filter(c => c.status === "รอตอบ" && !getCardColorState(c).isOverdue) : [], "", "new");
-      renderLane("laneOverdue", "badgeOverdue", state.laneFocus === "all" || state.laneFocus === "overdue" ? scoped.filter(c => c.status === "รอตอบ" && getCardColorState(c).isOverdue) : [], "overdue", "overdue");
-      renderLane("laneDone", "badgeDone", state.laneFocus === "all" || state.laneFocus === "done" ? scoped.filter(c => c.status === "ตอบแล้ว") : [], "done", "done");
-      renderLane("laneClosed", "badgeClosed", state.laneFocus === "all" || state.laneFocus === "closed" ? scoped.filter(c => c.status === "ปิดเคส") : [], "closed", "closed");
-      renderPrintReport(state.laneFocus === "all" ? scoped : scoped.filter(c => getCardColorState(c).lane === state.laneFocus));
+      const pendingPool = (state.laneFocus === "all" || state.laneFocus === "pending" || state.laneFocus === "overdue")
+        ? scoped.filter(c => c.lane === "pending" && (state.laneFocus !== "overdue" || getCardColorState(c).isOverdue))
+        : [];
+      renderLane("lanePending", "badgePending", pendingPool, "pending", "pending");
+      renderLane("laneDone", "badgeDone", state.laneFocus === "all" || state.laneFocus === "done" ? scoped.filter(c => c.lane === "done") : [], "done", "done");
+      renderLane("laneQuote", "badgeQuote", state.laneFocus === "all" || state.laneFocus === "quote" ? scoped.filter(c => c.lane === "quote") : [], "quote", "quote");
+      renderLane("laneClosed", "badgeClosed", state.laneFocus === "all" || state.laneFocus === "closed" ? scoped.filter(c => c.lane === "closed") : [], "closed", "closed");
+      renderPrintReport(state.laneFocus === "all" ? scoped : scoped.filter(c => (state.laneFocus === "overdue" ? getCardColorState(c).isOverdue : getCardColorState(c).lane === state.laneFocus)));
     }
 
     function buildModalThreadHtml(card) {
@@ -1117,68 +1175,21 @@
       applyLocalRoomStatus(targetId, ids, "ตอบแล้ว", "รอเสนอราคา", adminName);
       renderAll(); closeCaseModal();
       const synced = await persistWaitingQuoteToSheet({ targetId, ids, adminName, status: "ตอบแล้ว", markedAt: markedAtIso });
-      showToast(synced ? "ย้ายไป 'ตอบแล้ว' (รอเสนอราคา) และซิงก์แล้ว" : "ย้ายไป 'ตอบแล้ว' แล้ว (รอซิงก์ชีต)", synced ? "ok" : "warn");
+      showToast(synced ? "ย้ายไป 'รอการตัดสินใจ/เสนอราคา' และซิงก์แล้ว" : "ย้ายไปแล้ว (รอซิงก์ชีต)", synced ? "ok" : "warn");
       await fetchChats(true);
     }
 
     async function closeCaseDirect(targetId, idsEncoded, outcome) {
-  let ids = [];
-  try { ids = JSON.parse(decodeURIComponent(idsEncoded)); } catch (_) {}
-
-  const normalizedOutcome = (outcome === "ended" || outcome === "lost") ? outcome : "won";
-  const code = normalizedOutcome === "ended"
-    ? "จบการสนทนา"
-    : (normalizedOutcome === "won" ? "/ขอบคุณครับ" : "/ของหมดครับ");
-  const adminName = authSession?.adminName || state.selectedAdmin || "แอดมิน";
-  const closedAtTs = Date.now();
-
-  closedCasesMap[targetId] = {
-    outcome: normalizedOutcome,
-    code,
-    closedAtTs,
-    adminName,
-    ids
-  };
-  saveClosedCases();
-
-  // อัปเดตสถานะใน state ทันทีก่อนซิงก์
-  const idSet = new Set(ids.map(String));
-  const tidKey = String(targetId || "").trim().toLowerCase();
-  state.chats = state.chats.map(c => {
-    const match = (tidKey && String(c.targetId || "").trim().toLowerCase() === tidKey) || idSet.has(String(c.id));
-    if (!match) return c;
-    return {
-      ...c,
-      status: "ปิดเคส",
-      isClosed: true,
-      waitingQuote: false,
-      closedOutcome: normalizedOutcome,
-      closedAt: new Date(closedAtTs).toISOString(),
-      replyMsg: c.replyMsg || code,
-      repliedBy: adminName
-    };
-  });
-  renderAll();
-  closeCaseModal();
-
-  const synced = await persistClosedCaseToSheet({
-    targetId,
-    outcome: normalizedOutcome,
-    code,
-    ids,
-    adminName,
-    closedAt: new Date(closedAtTs).toISOString()
-  });
-
-  const label = normalizedOutcome === "ended"
-    ? "จบการสนทนา"
-    : (normalizedOutcome === "won" ? "ขายได้" : "ขายไม่ได้");
-  showToast(
-    synced ? `ย้ายไปปิดเคส (${label}) และซิงก์แล้ว` : `ย้ายไปปิดเคส (${label}) แล้ว (รอซิงก์ชีต)`,
-    synced ? "ok" : "warn"
-  );
-  await fetchChats(true);
-}
+      let ids = []; try { ids = JSON.parse(decodeURIComponent(idsEncoded)); } catch (_) {}
+      const normalizedOutcome = (outcome === "ended" || outcome === "lost") ? outcome : "won";
+      const code = normalizedOutcome === "ended" ? "จบการสนทนา" : (normalizedOutcome === "won" ? "/ขอบคุณครับ" : "/ของหมดครับ");
+      const adminName = authSession?.adminName || state.selectedAdmin || "แอดมิน", closedAtTs = Date.now();
+      closedCasesMap[targetId] = { outcome: normalizedOutcome, code, closedAtTs, adminName, ids }; saveClosedCases();
+      const synced = await persistClosedCaseToSheet({ targetId, outcome: normalizedOutcome, code, ids, adminName, closedAt: new Date(closedAtTs).toISOString() });
+      const label = normalizedOutcome === "ended" ? "จบการสนทนา" : (normalizedOutcome === "won" ? "ขายได้" : "ขายไม่ได้");
+      showToast(synced ? `ปิดเคส (${label}) และซิงก์แล้ว` : `ย้ายไปปิดเคส (${label}) แล้ว (รอซิงก์ชีต)`, synced ? "ok" : "warn");
+      closeCaseModal(); await fetchChats(true);
+    }
 
     function toggleModalThread(groupKey) {
       state.modalThreadOpen = !state.modalThreadOpen;
@@ -1195,13 +1206,13 @@
       const adminPool = [...new Set([...(state.allAdmins || []).map(a => a.name), ...(state.admins || []), card.assignedAdmin, card.repliedBy].map(n => String(n || "").trim()).filter(n => n && n !== "-"))];
       const assignOptions = adminPool.map(a => `<option value="${escapeHtml(a)}" ${a === card.assignedAdmin ? "selected" : ""}>${escapeHtml(a)}</option>`).join("");
       const actualReplier = String(card.repliedBy || "").trim(), assigned = String(card.assignedAdmin || "-").trim();
-      const isSwitched = card.status !== "รอตอบ" && actualReplier && assigned !== "-" && actualReplier !== assigned;
+      const isSwitched = card.lane !== "pending" && actualReplier && assigned !== "-" && actualReplier !== assigned;
       const queueHeaderInfo = state.queueModeEnabled ? ` • คิว: ${escapeHtml(assigned)}` : "";
       const switchedHeaderInfo = (state.queueModeEnabled && isSwitched) ? " (สลับคิว)" : "";
 
       document.getElementById("caseModalBody").innerHTML = `
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-          <span class="row-time">ID: ${escapeHtml(card.targetId || "-")}${queueHeaderInfo}${card.status !== "รอตอบ" ? ` • ตอบจริง: <strong>${escapeHtml(actualReplier || assigned)}</strong>${switchedHeaderInfo}` : ""}</span>
+          <span class="row-time">ID: ${escapeHtml(card.targetId || "-")}${queueHeaderInfo}${card.lane !== "pending" ? ` • ตอบจริง: <strong>${escapeHtml(actualReplier || assigned)}</strong>${switchedHeaderInfo}` : ""}</span>
           <button class="btn btn-sm" id="btnModalThread" type="button" onclick="toggleModalThread('${escapeHtml(card.groupKey)}')">ซ่อนประวัติการสนทนา</button>
         </div>
         <div id="modalThreadBox" style="display:flex; flex-direction:column;">${buildModalThreadHtml(card)}</div>
@@ -1238,9 +1249,9 @@
 
     async function replyFromModal(targetId, idsEncoded, btnEl, sendToLine) {
       const rawText = document.getElementById("modalReplyText").value.trim(); if (!rawText) return showToast("กรุณาพิมพ์ข้อความก่อนครับ", "warn");
-      const isClose = isCloseCodeReply(rawText), outcome = detectDealOutcome(rawText), lineText = isClose ? stripLeadingSlashCommand(rawText) : rawText;
+      const outcome = detectDealOutcome(rawText), isClose = isCloseCodeReply(rawText), lineText = isClose ? stripLeadingSlashCommand(rawText) : rawText;
       if (sendToLine) {
-        const ok = await openConfirmModal({ title: "ยืนยันส่งเข้า LINE", okText: "ส่งเข้า LINE", message: `ยืนยันส่งข้อความ "<strong>${escapeHtml(lineText)}</strong>" เข้า LINE ใช่ไหมครับ?${isClose ? ` • จะย้ายไป <strong>ปิดเคส</strong> (${outcome === "lost" ? "ขายไม่ได้" : "ขายได้"})` : ""}` });
+        const ok = await openConfirmModal({ title: "ยืนยันส่งเข้า LINE", okText: "ส่งเข้า LINE", message: `ยืนยันส่งข้อความ "<strong>${escapeHtml(lineText)}</strong>" เข้า LINE ใช่ไหมครับ?${isClose ? ` • จะย้ายไป <strong>ปิดเคส</strong> (${outcome === "lost" ? "ขายไม่ได้" : (outcome === "ended" ? "จบการสนทนา" : "ขายได้")})` : ""}` });
         if (!ok) return;
       }
       let ids = []; try { ids = JSON.parse(decodeURIComponent(idsEncoded)); } catch (_) {}
@@ -1249,9 +1260,9 @@
         const res = await fetch(state.webAppUrl, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "adminReply", ids, targetId, replyText: lineText, adminName: state.selectedAdmin, sendToLine, closeCase: isClose, dealOutcome: isClose ? (outcome || "won") : "", token: authSession?.token || "" }) });
         if (!(await res.json()).ok) throw new Error("บันทึกไม่สำเร็จ");
         if (isClose) {
-          const closedAtTs = Date.now();
-          closedCasesMap[targetId] = { outcome: outcome || "won", code: rawText, closedAtTs, adminName: state.selectedAdmin, ids }; saveClosedCases();
-          await persistClosedCaseToSheet({ targetId, outcome: outcome || "won", code: rawText, ids, adminName: state.selectedAdmin, closedAt: new Date(closedAtTs).toISOString() });
+          const closedAtTs = Date.now(), finalOutcome = outcome || "won";
+          closedCasesMap[targetId] = { outcome: finalOutcome, code: rawText, closedAtTs, adminName: state.selectedAdmin, ids }; saveClosedCases();
+          await persistClosedCaseToSheet({ targetId, outcome: finalOutcome, code: rawText, ids, adminName: state.selectedAdmin, closedAt: new Date(closedAtTs).toISOString() });
         }
         showToast(isClose ? "บันทึกและย้ายไปแถวปิดเคสแล้ว" : "บันทึกสำเร็จ", "ok"); closeCaseModal(); await fetchChats(true);
       } catch (err) { showToast(err.message, "error"); } finally { btnEl.disabled = false; }
@@ -1379,7 +1390,7 @@
             incoming.forEach(c => byId.set(String(c.id), c));
             state.chats = [...byId.values()].slice(-400);
             if (hadPrev) {
-              markBumpedTargets(incoming, "new");
+              markBumpedTargets(incoming, "pending");
               if (trulyNew.some(c => c.status !== "ตอบแล้ว" && c.status !== "ปิดเคส")) playWaterDropTwice();
             }
           }
@@ -1388,7 +1399,7 @@
             const prevById = new Map(state.chats.map(c => [String(c.id), c]));
             const changed = incoming.filter(c => { const p = prevById.get(String(c.id)); return !p || p.status !== c.status || p.replyMsg !== c.replyMsg || p.assignedAdmin !== c.assignedAdmin; });
             const brandNewPending = incoming.filter(c => !prevById.has(String(c.id)) && c.status !== "ตอบแล้ว" && c.status !== "ปิดเคส");
-            if (changed.length > 0) markBumpedTargets(changed, brandNewPending.length > 0 ? "new" : (changed[0].status === "ปิดเคส" ? "closed" : (changed[0].status === "ตอบแล้ว" ? "done" : "overdue")));
+            if (changed.length > 0) markBumpedTargets(changed, brandNewPending.length > 0 ? "pending" : (changed[0].status === "ปิดเคส" ? "closed" : "done"));
             if (brandNewPending.length > 0) playWaterDropTwice();
           }
           state.chats = incoming;
