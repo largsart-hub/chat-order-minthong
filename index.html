@@ -506,10 +506,10 @@
     const AUTH_SESSION_KEY = "mt_auth_session_v1";
 
     // คีย์เวิร์ดตามโจทย์ใหม่ (ไม่สนครับ/ค่ะ)
-    const QUOTE_KEYWORDS = ["เสนอราคา", "ราคา", "ใบเสนอราคา", "แจ้งราคา"];
-    const PROGRESS_KEYWORDS = ["เช็คสินค้าซักครู่", "เตรียมสินค้าซักครู่", "รุ่นไหน", "เบอร์อะไร", "ขอเลขพาร์ท", "เช็คซักครู่", "ขนาดเท่าไหร่", "ขอขนาด"];
-    const WON_KEYWORDS = ["ขอบคุณ", "จัดส่งให้ครับ", "จัดส่งให้ค่ะ", "จัดส่งให้"];
-    const LOST_KEYWORDS = ["ไม่มีของ", "ไม่มีสินค้า", "สินค้าหมด", "ของหมด", "ของไม่มี", "ไม่มีการ์ด", "หมด"];
+    const QUOTE_KEYWORDS = ["เสนอราคา", "ราคา", "ใบเสนอราคา", "แจ้งราคา", "บาท", "แวท", "vat", "ลด", "เนท", "net"];
+    const PROGRESS_KEYWORDS = ["เช็คสินค้าซักครู่", "เตรียมสินค้าซักครู่", "รุ่นไหน", "เบอร์อะไร", "ขอเลขพาร์ท", "เช็คซักครู่", "ขนาดเท่าไหร่", "ขอขนาด", "เช็กสต๊อก", "เช็คของ", "เช็คให้", "เช็คพาร์ท", "เทียบของ", "เทียบเบอร์", "ขอรูป", "เทียบขนาด", "ขอตัวอย่าง"];
+    const WON_KEYWORDS = ["ขอบคุณ", "จัดส่งให้ครับ", "จัดส่งให้ค่ะ", "จัดส่งให้", "จัดส่งเรียบร้อย", "ส่งของให้แล้ว", "ส่งแล้วครับ", "รับยอด", "โอนแล้ว", "ออกบิล"];
+    const LOST_KEYWORDS = ["ไม่มีของ", "ไม่มีสินค้า", "สินค้าหมด", "ของหมด", "ของไม่มี", "ไม่มีการ์ด", "หมด", "ของขาด", "สต็อกหมด", "ไม่มีเลย", "ไม่รับทำ", "ไม่ทำรุ่นนี้", "เลิกผลิต", "เทียบไม่ได้", "หาไม่ได้"];
 
     const CLOSE_CODES_WON = ["/ขอบคุณครับ", "/ขอบคุณค่ะ"];
     const CLOSE_CODES_LOST = ["/ของหมดครับ", "/ของหมดค่ะ", "/ไม่มีของครับ", "/ไม่มีของค่ะ"];
@@ -986,7 +986,16 @@
       const byTarget = new Map();
       chats.forEach(chat => {
         const targetId = String(chat.targetId || "").trim() || ("ROW_" + chat.id);
-        const entry = { id: chat.id, time: chat.time, text: chat.customerMsg || "", status: chat.status || "รอตอบ", replyMsg: chat.replyMsg || "", repliedBy: chat.repliedBy || "", replyTime: chat.replyTime || "" };
+        const entry = {
+  id: chat.id,
+  time: chat.time,
+  text: chat.customerMsg || "",
+  status: chat.status || "รอตอบ",
+  replyMsg: chat.replyMsg || "",
+  repliedBy: chat.repliedBy || "",
+  replyTime: chat.replyTime || ""
+};
+
         if (!byTarget.has(targetId)) {
           byTarget.set(targetId, {
             groupKey: "ROOM_" + targetId, targetId, targetLabel: chat.targetLabel || "", status: entry.status,
@@ -1019,30 +1028,39 @@
       });
 
       return [...byTarget.values()].map(room => {
-        const allReplies = room.messages.map(m => m.replyMsg).filter(Boolean).join("\n");
-        const detectedOutcome = detectDealOutcome(allReplies);
-        const closedRec = closedCasesMap[room.targetId];
-        const hasPending = room.messages.some(m => m.status !== "ตอบแล้ว" && m.status !== "ปิดเคส");
-        const latestMsgTs = Math.max(...room.messages.map(m => parseCaseTimeMs(m.time) || 0));
-        const isWaitingQuote = isWaitingQuoteRoom(room);
+        const customerMsgs = room.messages.filter(m => String(m.text || "").trim());
+    const replyMsgs = room.messages.filter(m => String(m.replyMsg || "").trim() || m.status === "ตอบแล้ว");
 
-        let lane = "pending";
-        let dealOutcome = "";
+    const latestCustomerTs = customerMsgs.length
+      ? Math.max(...customerMsgs.map(m => parseCaseTimeMs(m.time) || 0))
+      : 0;
+    const latestReplyTs = replyMsgs.length
+      ? Math.max(...replyMsgs.map(m => parseCaseTimeMs(m.replyTime || m.time) || 0))
+      : 0;
 
-        if (room.serverClosed && (!hasPending || room.serverClosedAtTs >= latestMsgTs)) {
-          lane = "closed";
-          dealOutcome = room.serverClosedOutcome || detectedOutcome || "";
-        } else if (closedRec && !hasPending && latestMsgTs <= (closedRec.closedAtTs || 0)) {
-          lane = "closed";
-          dealOutcome = closedRec.outcome || detectedOutcome || "";
-        } else if (!hasPending && detectedOutcome) {
-          lane = "closed";
-          dealOutcome = detectedOutcome;
-        } else if (isWaitingQuote && !hasPending) {
-          lane = "quote";
-        } else if (!hasPending || room.messages.some(m => m.status === "ตอบแล้ว")) {
-          lane = detectReplyStage(allReplies);
-        }
+    const isAnsweredAfterLastCustomer = latestReplyTs > 0 && latestReplyTs >= latestCustomerTs;
+    const allReplies = replyMsgs.map(m => m.replyMsg).filter(Boolean).join("\n");
+    const detectedOutcome = detectDealOutcome(allReplies);
+    const closedRec = closedCasesMap[room.targetId];
+    const isWaitingQuote = isWaitingQuoteRoom(room);
+
+    let lane = "pending";
+    let dealOutcome = "";
+
+    if (room.serverClosed && (isAnsweredAfterLastCustomer || room.serverClosedAtTs >= latestCustomerTs)) {
+      lane = "closed";
+      dealOutcome = room.serverClosedOutcome || detectedOutcome || "";
+    } else if (closedRec && (isAnsweredAfterLastCustomer || (closedRec.closedAtTs || 0) >= latestCustomerTs)) {
+      lane = "closed";
+      dealOutcome = closedRec.outcome || detectedOutcome || "";
+    } else if (isAnsweredAfterLastCustomer && detectedOutcome) {
+      lane = "closed";
+      dealOutcome = detectedOutcome;
+    } else if (isAnsweredAfterLastCustomer && isWaitingQuote) {
+      lane = "quote";
+    } else if (isAnsweredAfterLastCustomer) {
+      lane = detectReplyStage(allReplies);
+    }
 
         room.lane = lane;
         room.dealOutcome = dealOutcome;
