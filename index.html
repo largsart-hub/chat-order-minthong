@@ -629,13 +629,13 @@
     };
 
     function escapeHtml(s) {
-      return String(s ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
-    }
+  return String(s ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
 
     function detectDealOutcome(text) {
       const r = classifyReplyText(text);
@@ -832,30 +832,6 @@
       if (!isValidUrl(state.webAppUrl)) return false;
       try {
         const res = await fetch(state.webAppUrl, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "closeCase", ...payload, token: authSession?.token || "" }) });
-        return Boolean((await res.json())?.ok);
-      } catch (_) { return false; }
-    }
-
-    function applyLocalRoomStatus(targetId, ids, status, replyMsg, adminName) {
-      const idSet = new Set((ids || []).map(String)), tidKey = String(targetId || "").trim().toLowerCase();
-      const nowHm = new Date().toLocaleTimeString("th-TH", { hour12: false }).slice(0, 5);
-      state.chats = state.chats.map(c => {
-        const match = (tidKey && String(c.targetId || "").trim().toLowerCase() === tidKey) || idSet.has(String(c.id));
-        if (!match) return c;
-        return {
-          ...c, status, isClosed: false, closedAt: "", closedOutcome: "", waitingQuote: true,
-          replyMsg: replyMsg || c.replyMsg || "รอเสนอราคา", repliedBy: adminName || c.repliedBy || state.selectedAdmin || "แอดมิน", replyTime: nowHm
-        };
-      });
-    }
-
-    async function persistWaitingQuoteToSheet(payload) {
-      if (!isValidUrl(state.webAppUrl)) return false;
-      try {
-        const res = await fetch(state.webAppUrl, {
-          method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ action: "setWaitingQuote", markWaitingQuote: true, ...payload, token: authSession?.token || "" })
-        });
         return Boolean((await res.json())?.ok);
       } catch (_) { return false; }
     }
@@ -1113,9 +1089,9 @@
     function getCardColorState(card) {
       if (card.lane === "closed") {
         const label = card.dealOutcome === "won" ? "ขายได้" : (card.dealOutcome === "lost" ? "ขายไม่ได้" : (card.dealOutcome === "ended" ? "จบการสนทนา" : "ปิดเคส"));
-        return { lane: "closed", badgeCls: "closed", label, isOverdue: false };
+        return { lane: "closed", badgeCls: "closed", label, isOverdue: false, isDoneOverdue: false };
       }
-      if (card.lane === "quote") return { lane: "quote", badgeCls: "quote", label: "รอเสนอราคา", isOverdue: false };
+      if (card.lane === "quote") return { lane: "quote", badgeCls: "quote", label: "รอเสนอราคา", isOverdue: false, isDoneOverdue: false };
       if (card.lane === "done") {
         const refTime = card.replyTime || card.time;
         const ts = parseCaseTimeMs(refTime);
@@ -1132,8 +1108,8 @@
       }
       const { elapsedMs, elapsedMin } = getElapsedMinutes(card);
       return elapsedMs >= OVERDUE_THRESHOLD_MS
-        ? { lane: "pending", badgeCls: "danger", label: `เกิน 5 นาที (${elapsedMin}น.)`, isOverdue: true }
-        : { lane: "pending", badgeCls: "warn", label: elapsedMin > 0 ? `มาใหม่ (${elapsedMin}น.)` : "มาใหม่", isOverdue: false };
+        ? { lane: "pending", badgeCls: "danger", label: `เกิน 5 นาที (${elapsedMin}น.)`, isOverdue: true, isDoneOverdue: false }
+        : { lane: "pending", badgeCls: "warn", label: elapsedMin > 0 ? `มาใหม่ (${elapsedMin}น.)` : "มาใหม่", isOverdue: false, isDoneOverdue: false };
     }
     function getDateFilteredCards(allCards) { const ymd = getEffectiveDateYmd(); return !ymd ? allCards : allCards.filter(card => extractDateYmd(card.time) === ymd); }
 
@@ -1365,7 +1341,12 @@
         const isBumped = (state.bumpedTargets[card.targetId] || 0) > now;
         const isOverdueBlink = variant === "pending" && color.isOverdue;
         const isDoneOverdueBlink = variant === "done" && Boolean(color.isDoneOverdue);
-      return `<div class="lane-card ${variant} ${isBumped ? "bumped" : ""} ${isOverdueBlink ? "overdue-blink" : ""} ${isDoneOverdueBlink ? "done-overdue-blink" : ""}" onclick="openCaseModal('${escapeHtml(card.groupKey)}')">...`;
+        const queueClass = `queue-pill ${isPending ? "is-pending-queue" : ""} ${isSwitched ? "switched" : ""}`;
+        return `<div class="lane-card ${variant} ${isBumped ? "bumped" : ""} ${isOverdueBlink ? "overdue-blink" : ""} ${isDoneOverdueBlink ? "done-overdue-blink" : ""}" onclick="openCaseModal('${escapeHtml(card.groupKey)}')">
+          <div class="card-top"><div class="card-title">${escapeHtml(formatTargetTitle(card.targetLabel, card.targetId))}</div><span class="badge ${color.badgeCls}">${escapeHtml(color.label)}</span></div>
+          <div class="card-msg">${escapeHtml(lastMsg || card.replyMsg || "(ไม่มีข้อความ)")}</div>
+          <div class="card-foot"><span class="${queueClass}">${escapeHtml(queueText)}${switchedText}</span><span class="row-time">${escapeHtml(formatShortTime(card.replyTime || card.time))}</span></div>
+        </div>`;
       });
       while (html.length < LANE_LIMIT) html.push(`<div class="lane-card placeholder"></div>`);
       document.getElementById(elId).innerHTML = html.join("");
