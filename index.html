@@ -360,7 +360,7 @@
         <select id="dealFilterSelect" onchange="setDealFilter(this.value)">
           <option value="all">ผลปิดเคส: ทั้งหมด</option>
           <option value="won">ขายได้ (ขอบคุณ, จัดส่งให้)</option>
-          <option value="lost">ขายไม่ได้ (ไม่มีของ, หมด, ไม่มีการ์ด)</option>
+          <option value="lost">ขายไม่ได้ (ไม่มีของ, ไม่มีสินค้า, หมด, ไม่มีการ์ด)</option>
           <option value="quote">รอตัดสินใจ/เสนอราคา</option>
           <option value="ended">จบการสนทนา</option>
         </select>
@@ -527,7 +527,7 @@
     const AUTH_SESSION_KEY = "mt_auth_session_v1";
 
     const CLOSE_SLASH_WON = ["/ขอบคุณครับ", "/ขอบคุณค่ะ", "/ขอบคุณ", "/ปิดขาย", "/ส่งแล้ว"];
-    const CLOSE_SLASH_LOST = ["/ของหมดครับ", "/ของหมดค่ะ", "/ของหมด", "/ไม่มีของ", "/ปิดไม่ขาย"];
+    const CLOSE_SLASH_LOST = ["/ของหมดครับ", "/ของหมดค่ะ", "/ของหมด", "/ไม่มีของ", "/ไม่มีสินค้า", "/ปิดไม่ขาย"];
 
     const WON_PHRASES = [
       "ขอบคุณมากครับ", "ขอบคุณมากค่ะ", "ขอบคุณครับที่อุดหนุน", "ขอบคุณค่ะที่อุดหนุน",
@@ -586,7 +586,7 @@
     }
 
     const CLOSE_CODES_WON = ["/ขอบคุณครับ", "/ขอบคุณค่ะ"];
-    const CLOSE_CODES_LOST = ["/ของหมดครับ", "/ของหมดค่ะ", "/ไม่มีของครับ", "/ไม่มีของค่ะ"];
+    const CLOSE_CODES_LOST = ["/ของหมดครับ", "/ของหมดค่ะ", "/ไม่มีของครับ", "/ไม่มีสินค้าครับ", "/ไม่มีสินค้าค่ะ", "/ไม่มีของค่ะ"];
     const ALL_CLOSE_CODES = [...CLOSE_CODES_WON, ...CLOSE_CODES_LOST];
 
     let closedCasesMap = loadClosedCases();
