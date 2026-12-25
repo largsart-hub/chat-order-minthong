@@ -16,7 +16,7 @@
       --closed: #10b981; --closed-bg: rgba(16, 185, 129, 0.16);
       --border: #334155; --radius: 12px;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Noto Sans Thai", system-ui, -apple-system, sans-serif; }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; font-family: "Noto Sans Thai", system-ui, -apple-system, sans-serif; }
     body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; font-size: 15px; }
 
     header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 10px 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; position: sticky; top: 0; z-index: 20; }
@@ -64,6 +64,7 @@
     .kpi-card.active { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.45); }
     .kpi-label { font-size: 0.9rem; color: var(--muted); }
     .kpi-val { font-size: 1.8rem; font-weight: 700; line-height: 1.1; margin-top: 3px; }
+    .kpi-sub { font-size: 0.76rem; color: var(--muted); margin-top: 3px; }
 
     .admin-summary-strip { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 14px; display: flex; flex-direction: column; gap: 8px; }
     body.admin-summary-hidden .admin-summary-strip { display: none; }
@@ -137,28 +138,12 @@
     .lane-card.done-overdue-blink { animation: doneSirenBlueRed 1.1s ease-in-out infinite; }
     .lane-card.done-overdue-blink .badge { animation: doneSirenBadgeBlueRed 1.1s ease-in-out infinite; }
     @keyframes doneSirenBlueRed {
-      0%, 100% {
-        border-color: #3b82f6;
-        background: linear-gradient(180deg, rgba(59, 130, 246, 0.28), var(--surface) 65%);
-        box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.55), 0 0 18px rgba(59, 130, 246, 0.30);
-      }
-      50% {
-        border-color: #ef4444;
-        background: linear-gradient(180deg, rgba(239, 68, 68, 0.30), var(--surface) 65%);
-        box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.62), 0 0 20px rgba(239, 68, 68, 0.34);
-      }
+      0%, 100% { border-color: #3b82f6; background: linear-gradient(180deg, rgba(59, 130, 246, 0.28), var(--surface) 65%); box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.55), 0 0 18px rgba(59, 130, 246, 0.30); }
+      50% { border-color: #ef4444; background: linear-gradient(180deg, rgba(239, 68, 68, 0.30), var(--surface) 65%); box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.62), 0 0 20px rgba(239, 68, 68, 0.34); }
     }
     @keyframes doneSirenBadgeBlueRed {
-      0%, 100% {
-        background: rgba(59, 130, 246, 0.30);
-        color: #dbeafe;
-        border: 1px solid rgba(96, 165, 250, 0.9);
-      }
-      50% {
-        background: rgba(239, 68, 68, 0.32);
-        color: #fee2e2;
-        border: 1px solid rgba(248, 113, 113, 0.9);
-      }
+      0%, 100% { background: rgba(59, 130, 246, 0.30); color: #dbeafe; border: 1px solid rgba(96, 165, 250, 0.9); }
+      50% { background: rgba(239, 68, 68, 0.32); color: #fee2e2; border: 1px solid rgba(248, 113, 113, 0.9); }
     }
 
     .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; }
@@ -174,7 +159,6 @@
     .badge.quote { background: var(--quote-bg); color: #e9d5ff; border: 1px solid rgba(168, 85, 247, 0.55); }
     .badge.danger { background: var(--danger-bg); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.45); }
     .badge.closed { background: var(--closed-bg); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.45); }
-    .badge.live { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.5); }
 
     .sidebar { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 11px; position: sticky; top: 64px; display: flex; flex-direction: column; gap: 8px; }
     body.tv-mode .sidebar { top: 12px; }
@@ -308,8 +292,8 @@
       <button class="kpi-card danger" type="button" data-kpi="overdue" onclick="setLaneFocus('overdue')"><div class="kpi-label">เกิน 5 นาที</div><div class="kpi-val" style="color:#fca5a5;" id="kpiOverdue">0</div></button>
       <button class="kpi-card" type="button" data-kpi="done" onclick="setLaneFocus('done')"><div class="kpi-label">ตอบแล้ว/ดำเนินการ</div><div class="kpi-val" style="color:#93c5fd;" id="kpiDone">0</div></button>
       <button class="kpi-card" type="button" data-kpi="quote" onclick="setLaneFocus('quote')"><div class="kpi-label">รอตัดสินใจ/เสนอราคา</div><div class="kpi-val" style="color:#e9d5ff;" id="kpiQuote">0</div></button>
-      <button class="kpi-card" type="button" data-deal-kpi="won" onclick="toggleDealKpi('won')"><div class="kpi-label">ขายได้</div><div class="kpi-val" style="color:#34d399;" id="kpiWon">0</div></button>
-      <button class="kpi-card" type="button" data-deal-kpi="lost" onclick="toggleDealKpi('lost')"><div class="kpi-label">ขายไม่ได้</div><div class="kpi-val" style="color:#fb7185;" id="kpiLost">0</div></button>
+      <button class="kpi-card" type="button" data-deal-kpi="won" onclick="toggleDealKpi('won')"><div class="kpi-label">ขายได้</div><div class="kpi-val" style="color:#34d399;" id="kpiWon">0</div><div class="kpi-sub" id="kpiWonSub"></div></button>
+      <button class="kpi-card" type="button" data-deal-kpi="lost" onclick="toggleDealKpi('lost')"><div class="kpi-label">ขายไม่ได้</div><div class="kpi-val" style="color:#fb7185;" id="kpiLost">0</div><div class="kpi-sub" id="kpiLostSub"></div></button>
     </section>
 
     <section class="admin-summary-strip" id="adminSummaryStrip">
@@ -527,17 +511,20 @@
     const AUTH_SESSION_KEY = "mt_auth_session_v1";
 
     const CLOSE_SLASH_WON = ["/ขอบคุณครับ", "/ขอบคุณค่ะ", "/ขอบคุณ", "/ปิดขาย", "/ส่งแล้ว"];
-    const CLOSE_SLASH_LOST = ["/ของหมดครับ", "/ของหมดค่ะ", "/ของหมด", "/ไม่มีของ", "/ไม่มีสินค้า", "/ปิดไม่ขาย"];
+    const CLOSE_SLASH_LOST = [
+      "/ของหมดครับ", "/ของหมดค่ะ", "/ของหมด",
+      "/ไม่มีของ", "/ไม่มีสินค้า", "/ไม่มีสินค้าครับ", "/ไม่มีสินค้าค่ะ", "/ปิดไม่ขาย"
+    ];
 
     const WON_PHRASES = [
-  "ขอบคุณมากครับ", "ขอบคุณมากค่ะ", "ขอบคุณครับที่อุดหนุน", "ขอบคุณค่ะที่อุดหนุน",
-  "จัดส่งให้เรียบร้อย", "ส่งของให้แล้ว", "โอนเงินแล้ว", "โอนแล้วครับ", "โอนแล้วค่ะ",
-  "ออกบิลแล้ว", "รับมัดจำแล้ว"
-];
+      "ขอบคุณมากครับ", "ขอบคุณมากค่ะ", "ขอบคุณครับที่อุดหนุน", "ขอบคุณค่ะที่อุดหนุน",
+      "จัดส่งให้เรียบร้อย", "ส่งของให้แล้ว", "โอนเงินแล้ว", "โอนแล้วครับ", "โอนแล้วค่ะ",
+      "ออกบิลแล้ว", "รับมัดจำแล้ว"
+    ];
     const LOST_PHRASES = [
-  "สินค้าหมดสต็อก", "ของหมดสต็อก", "ไม่มีสินค้าเลย", "ไม่มีของเลย",
-  "เลิกผลิตแล้ว", "เทียบเบอร์ไม่ได้", "หาของไม่ได้", "ไม่รับทำรุ่นนี้"
-];
+      "สินค้าหมดสต็อก", "ของหมดสต็อก", "ไม่มีสินค้าเลย", "ไม่มีของเลย",
+      "เลิกผลิตแล้ว", "เทียบเบอร์ไม่ได้", "หาของไม่ได้", "ไม่รับทำรุ่นนี้"
+    ];
     const QUOTE_PHRASES = [
       "รอเสนอราคา", "ใบเสนอราคา", "ทำใบเสนอราคา", "แจ้งราคาเรียบร้อย",
       "ราคารวม vat", "ราคาสุทธิ", "ขอเลขบัญชี", "มัดจำ"
@@ -586,12 +573,12 @@
     }
 
     const CLOSE_CODES_WON = ["/ขอบคุณครับ", "/ขอบคุณค่ะ"];
-const CLOSE_CODES_LOST = [
-  "/ของหมดครับ", "/ของหมดค่ะ",
-  "/ไม่มีของครับ", "/ไม่มีของค่ะ",
-  "/ไม่มีสินค้าครับ", "/ไม่มีสินค้าค่ะ"
-];
-const ALL_CLOSE_CODES = [...CLOSE_CODES_WON, ...CLOSE_CODES_LOST];
+    const CLOSE_CODES_LOST = [
+      "/ของหมดครับ", "/ของหมดค่ะ",
+      "/ไม่มีของครับ", "/ไม่มีของค่ะ",
+      "/ไม่มีสินค้าครับ", "/ไม่มีสินค้าค่ะ"
+    ];
+    const ALL_CLOSE_CODES = [...CLOSE_CODES_WON, ...CLOSE_CODES_LOST];
 
     let closedCasesMap = loadClosedCases();
     let manualLaneMap = loadManualLaneMap();
@@ -625,7 +612,7 @@ const ALL_CLOSE_CODES = [...CLOSE_CODES_WON, ...CLOSE_CODES_LOST];
       autoSlideEnabled: readLocalStorageFlag("mt_auto_slide", false),
       slideLoop: readLocalStorageFlag("mt_slide_loop", true),
       slideIntervalMs: Number(localStorage.getItem("mt_slide_speed")) || 5000,
-      chats: [], lastRowIndex: 1, chatRev: "",
+      chats: [], closedCaseLogs: [], closedSummaryByDate: {}, lastRowIndex: 1, chatRev: "",
       admins: [...DEFAULT_ADMINS],
       allAdmins: DEFAULT_ADMINS.map(name => ({ name, active: true, aliases: "" })),
       onlineAdmins: [], draftAdmins: [], autoReplyEnabled: false, groupCoverage: null,
@@ -1280,6 +1267,29 @@ const ALL_CLOSE_CODES = [...CLOSE_CODES_WON, ...CLOSE_CODES_LOST];
       });
     }
 
+    function getCumulativeClosedStatsForCurrentView(laneWon, laneLost) {
+  const noExtraFilters = state.adminFilter === "all" && state.scope === "all" && !state.search;
+  const summaryByDate = state.closedSummaryByDate || {};
+  const effYmd = getEffectiveDateYmd();
+
+  if (noExtraFilters) {
+    if (effYmd) {
+      const d = summaryByDate[effYmd];
+      if (d && (d.won !== undefined || d.lost !== undefined)) {
+        return { won: Number(d.won || 0), lost: Number(d.lost || 0), isCumulative: true };
+      }
+    } else if (Object.keys(summaryByDate).length > 0) {
+      let won = 0, lost = 0;
+      Object.values(summaryByDate).forEach(d => {
+        won += Number(d?.won || 0);
+        lost += Number(d?.lost || 0);
+      });
+      return { won, lost, isCumulative: true };
+    }
+  }
+  return { won: laneWon, lost: laneLost, isCumulative: false };
+}
+
     function renderSummaryAndSidebar(dateScopedCards) {
       const pendingCards = dateScopedCards.filter(c => c.lane === "pending");
       const doneCards = dateScopedCards.filter(c => c.lane === "done");
@@ -1287,13 +1297,21 @@ const ALL_CLOSE_CODES = [...CLOSE_CODES_WON, ...CLOSE_CODES_LOST];
       const closedCards = dateScopedCards.filter(c => c.lane === "closed");
       const overdueCards = pendingCards.filter(c => getCardColorState(c).isOverdue);
 
+      const laneWon = dateScopedCards.filter(c => c.dealOutcome === "won").length;
+      const laneLost = dateScopedCards.filter(c => c.dealOutcome === "lost").length;
+      const cumStats = getCumulativeClosedStatsForCurrentView(laneWon, laneLost);
+
       document.getElementById("kpiTotal").textContent = dateScopedCards.length;
       document.getElementById("kpiPending").textContent = pendingCards.length;
       document.getElementById("kpiOverdue").textContent = overdueCards.length;
       document.getElementById("kpiDone").textContent = doneCards.length;
       document.getElementById("kpiQuote").textContent = quoteCards.length;
-      document.getElementById("kpiWon").textContent = dateScopedCards.filter(c => c.dealOutcome === "won").length;
-      document.getElementById("kpiLost").textContent = dateScopedCards.filter(c => c.dealOutcome === "lost").length;
+      document.getElementById("kpiWon").textContent = cumStats.won;
+      document.getElementById("kpiLost").textContent = cumStats.lost;
+      const wonSub = document.getElementById("kpiWonSub");
+      const lostSub = document.getElementById("kpiLostSub");
+      if (wonSub) wonSub.textContent = cumStats.isCumulative ? `สะสม (เลน ${laneWon})` : "ในเลน";
+      if (lostSub) lostSub.textContent = cumStats.isCumulative ? `สะสม (เลน ${laneLost})` : "ในเลน";
 
       document.querySelectorAll("[data-kpi]").forEach(el => el.classList.toggle("active", el.dataset.kpi === state.laneFocus));
       document.querySelectorAll("[data-deal-kpi]").forEach(el => el.classList.toggle("active", el.dataset.dealKpi === state.dealFilter));
@@ -1396,14 +1414,7 @@ const ALL_CLOSE_CODES = [...CLOSE_CODES_WON, ...CLOSE_CODES_LOST];
 
         if (String(row.customerMsg || "").trim()) {
           const p = parseGroupSender(row.customerMsg, roomTitle);
-          timeline.push({
-            side: "customer",
-            sender: p.sender,
-            text: p.text,
-            time: row.time || "",
-            ts: baseTs,
-            seq: idx * 2
-          });
+          timeline.push({ side: "customer", sender: p.sender, text: p.text, time: row.time || "", ts: baseTs, seq: idx * 2 });
         }
 
         const replyTextRaw = String(row.replyMsg || "").trim();
@@ -1421,15 +1432,7 @@ const ALL_CLOSE_CODES = [...CLOSE_CODES_WON, ...CLOSE_CODES_LOST];
 
           if (!seenReplies.has(dedupeKey)) {
             seenReplies.add(dedupeKey);
-            timeline.push({
-              side: isCloseEvent ? "system" : "admin",
-              sender: actual,
-              switchedFrom: switched ? assigned : "",
-              text: replyText,
-              time: replyTime,
-              ts: replyTs,
-              seq: idx * 2 + 1
-            });
+            timeline.push({ side: isCloseEvent ? "system" : "admin", sender: actual, switchedFrom: switched ? assigned : "", text: replyText, time: replyTime, ts: replyTs, seq: idx * 2 + 1 });
           }
         }
       });
@@ -1439,15 +1442,9 @@ const ALL_CLOSE_CODES = [...CLOSE_CODES_WON, ...CLOSE_CODES_LOST];
       let html = "", lastDate = "";
       timeline.forEach(msg => {
         const dPart = extractDateYmd(msg.time);
-        if (dPart && dPart !== lastDate) {
-          lastDate = dPart;
-          html += `<div class="line-date-divider">${escapeHtml(dPart)}</div>`;
-        }
+        if (dPart && dPart !== lastDate) { lastDate = dPart; html += `<div class="line-date-divider">${escapeHtml(dPart)}</div>`; }
         const shortTime = formatShortTime(msg.time);
-        if (msg.side === "system") {
-          html += `<div class="line-system-divider">บันทึกสถานะโดย ${escapeHtml(msg.sender)}: ${escapeHtml(msg.text)} (${escapeHtml(shortTime)})</div>`;
-          return;
-        }
+        if (msg.side === "system") { html += `<div class="line-system-divider">บันทึกสถานะโดย ${escapeHtml(msg.sender)}: ${escapeHtml(msg.text)} (${escapeHtml(shortTime)})</div>`; return; }
         const initial = (msg.sender || "?").charAt(0).toUpperCase();
         if (msg.side === "customer") {
           html += `<div class="line-msg-row is-customer"><div class="line-avatar">${escapeHtml(initial)}</div><div class="line-msg-col"><div class="line-sender-name">${escapeHtml(msg.sender)}</div><div class="line-bubble-wrap"><div class="line-bubble">${escapeHtml(msg.text)}</div><div class="line-msg-meta">${escapeHtml(shortTime)}</div></div></div></div>`;
@@ -1690,9 +1687,11 @@ const ALL_CLOSE_CODES = [...CLOSE_CODES_WON, ...CLOSE_CODES_LOST];
           state.chats = incoming;
         }
 
+        if (Array.isArray(json.closedCaseLogs)) state.closedCaseLogs = json.closedCaseLogs;
+        if (json.closedSummaryByDate && typeof json.closedSummaryByDate === "object") state.closedSummaryByDate = json.closedSummaryByDate;
         if (json.closedCases) mergeServerClosedCases(json.closedCases);
         if (json.laneOverrides) mergeServerLaneOverrides(json.laneOverrides);
-        if (typeof json.lastRowIndex === "number") state.lastRowIndex = json.lastRowIndex;
+        if (typeof json.lastRowIndex === "number" && json.lastRowIndex >= state.lastRowIndex) state.lastRowIndex = json.lastRowIndex;
         if (typeof json.chatRev === "string" && json.chatRev) state.chatRev = json.chatRev;
         if (Array.isArray(json.admins) && json.admins.length > 0) state.admins = json.admins;
         if (Array.isArray(json.allAdmins)) state.allAdmins = json.allAdmins;
@@ -1715,7 +1714,7 @@ const ALL_CLOSE_CODES = [...CLOSE_CODES_WON, ...CLOSE_CODES_LOST];
     function saveSettings() {
       const nextUrl = document.getElementById("inputWebAppUrl").value.trim(), nextSec = Math.max(2, Math.min(60, Number(document.getElementById("inputRefreshSec").value) || 2));
       if (!isValidUrl(nextUrl)) return showToast("URL ต้องขึ้นต้นด้วย https://script.google.com/ และลงท้ายด้วย /exec", "warn");
-      state.webAppUrl = nextUrl; state.refreshSec = nextSec; state.chatRev = "";
+      state.webAppUrl = nextUrl; state.refreshSec = nextSec; state.chatRev = ""; state.lastRowIndex = 1;
       localStorage.setItem("mt_webapp_url", nextUrl); localStorage.setItem("mt_refresh_sec", String(nextSec));
       closeSettings(); startPolling();
       if (authSession?.token) fetchChats(true); else fetchAdminListForLogin();
@@ -1739,10 +1738,23 @@ const ALL_CLOSE_CODES = [...CLOSE_CODES_WON, ...CLOSE_CODES_LOST];
         }
       });
       document.addEventListener("visibilitychange", () => { if (!document.hidden && authSession?.token) fetchChats(true); });
-      syncPanelToggles(); syncTvMode(); syncClosedLane(); syncSoundButton(); syncSlideControls(); syncDateFilterUi(); syncGroupCoverageButton(); syncSearchClearButton(); syncQueueModeUi();
-      renderAdminOptions(); renderAutoReplyButton(); syncAuthUi();
-      startAutoSlide(); startPolling();
-      if (authSession?.token) { fetchChats(true); sendHeartbeat(); } else { fetchAdminListForLogin(); }
+      syncPanelToggles();
+      syncTvMode();
+      syncClosedLane();
+      syncSoundButton();
+      syncQueueModeUi();
+      syncDateFilterUi();
+      syncSlideControls();
+      syncAuthUi();
+      renderAdminOptions();
+      startPolling();
+      startAutoSlide();
+      if (authSession?.token) {
+        fetchChats(true);
+        sendHeartbeat();
+      } else {
+        fetchAdminListForLogin();
+      }
     }
 
     init();
