@@ -247,6 +247,26 @@
       body.printing-coverage .kpi-grid, body.printing-coverage .admin-summary-strip, body.printing-coverage #printReportSection { display: none !important; }
       body.printing-coverage #printCoverageReport { display: flex !important; }
     }
+    .closed-log-backdrop{position:fixed;inset:0;background:rgba(2,6,23,.72);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;z-index:9999;padding:16px}
+.closed-log-backdrop.open{display:flex}
+.closed-log-modal{width:min(1040px,100%);max-height:86vh;background:#0f172a;color:#e2e8f0;border:1px solid #334155;border-radius:14px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.55)}
+.closed-log-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;border-bottom:1px solid #1e293b;background:#111827}
+.closed-log-title{font-size:16px;font-weight:700}
+.closed-log-sub{font-size:12px;color:#94a3b8;margin-top:2px}
+.closed-log-close{background:#1e293b;color:#f8fafc;border:1px solid #475569;border-radius:8px;padding:6px 12px;cursor:pointer}
+.closed-log-toolbar{display:flex;flex-wrap:wrap;gap:8px;padding:12px 18px;border-bottom:1px solid #1e293b;background:#0b1220}
+.closed-log-tab{background:#1e293b;color:#cbd5e1;border:1px solid #334155;border-radius:8px;padding:6px 12px;font-size:13px;cursor:pointer}
+.closed-log-tab.active{background:#0284c7;border-color:#38bdf8;color:#fff;font-weight:600}
+.closed-log-meta{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:12px;color:#94a3b8}
+.closed-log-body{overflow:auto;padding:0 18px 18px}
+.closed-log-table{width:100%;border-collapse:collapse;font-size:13px;margin-top:12px}
+.closed-log-table th,.closed-log-table td{padding:10px 8px;border-bottom:1px solid #1e293b;text-align:left;vertical-align:top}
+.closed-log-table th{position:sticky;top:0;background:#0f172a;color:#94a3b8;font-weight:600;z-index:1}
+.badge-outcome{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600}
+.badge-won{background:rgba(16,185,129,.18);color:#34d399;border:1px solid rgba(16,185,129,.4)}
+.badge-lost{background:rgba(244,63,94,.18);color:#fb7185;border:1px solid rgba(244,63,94,.4)}
+.badge-ended{background:rgba(148,163,184,.18);color:#cbd5e1;border:1px solid rgba(148,163,184,.35)}
+.closed-log-empty{padding:28px;text-align:center;color:#94a3b8}
   </style>
 </head>
 <body>
@@ -264,6 +284,9 @@
       <button class="btn btn-sm" id="btnToggleTvMode" type="button" onclick="toggleTvMode()">ซ่อนแถบบน</button>
       <button class="btn btn-sm auto-on" id="btnToggleSound" type="button" onclick="toggleSoundAlert()">เสียง: ON</button>
       <button class="btn btn-sm btn-primary" id="btnPrintReport" type="button" onclick="printReport()">พิมพ์รายงาน</button>
+      <button type="button" id="btnOpenClosedLogsModal" class="btn" onclick="openClosedLogsModal('won')">
+  ประวัติปิดเคส
+</button>
       <button class="btn" id="btnGroupCoverage" type="button" onclick="openGroupCoverageModal()">กลุ่ม 0/0</button>
       <button class="btn auto-off" id="btnAutoReply" type="button" onclick="toggleAutoReply()">Auto-Reply: OFF</button>
       <button class="btn active" id="btnToggleSummary" type="button" onclick="toggleAdminSummary()">ซ่อนสรุป</button>
@@ -677,6 +700,148 @@
     function getEffectiveDateYmd() {
       return state.dateMode === "all" ? "" : (state.dateMode === "date" && state.selectedDate ? state.selectedDate : getLocalTodayYmd());
     }
+    const closedLogModalState = {
+  outcome: "all",
+  lastRows: []
+};
+
+function escapeHtmlClosedLog_(v) {
+  return String(v ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function getFilteredClosedCaseLogs_() {
+  const logs = Array.isArray(state.closedCaseLogs) ? state.closedCaseLogs : [];
+  const effYmd = typeof getEffectiveDateYmd === "function" ? String(getEffectiveDateYmd() || "").trim() : "";
+  const adminFilter = String(state.adminFilter || "all").trim();
+  const search = String(state.search || "").trim().toLowerCase();
+
+  return logs
+    .filter((item) => {
+      if (!item) return false;
+      const itemDate = String(item.dateKey || "").trim() || String(item.closedAt || "").slice(0, 10);
+      if (effYmd && state.dateMode !== "all" && itemDate !== effYmd) return false;
+
+      if (adminFilter && adminFilter !== "all") {
+        const adminName = String(item.adminName || "").trim();
+        if (adminName !== adminFilter) return false;
+      }
+
+      if (closedLogModalState.outcome !== "all") {
+        const outcome = String(item.outcome || "").trim().toLowerCase();
+        if (outcome !== closedLogModalState.outcome) return false;
+      }
+
+      if (search) {
+        const hay = [
+          item.targetLabel,
+          item.targetId,
+          item.code,
+          item.adminName,
+          item.source,
+          item.outcome
+        ].join(" ").toLowerCase();
+        if (!hay.includes(search)) return false;
+      }
+      return true;
+    })
+    .sort((a, b) => String(b.closedAt || "").localeCompare(String(a.closedAt || "")));
+}
+
+function renderClosedLogsModal_() {
+  const tbody = document.getElementById("closedLogsTableBody");
+  const sub = document.getElementById("closedLogsModalSub");
+  const countLabel = document.getElementById("closedLogsCountLabel");
+  if (!tbody) return;
+
+  document.querySelectorAll("#closedLogsModal .closed-log-tab[data-outcome]").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.outcome === closedLogModalState.outcome);
+  });
+
+  const rows = getFilteredClosedCaseLogs_();
+  closedLogModalState.lastRows = rows;
+
+  const effYmd = typeof getEffectiveDateYmd === "function" ? (getEffectiveDateYmd() || "ทั้งหมด") : "ทั้งหมด";
+  const adminText = state.adminFilter && state.adminFilter !== "all" ? state.adminFilter : "แอดมินทั้งหมด";
+  if (sub) sub.textContent = `วันที่: ${effYmd} • ตัวกรอง: ${adminText}`;
+  if (countLabel) countLabel.textContent = `${rows.length} รายการ`;
+
+  if (!rows.length) {
+    tbody.innerHTML = `<tr><td colspan="6" class="closed-log-empty">ไม่พบรายการปิดเคสตามเงื่อนไขที่เลือก</td></tr>`;
+    return;
+  }
+
+  const labelMap = {
+    won: ["ขายได้", "badge-won"],
+    lost: ["ขายไม่ได้", "badge-lost"],
+    ended: ["จบการสนทนา", "badge-ended"]
+  };
+
+  tbody.innerHTML = rows.map((r) => {
+    const outcome = String(r.outcome || "").trim().toLowerCase();
+    const [badgeText, badgeClass] = labelMap[outcome] || [outcome || "-", "badge-ended"];
+    return `
+      <tr>
+        <td>${escapeHtmlClosedLog_(r.closedAt || r.dateKey || "-")}</td>
+        <td>
+          <div><strong>${escapeHtmlClosedLog_(r.targetLabel || r.targetId || "-")}</strong></div>
+          <div style="font-size:11px;color:#64748b">${escapeHtmlClosedLog_(r.targetId || "")}</div>
+        </td>
+        <td><span class="badge-outcome ${badgeClass}">${escapeHtmlClosedLog_(badgeText)}</span></td>
+        <td>${escapeHtmlClosedLog_(r.code || "-")}</td>
+        <td>${escapeHtmlClosedLog_(r.adminName || "-")}</td>
+        <td>${escapeHtmlClosedLog_(r.source || "-")}</td>
+      </tr>
+    `;
+  }).join("");
+}
+
+function openClosedLogsModal(initialOutcome = "all") {
+  closedLogModalState.outcome = initialOutcome || "all";
+  const el = document.getElementById("closedLogsModal");
+  if (!el) return;
+  renderClosedLogsModal_();
+  el.classList.add("open");
+}
+
+function closeClosedLogsModal() {
+  const el = document.getElementById("closedLogsModal");
+  if (el) el.classList.remove("open");
+}
+
+function setClosedLogsTab(outcome) {
+  closedLogModalState.outcome = outcome;
+  renderClosedLogsModal_();
+}
+
+function exportClosedLogsCsv() {
+  const rows = closedLogModalState.lastRows || [];
+  if (!rows.length) return;
+  const header = ["ClosedAt", "DateKey", "TargetId", "TargetLabel", "Outcome", "Code", "AdminName", "Source"];
+  const lines = [
+    header.join(","),
+    ...rows.map((r) => header.map((k) => {
+      const prop = k.charAt(0).toLowerCase() + k.slice(1);
+      const val = String(r[prop] ?? "").replace(/"/g, '""');
+      return `"${val}"`;
+    }).join(","))
+  ];
+  const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `closed-case-logs-${closedLogModalState.outcome}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") closeClosedLogsModal();
+});
 
     function syncClosedLane() {
       document.body.classList.toggle("closed-collapsed", state.closedCollapsed);
@@ -1759,5 +1924,43 @@
 
     init();
   </script>
+<div id="closedLogsModal" class="closed-log-backdrop" onclick="if(event.target===this)closeClosedLogsModal()">
+  <div class="closed-log-modal" role="dialog" aria-modal="true" aria-labelledby="closedLogsModalTitle">
+    <div class="closed-log-head">
+      <div>
+        <div id="closedLogsModalTitle" class="closed-log-title">ประวัติปิดเคส (ClosedCaseLogs)</div>
+        <div id="closedLogsModalSub" class="closed-log-sub"></div>
+      </div>
+      <button type="button" class="closed-log-close" onclick="closeClosedLogsModal()">ปิด (Esc)</button>
+    </div>
+
+    <div class="closed-log-toolbar">
+      <button type="button" class="closed-log-tab active" data-outcome="all" onclick="setClosedLogsTab('all')">ทั้งหมด</button>
+      <button type="button" class="closed-log-tab" data-outcome="won" onclick="setClosedLogsTab('won')">ขายได้</button>
+      <button type="button" class="closed-log-tab" data-outcome="lost" onclick="setClosedLogsTab('lost')">ขายไม่ได้</button>
+      <button type="button" class="closed-log-tab" data-outcome="ended" onclick="setClosedLogsTab('ended')">จบการสนทนา</button>
+      <div class="closed-log-meta">
+        <span id="closedLogsCountLabel">0 รายการ</span>
+        <button type="button" class="closed-log-tab" onclick="exportClosedLogsCsv()">ส่งออก CSV</button>
+      </div>
+    </div>
+
+    <div class="closed-log-body">
+      <table class="closed-log-table">
+        <thead>
+          <tr>
+            <th>เวลาปิด</th>
+            <th>กลุ่ม / ลูกค้า</th>
+            <th>ผลลัพธ์</th>
+            <th>โค้ด / ข้อความ</th>
+            <th>แอดมิน</th>
+            <th>ที่มา</th>
+          </tr>
+        </thead>
+        <tbody id="closedLogsTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
 </body>
 </html>
