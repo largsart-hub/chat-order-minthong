@@ -675,13 +675,13 @@
     };
 
     function escapeHtml(s) {
-      return String(s ?? "")
-        .replace(/&/g, "\x26amp;")
-        .replace(/</g, "\x26lt;")
-        .replace(/>/g, "\x26gt;")
-        .replace(/"/g, "\x26quot;")
-        .replace(/'/g, "\x26#39;");
-    }
+  return String(s ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
     function detectDealOutcome(text) { const r = classifyReplyText(text); return r.lane === "closed" ? r.outcome : ""; }
     function parseCaseTimeMs(timeStr) {
       if (!timeStr) return NaN;
@@ -756,6 +756,32 @@
       return [...byKey.values()].sort((a, b) => b._ts - a._ts);
     }
 
+    function getFilteredClosedCaseLogsForAll_() {
+      const targetYmd = getEffectiveDateYmd();
+      return (Array.isArray(state.closedCaseLogs) ? state.closedCaseLogs : []).filter(r => {
+        if (!r) return false;
+        const dKey = String(r.dateKey || "").trim() || String(r.closedAt || "").slice(0, 10);
+        if (targetYmd && dKey !== targetYmd) return false;
+        if (state.adminFilter !== "all" && String(r.adminName || "").trim() !== state.adminFilter) return false;
+        return true;
+      });
+    }
+
+    function getAllKpiDetailRowCount(scopedCards) {
+      const scoped = Array.isArray(scopedCards) ? scopedCards : getScopedCards();
+      return scoped.length + getFilteredClosedCaseLogsForAll_().length;
+    }
+
+    function renderKpiTotalCard_(scoped) {
+      const list = Array.isArray(scoped) ? scoped : getScopedCards();
+      const logCount = getFilteredClosedCaseLogsForAll_().length;
+      const totalRows = list.length + logCount;
+      const totalEl = document.getElementById("kpiTotal");
+      const subEl = document.getElementById("kpiTotalSub");
+      if (totalEl) totalEl.textContent = String(totalRows);
+      if (subEl) subEl.textContent = `ห้องล่าสุด ${list.length} • Log ${logCount}`;
+    }
+
     function openKpiDetail(type) {
       kpiDetailState.type = type;
       const scoped = getScopedCards();
@@ -777,7 +803,7 @@
 
         const seenTargetKeys = new Set();
         const logRows = logs
-          .sort((a, b) => String(b.closedAt || "").localeCompare(String(a.closedAt || "")))
+          .sort((a, b) => (parseCaseTimeMs(b.closedAt || "") || 0) - (parseCaseTimeMs(a.closedAt || "") || 0) || String(b.closedAt || "").localeCompare(String(a.closedAt || "")))
           .map(r => {
             const tidKey = String(r.targetId || "").trim().toLowerCase();
             if (tidKey) seenTargetKeys.add(tidKey);
@@ -814,7 +840,6 @@
 
         rows = [...logRows, ...legacyRows];
       } else if (type === "all") {
-        const targetYmd = getEffectiveDateYmd();
         const roomRows = scoped
           .slice()
           .sort((a, b) => (parseCaseTimeMs(b.replyTime || b.time) || 0) - (parseCaseTimeMs(a.replyTime || a.time) || 0))
@@ -835,15 +860,8 @@
             };
           });
 
-        const logHistoryRows = (Array.isArray(state.closedCaseLogs) ? state.closedCaseLogs : [])
-          .filter(r => {
-            if (!r) return false;
-            const dKey = String(r.dateKey || "").trim() || String(r.closedAt || "").slice(0, 10);
-            if (targetYmd && dKey !== targetYmd) return false;
-            if (state.adminFilter !== "all" && String(r.adminName || "").trim() !== state.adminFilter) return false;
-            return true;
-          })
-          .sort((a, b) => String(b.closedAt || "").localeCompare(String(a.closedAt || "")))
+        const logHistoryRows = getFilteredClosedCaseLogsForAll_()
+          .sort((a, b) => (parseCaseTimeMs(b.closedAt || "") || 0) - (parseCaseTimeMs(a.closedAt || "") || 0) || String(b.closedAt || "").localeCompare(String(a.closedAt || "")))
           .map(r => {
             const out = String(r.outcome || "").toLowerCase();
             return {
@@ -901,8 +919,8 @@
 
       kpiDetailState.rows = rows;
       document.getElementById("kpiDetailTitle").textContent = getKpiDetailMeta(type);
-      const uniqueRooms = new Set(rows.map(r => String(r.targetId || r.targetLabel || "").trim().toLowerCase()).filter(Boolean)).size;
-      document.getElementById("kpiDetailSub").textContent = `วันที่: ${getEffectiveDateYmd() || "ทั้งหมด"} • ${rows.length} เรคคอร์ด (${uniqueRooms} กลุ่ม/ห้อง)`;
+      const subPrefix = type === "all" ? `ลำดับแถวรวม ${rows.length} แถว (ห้องล่าสุด + ประวัติ Log)` : `${rows.length} เรคคอร์ด`;
+      document.getElementById("kpiDetailSub").textContent = `วันที่: ${getEffectiveDateYmd() || "ทั้งหมด"} • ${subPrefix}`;
 
       const searchEl = document.getElementById("kpiDetailSearch"); if (searchEl) searchEl.value = "";
       const repEl = document.getElementById("kpiDetailRepeatFilter"); if (repEl) repEl.value = "all";
@@ -929,14 +947,15 @@
           return formatTargetTitle(a.targetLabel, a.targetId).localeCompare(formatTargetTitle(b.targetLabel, b.targetId), "th");
         }
         if (sortMode === "repeat_desc") {
-          return (Number(b.repeatCount || 1) - Number(a.repeatCount || 1)) || String(b.time || "").localeCompare(String(a.time || ""));
+          return (Number(b.repeatCount || 1) - Number(a.repeatCount || 1)) || (parseCaseTimeMs(b.time) || 0) - (parseCaseTimeMs(a.time) || 0);
         }
         return (parseCaseTimeMs(b.time) || 0) - (parseCaseTimeMs(a.time) || 0) || String(b.time || "").localeCompare(String(a.time || ""));
       });
 
       kpiDetailState.filteredRows = rows;
       const repeatRooms = new Set(rows.filter(r => (r.repeatCount || 1) >= 2).map(r => String(r.targetId || r.targetLabel || "").trim().toLowerCase())).size;
-      document.getElementById("kpiDetailCount").textContent = `${rows.length} รายการ${repeatRooms ? ` • ซ้ำ ${repeatRooms} กลุ่ม` : ""}`;
+      const countLabel = kpiDetailState.type === "all" ? "แถว" : "รายการ";
+      document.getElementById("kpiDetailCount").textContent = `ลำดับที่ 1–${rows.length} (${rows.length} ${countLabel})${repeatRooms ? ` • มีซ้ำ ${repeatRooms} กลุ่ม` : ""}`;
 
       document.getElementById("kpiDetailTableBody").innerHTML = rows.map((r, i) => {
         const title = formatTargetTitle(r.targetLabel, r.targetId);
@@ -974,7 +993,7 @@
         if (closedLogModalState.outcome !== "all" && String(item.outcome || "").trim().toLowerCase() !== closedLogModalState.outcome) return false;
         if (search && ![item.targetLabel, item.targetId, item.code, item.adminName, item.source, item.outcome].join(" ").toLowerCase().includes(search)) return false;
         return true;
-      }).sort((a, b) => String(b.closedAt || "").localeCompare(String(a.closedAt || "")));
+      }).sort((a, b) => (parseCaseTimeMs(b.closedAt || "") || 0) - (parseCaseTimeMs(a.closedAt || "") || 0) || String(b.closedAt || "").localeCompare(String(a.closedAt || "")));
     }
     function resolveClosedLogLabel_(r) {
       const rawLabel = String((r && r.targetLabel) || "").trim(), targetId = String((r && r.targetId) || "").trim();
@@ -1495,7 +1514,7 @@
       const activePoolTotal = pendingCards.length + doneCards.length + quoteCards.length;
       const closedLogTotal = cumStats.won + cumStats.lost;
 
-      document.getElementById("kpiTotal").textContent = dateScopedCards.length;
+      renderKpiTotalCard_(dateScopedCards);
       const totalSub = document.getElementById("kpiTotalSub");
       if (totalSub) totalSub.textContent = `เปิดอยู่ ${activePoolTotal} • ปิด Log ${closedLogTotal}`;
       document.getElementById("kpiPending").textContent = pendingCards.length;
