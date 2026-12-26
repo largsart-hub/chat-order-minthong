@@ -268,6 +268,13 @@
     .badge-lost{background:rgba(244,63,94,.18);color:#fb7185;border:1px solid rgba(244,63,94,.4)}
     .badge-ended{background:rgba(148,163,184,.18);color:#cbd5e1;border:1px solid rgba(148,163,184,.35)}
     .closed-log-empty{padding:28px;text-align:center;color:#94a3b8}
+    .kpi-detail-modal { max-width: 980px; }
+.kpi-detail-toolbar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; }
+.kpi-detail-table-wrap { overflow:auto; max-height:60vh; border:1px solid var(--border); border-radius:10px; }
+.kpi-detail-table { width:100%; border-collapse:collapse; font-size:0.88rem; }
+.kpi-detail-table th, .kpi-detail-table td { padding:9px 10px; border-bottom:1px solid var(--border); text-align:left; vertical-align:top; }
+.kpi-detail-table th { position:sticky; top:0; background:var(--surface); color:var(--muted); z-index:1; }
+.kpi-detail-table tr:hover td { background:rgba(255,255,255,.04); }
   </style>
 </head>
 <body>
@@ -308,17 +315,17 @@
   <main>
     <section class="diag-box" id="diagBox"></section>
 
-    <section class="kpi-grid">
-      <button class="kpi-card active" type="button" data-kpi="all" onclick="setLaneFocus('all')"><div class="kpi-label">เคสทั้งหมด</div><div class="kpi-val" id="kpiTotal">0</div></button>
-      <button class="kpi-card" type="button" data-kpi="pending" onclick="setLaneFocus('pending')"><div class="kpi-label">มาใหม่ / รอตอบ</div><div class="kpi-val" style="color:var(--warn);" id="kpiPending">0</div></button>
-      <button class="kpi-card danger" type="button" data-kpi="overdue" onclick="setLaneFocus('overdue')"><div class="kpi-label">เกิน 5 นาที</div><div class="kpi-val" style="color:#fca5a5;" id="kpiOverdue">0</div></button>
-      <button class="kpi-card" type="button" data-kpi="done" onclick="setLaneFocus('done')"><div class="kpi-label">ตอบแล้ว/ดำเนินการ</div><div class="kpi-val" style="color:#93c5fd;" id="kpiDone">0</div></button>
-      <button class="kpi-card" type="button" data-kpi="quote" onclick="setLaneFocus('quote')"><div class="kpi-label">รอตัดสินใจ/เสนอราคา</div><div class="kpi-val" style="color:#e9d5ff;" id="kpiQuote">0</div></button>
-      <button class="kpi-card" type="button" data-deal-kpi="won" onclick="toggleDealKpi('won')"><div class="kpi-label">ขายได้</div><div class="kpi-val" style="color:#34d399;" id="kpiWon">0</div><div class="kpi-sub" id="kpiWonSub"></div></button>
-      <button class="kpi-card" type="button" data-deal-kpi="lost" onclick="toggleDealKpi('lost')"><div class="kpi-label">ขายไม่ได้</div><div class="kpi-val" style="color:#fb7185;" id="kpiLost">0</div><div class="kpi-sub" id="kpiLostSub"></div></button>
-      <button class="kpi-card" type="button" id="kpiTodayGroupsCard" onclick="filterTodaySource('group')"><div class="kpi-label">กลุ่มทักวันนี้</div><div class="kpi-val" style="color:#38bdf8;" id="kpiTodayGroups">0</div><div class="kpi-sub">ไม่ซ้ำกลุ่ม</div></button>
-      <button class="kpi-card" type="button" id="kpiTodayDmCard" onclick="filterTodaySource('dm')"><div class="kpi-label">1:1 ทักวันนี้</div><div class="kpi-val" style="color:#fbbf24;" id="kpiTodayDm">0</div><div class="kpi-sub">ไม่ซ้ำคน</div></button>
-    </section>
+   <section class="kpi-grid">
+  <button class="kpi-card active" type="button" data-kpi="all" onclick="openKpiDetail('all')"><div class="kpi-label">เคสทั้งหมด</div><div class="kpi-val" id="kpiTotal">0</div></button>
+  <button class="kpi-card" type="button" data-kpi="pending" onclick="openKpiDetail('pending')"><div class="kpi-label">มาใหม่ / รอตอบ</div><div class="kpi-val" style="color:var(--warn);" id="kpiPending">0</div></button>
+  <button class="kpi-card danger" type="button" data-kpi="overdue" onclick="openKpiDetail('overdue')"><div class="kpi-label">เกิน 5 นาที</div><div class="kpi-val" style="color:#fca5a5;" id="kpiOverdue">0</div></button>
+  <button class="kpi-card" type="button" data-kpi="done" onclick="openKpiDetail('done')"><div class="kpi-label">ตอบแล้ว/ดำเนินการ</div><div class="kpi-val" style="color:#93c5fd;" id="kpiDone">0</div></button>
+  <button class="kpi-card" type="button" data-kpi="quote" onclick="openKpiDetail('quote')"><div class="kpi-label">รอตัดสินใจ/เสนอราคา</div><div class="kpi-val" style="color:#e9d5ff;" id="kpiQuote">0</div></button>
+  <button class="kpi-card" type="button" data-deal-kpi="won" onclick="openKpiDetail('won')"><div class="kpi-label">ขายได้</div><div class="kpi-val" style="color:#34d399;" id="kpiWon">0</div><div class="kpi-sub" id="kpiWonSub"></div></button>
+  <button class="kpi-card" type="button" data-deal-kpi="lost" onclick="openKpiDetail('lost')"><div class="kpi-label">ขายไม่ได้</div><div class="kpi-val" style="color:#fb7185;" id="kpiLost">0</div><div class="kpi-sub" id="kpiLostSub"></div></button>
+  <button class="kpi-card" type="button" id="kpiTodayGroupsCard" onclick="openKpiDetail('today_groups')"><div class="kpi-label">กลุ่มทักวันนี้</div><div class="kpi-val" style="color:#38bdf8;" id="kpiTodayGroups">0</div><div class="kpi-sub">ไม่ซ้ำกลุ่ม</div></button>
+  <button class="kpi-card" type="button" id="kpiTodayDmCard" onclick="openKpiDetail('today_dm')"><div class="kpi-label">1:1 ทักวันนี้</div><div class="kpi-val" style="color:#fbbf24;" id="kpiTodayDm">0</div><div class="kpi-sub">ไม่ซ้ำคน</div></button>
+</section>
 
     <section class="admin-summary-strip" id="adminSummaryStrip">
       <div class="strip-head">
@@ -717,24 +724,29 @@
     }
 
     function updateTodayInboundKpis(rows) {
-      const targetYmd = getEffectiveDateYmd() || getLocalTodayYmd();
-      const groupIds = new Set();
-      const dmIds = new Set();
+  const targetYmd = getEffectiveDateYmd() || getLocalTodayYmd();
+  const groupIds = new Set();
+  const dmIds = new Set();
 
-      (Array.isArray(rows) ? rows : []).forEach(r => {
-        if (!r || !String(r.customerMsg || "").trim()) return;
-        if (extractDateYmd(r.time || r.dateKey) !== targetYmd) return;
-        const key = String(r.targetId || r.targetLabel || "").trim().toLowerCase();
-        if (!key) return;
-        if (isGroupChatRow(r)) groupIds.add(key);
-        else dmIds.add(key);
-      });
-
-      const gEl = document.getElementById("kpiTodayGroups");
-      const dEl = document.getElementById("kpiTodayDm");
-      if (gEl) gEl.textContent = String(groupIds.size);
-      if (dEl) dEl.textContent = String(dmIds.size);
+  (Array.isArray(rows) ? rows : []).forEach(r => {
+    if (!r || !String(r.customerMsg || "").trim()) return;
+    const rowYmd = extractDateYmd(r.time) || String(r.dateKey || "").trim();
+    if (rowYmd !== targetYmd) return;
+    if (state.adminFilter !== "all") {
+      const owner = r.repliedBy || r.assignedAdmin || "";
+      if (owner !== state.adminFilter) return;
     }
+    const key = String(r.targetId || r.targetLabel || "").trim().toLowerCase();
+    if (!key) return;
+    if (isGroupChatRow(r)) groupIds.add(key);
+    else dmIds.add(key);
+  });
+
+  const gEl = document.getElementById("kpiTodayGroups");
+  const dEl = document.getElementById("kpiTodayDm");
+  if (gEl) gEl.textContent = String(groupIds.size);
+  if (dEl) dEl.textContent = String(dmIds.size);
+}
 
     function filterTodaySource(sourceType) {
       if (state.dateMode === "all") {
@@ -743,6 +755,147 @@
       }
       setScope(sourceType === "group" ? "group" : "dm");
     }
+    const kpiDetailState = { type: "all", rows: [], filteredRows: [] };
+
+function getKpiDetailMeta(type) {
+  const map = {
+    all: "เคสทั้งหมด",
+    pending: "มาใหม่ / รอตอบ",
+    overdue: "เกิน 5 นาที",
+    done: "ตอบแล้ว / กำลังดำเนินการ",
+    quote: "รอตัดสินใจ / เสนอราคา",
+    won: "ขายได้",
+    lost: "ขายไม่ได้",
+    today_groups: "กลุ่มทักวันนี้ (ไม่ซ้ำกลุ่ม)",
+    today_dm: "1:1 ทักวันนี้ (ไม่ซ้ำคน)"
+  };
+  return map[type] || "รายละเอียด KPI";
+}
+
+function buildInboundRowsByType(sourceType) {
+  const targetYmd = getEffectiveDateYmd() || getLocalTodayYmd();
+  const byKey = new Map();
+
+  (Array.isArray(state.chats) ? state.chats : []).forEach(r => {
+    if (!r || !String(r.customerMsg || "").trim()) return;
+    if (extractDateYmd(r.time || r.dateKey) !== targetYmd) return;
+    const isGroup = isGroupChatRow(r);
+    if ((sourceType === "group" && !isGroup) || (sourceType === "dm" && isGroup)) return;
+
+    const key = String(r.targetId || r.targetLabel || "").trim().toLowerCase();
+    if (!key) return;
+    const ts = parseCaseTimeMs(r.time) || 0;
+    const prev = byKey.get(key);
+    if (!prev || ts >= prev._ts) {
+      byKey.set(key, {
+        groupKey: "ROOM_" + String(r.targetId || "").trim(),
+        targetId: r.targetId || "",
+        targetLabel: r.targetLabel || "",
+        status: r.status || "รอตอบ",
+        owner: r.repliedBy || r.assignedAdmin || "-",
+        time: r.time || "",
+        text: r.customerMsg || "",
+        _ts: ts
+      });
+    }
+  });
+
+  return [...byKey.values()].sort((a, b) => b._ts - a._ts);
+}
+
+function openKpiDetail(type) {
+  kpiDetailState.type = type;
+  const scoped = getScopedCards();
+  let rows = [];
+
+  if (type === "today_groups") {
+    rows = buildInboundRowsByType("group");
+  } else if (type === "today_dm") {
+    rows = buildInboundRowsByType("dm");
+  } else {
+    let cards = scoped;
+    if (type === "pending") cards = scoped.filter(c => c.lane === "pending");
+    else if (type === "overdue") cards = scoped.filter(c => c.lane === "pending" && getCardColorState(c).isOverdue);
+    else if (type === "done") cards = scoped.filter(c => c.lane === "done");
+    else if (type === "quote") cards = scoped.filter(c => c.lane === "quote");
+    else if (type === "won") cards = scoped.filter(c => c.dealOutcome === "won");
+    else if (type === "lost") cards = scoped.filter(c => c.dealOutcome === "lost");
+
+    rows = cards
+      .slice()
+      .sort((a, b) => (parseCaseTimeMs(b.replyTime || b.time) || 0) - (parseCaseTimeMs(a.replyTime || a.time) || 0))
+      .map(c => {
+        const color = getCardColorState(c);
+        const lastMsg = c.messages?.[c.messages.length - 1]?.text || c.replyMsg || "";
+        return {
+          groupKey: c.groupKey,
+          targetId: c.targetId || "",
+          targetLabel: c.targetLabel || "",
+          status: color.label,
+          badgeCls: color.badgeCls,
+          owner: c.lane === "pending" ? (c.assignedAdmin || "-") : (c.repliedBy || c.assignedAdmin || "-"),
+          time: c.replyTime || c.time || "",
+          text: lastMsg
+        };
+      });
+  }
+
+  kpiDetailState.rows = rows;
+  document.getElementById("kpiDetailTitle").textContent = getKpiDetailMeta(type);
+  document.getElementById("kpiDetailSub").textContent = `วันที่: ${getEffectiveDateYmd() || "ทั้งหมด"} • ทั้งหมด ${rows.length} รายการ`;
+  const searchEl = document.getElementById("kpiDetailSearch");
+  if (searchEl) searchEl.value = "";
+  renderKpiDetailTable();
+  document.getElementById("kpiDetailModal").classList.add("open");
+}
+
+function closeKpiDetailModal() {
+  document.getElementById("kpiDetailModal").classList.remove("open");
+}
+
+function renderKpiDetailTable() {
+  const q = String(document.getElementById("kpiDetailSearch")?.value || "").trim().toLowerCase();
+  const rows = kpiDetailState.rows.filter(r => {
+    if (!q) return true;
+    return [r.targetLabel, r.targetId, r.status, r.owner, r.text].join(" ").toLowerCase().includes(q);
+  });
+  kpiDetailState.filteredRows = rows;
+  document.getElementById("kpiDetailCount").textContent = `${rows.length} รายการ`;
+
+  const tbody = document.getElementById("kpiDetailTableBody");
+  tbody.innerHTML = rows.map((r, i) => `
+    <tr>
+      <td>${i + 1}</td>
+      <td>
+        <strong>${escapeHtml(formatTargetTitle(r.targetLabel, r.targetId))}</strong>
+        <div class="row-time">${escapeHtml(r.targetId || "")}</div>
+      </td>
+      <td><span class="badge ${escapeHtml(r.badgeCls || "ok")}">${escapeHtml(r.status)}</span></td>
+      <td>${escapeHtml(r.owner || "-")}</td>
+      <td class="row-time">${escapeHtml(formatShortTime(r.time))}</td>
+      <td>${escapeHtml(r.text || "-")}</td>
+      <td><button class="btn btn-sm" type="button" onclick="closeKpiDetailModal(); openCaseModal('${escapeHtml(r.groupKey)}')">ดูแชต</button></td>
+    </tr>
+  `).join("") || `<tr><td colspan="7" class="row-time" style="text-align:center; padding:20px;">ไม่พบรายการ</td></tr>`;
+}
+
+function exportKpiDetailCsv() {
+  const rows = kpiDetailState.filteredRows || [];
+  if (!rows.length) return;
+  const header = ["TargetId", "TargetLabel", "Status", "Owner", "Time", "LastMessage"];
+  const lines = [
+    header.join(","),
+    ...rows.map(r => [r.targetId, formatTargetTitle(r.targetLabel, r.targetId), r.status, r.owner, r.time, r.text]
+      .map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(","))
+  ];
+  const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `kpi-${kpiDetailState.type}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
 
     const closedLogModalState = { outcome: "all", lastRows: [] };
 
@@ -1312,7 +1465,14 @@
         ? { lane: "pending", badgeCls: "danger", label: `เกิน 5 นาที (${elapsedMin}น.)`, isOverdue: true, isDoneOverdue: false }
         : { lane: "pending", badgeCls: "warn", label: elapsedMin > 0 ? `มาใหม่ (${elapsedMin}น.)` : "มาใหม่", isOverdue: false, isDoneOverdue: false };
     }
-    function getDateFilteredCards(allCards) { const ymd = getEffectiveDateYmd(); return !ymd ? allCards : allCards.filter(card => extractDateYmd(card.time) === ymd); }
+    function getDateFilteredCards(allCards) {
+  const ymd = getEffectiveDateYmd();
+  if (!ymd) return allCards;
+  return allCards.filter(card => {
+    if (extractDateYmd(card.time) === ymd) return true;
+    return (card.messages || []).some(m => extractDateYmd(m.time) === ymd);
+  });
+}
 
     function setLaneFocus(lane) { state.laneFocus = lane; state.lanePages = { pending: 0, done: 0, quote: 0, closed: 0 }; renderAll(); }
     function setScope(scope) { state.scope = scope; state.lanePages = { pending: 0, done: 0, quote: 0, closed: 0 }; renderAll(); }
@@ -2009,5 +2169,41 @@
       </div>
     </div>
   </div>
+  <div class="modal-backdrop" id="kpiDetailModal" onclick="if(event.target===this) closeKpiDetailModal()">
+  <div class="modal kpi-detail-modal" role="dialog" aria-modal="true">
+    <div class="modal-header">
+      <div>
+        <h2 id="kpiDetailTitle">รายละเอียด KPI</h2>
+        <div class="row-time" id="kpiDetailSub">-</div>
+      </div>
+      <div style="display:flex; gap:6px; align-items:center;">
+        <button class="btn btn-sm" type="button" onclick="exportKpiDetailCsv()">ส่งออก CSV</button>
+        <button class="modal-close" type="button" onclick="closeKpiDetailModal()">×</button>
+      </div>
+    </div>
+
+    <div class="kpi-detail-toolbar">
+      <input type="text" id="kpiDetailSearch" placeholder="ค้นหาในรายการนี้..." oninput="renderKpiDetailTable()" style="width:260px;" />
+      <span class="badge ok" id="kpiDetailCount">0 รายการ</span>
+    </div>
+
+    <div class="kpi-detail-table-wrap">
+      <table class="kpi-detail-table">
+        <thead>
+          <tr>
+            <th style="width:40px;">#</th>
+            <th style="width:220px;">กลุ่ม / ลูกค้า</th>
+            <th style="width:120px;">สถานะ</th>
+            <th style="width:120px;">คิว / ผู้ตอบ</th>
+            <th style="width:90px;">เวลา</th>
+            <th>ข้อความล่าสุด</th>
+            <th style="width:90px;">แชต</th>
+          </tr>
+        </thead>
+        <tbody id="kpiDetailTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
 </body>
 </html>
