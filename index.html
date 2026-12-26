@@ -275,6 +275,37 @@
 .kpi-detail-table th, .kpi-detail-table td { padding:9px 10px; border-bottom:1px solid var(--border); text-align:left; vertical-align:top; }
 .kpi-detail-table th { position:sticky; top:0; background:var(--surface); color:var(--muted); z-index:1; }
 .kpi-detail-table tr:hover td { background:rgba(255,255,255,.04); }
+@media print {
+  body.printing-modal > * { display: none !important; }
+  body.printing-modal #printModalHost {
+    display: block !important;
+    position: static !important;
+    background: #fff !important;
+    color: #0f172a !important;
+    padding: 0 !important;
+  }
+  #printModalHost .print-modal-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    border-bottom: 2px solid #0f172a;
+    padding-bottom: 6px;
+    margin-bottom: 10px;
+  }
+  #printModalHost table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+  }
+  #printModalHost th, #printModalHost td {
+    border: 1px solid #cbd5e1;
+    padding: 6px 8px;
+    text-align: left;
+    vertical-align: top;
+    color: #0f172a;
+  }
+  #printModalHost th { background: #f1f5f9; font-weight: 700; }
+}
   </style>
 </head>
 <body>
@@ -316,6 +347,8 @@
     <section class="diag-box" id="diagBox"></section>
 
    <section class="kpi-grid">
+  <button class="kpi-card" type="button" id="kpiTodayGroupsCard" onclick="openKpiDetail('today_groups')"><div class="kpi-label">กลุ่มทักวันนี้</div><div class="kpi-val" style="color:#38bdf8;" id="kpiTodayGroups">0</div><div class="kpi-sub">ไม่ซ้ำกลุ่ม</div></button>
+  <button class="kpi-card" type="button" id="kpiTodayDmCard" onclick="openKpiDetail('today_dm')"><div class="kpi-label">Line OA</div><div class="kpi-val" style="color:#fbbf24;" id="kpiTodayDm">0</div><div class="kpi-sub">ไม่ซ้ำคน</div></button>
   <button class="kpi-card active" type="button" data-kpi="all" onclick="openKpiDetail('all')"><div class="kpi-label">เคสทั้งหมด</div><div class="kpi-val" id="kpiTotal">0</div></button>
   <button class="kpi-card" type="button" data-kpi="pending" onclick="openKpiDetail('pending')"><div class="kpi-label">มาใหม่ / รอตอบ</div><div class="kpi-val" style="color:var(--warn);" id="kpiPending">0</div></button>
   <button class="kpi-card danger" type="button" data-kpi="overdue" onclick="openKpiDetail('overdue')"><div class="kpi-label">เกิน 5 นาที</div><div class="kpi-val" style="color:#fca5a5;" id="kpiOverdue">0</div></button>
@@ -323,14 +356,12 @@
   <button class="kpi-card" type="button" data-kpi="quote" onclick="openKpiDetail('quote')"><div class="kpi-label">รอตัดสินใจ/เสนอราคา</div><div class="kpi-val" style="color:#e9d5ff;" id="kpiQuote">0</div></button>
   <button class="kpi-card" type="button" data-deal-kpi="won" onclick="openKpiDetail('won')"><div class="kpi-label">ขายได้</div><div class="kpi-val" style="color:#34d399;" id="kpiWon">0</div><div class="kpi-sub" id="kpiWonSub"></div></button>
   <button class="kpi-card" type="button" data-deal-kpi="lost" onclick="openKpiDetail('lost')"><div class="kpi-label">ขายไม่ได้</div><div class="kpi-val" style="color:#fb7185;" id="kpiLost">0</div><div class="kpi-sub" id="kpiLostSub"></div></button>
-  <button class="kpi-card" type="button" id="kpiTodayGroupsCard" onclick="openKpiDetail('today_groups')"><div class="kpi-label">กลุ่มทักวันนี้</div><div class="kpi-val" style="color:#38bdf8;" id="kpiTodayGroups">0</div><div class="kpi-sub">ไม่ซ้ำกลุ่ม</div></button>
-  <button class="kpi-card" type="button" id="kpiTodayDmCard" onclick="openKpiDetail('today_dm')"><div class="kpi-label">1:1 ทักวันนี้</div><div class="kpi-val" style="color:#fbbf24;" id="kpiTodayDm">0</div><div class="kpi-sub">ไม่ซ้ำคน</div></button>
 </section>
 
     <section class="admin-summary-strip" id="adminSummaryStrip">
       <div class="strip-head">
         <h2>สรุปรายแอดมิน (คลิกเพื่อกรองคิว)</h2>
-        <span class="badge closed" id="channelBadge">กลุ่ม 0 • 1:1 0</span>
+        <span class="badge closed" id="channelBadge">กลุ่ม 0 • Line OA 0</span>
       </div>
       <table class="summary-table">
         <thead><tr><th>แอดมิน</th><th>ถืออยู่</th><th>ดำเนินการ/เสนอราคา</th><th>ปิดเคส</th></tr></thead>
@@ -371,7 +402,7 @@
       <div class="filter-group">
         <button class="btn btn-sm" type="button" data-scope="all" onclick="setScope('all')">ทุกช่องทาง</button>
         <button class="btn btn-sm" type="button" data-scope="group" onclick="setScope('group')">กลุ่ม</button>
-        <button class="btn btn-sm" type="button" data-scope="dm" onclick="setScope('dm')">1:1</button>
+        <button class="btn btn-sm" type="button" data-scope="dm" onclick="setScope('dm')">Line OA</button>
         <select id="dealFilterSelect" onchange="setDealFilter(this.value)">
           <option value="all">ผลปิดเคส: ทั้งหมด</option>
           <option value="won">ขายได้ (ขอบคุณ, จัดส่งให้)</option>
@@ -486,7 +517,13 @@
 
   <div class="modal-backdrop" id="caseModal" onclick="if(event.target===this) closeCaseModal()">
     <div class="modal">
-      <div class="modal-header"><h2 id="caseModalTitle">รายละเอียดเคส</h2><button class="modal-close" type="button" onclick="closeCaseModal()">×</button></div>
+      <div class="modal-header">
+        <h2 id="caseModalTitle">รายละเอียดเคส</h2>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <button class="btn btn-sm" type="button" onclick="printCaseModalReport()">พิมพ์เคสนี้</button>
+          <button class="modal-close" type="button" onclick="closeCaseModal()">×</button>
+        </div>
+      </div>
       <div id="caseModalBody" style="display:flex; flex-direction:column; gap:10px;"></div>
     </div>
   </div>
@@ -724,14 +761,14 @@
     }
 
     function updateTodayInboundKpis(rows) {
-  const targetYmd = getEffectiveDateYmd() || getLocalTodayYmd();
+  const targetYmd = getEffectiveDateYmd();
   const groupIds = new Set();
   const dmIds = new Set();
 
   (Array.isArray(rows) ? rows : []).forEach(r => {
     if (!r || !String(r.customerMsg || "").trim()) return;
     const rowYmd = extractDateYmd(r.time) || String(r.dateKey || "").trim();
-    if (rowYmd !== targetYmd) return;
+    if (targetYmd && rowYmd !== targetYmd) return;
     if (state.adminFilter !== "all") {
       const owner = r.repliedBy || r.assignedAdmin || "";
       if (owner !== state.adminFilter) return;
@@ -758,27 +795,28 @@
     const kpiDetailState = { type: "all", rows: [], filteredRows: [] };
 
 function getKpiDetailMeta(type) {
-  const map = {
-    all: "เคสทั้งหมด",
-    pending: "มาใหม่ / รอตอบ",
-    overdue: "เกิน 5 นาที",
-    done: "ตอบแล้ว / กำลังดำเนินการ",
-    quote: "รอตัดสินใจ / เสนอราคา",
-    won: "ขายได้",
-    lost: "ขายไม่ได้",
-    today_groups: "กลุ่มทักวันนี้ (ไม่ซ้ำกลุ่ม)",
-    today_dm: "1:1 ทักวันนี้ (ไม่ซ้ำคน)"
-  };
-  return map[type] || "รายละเอียด KPI";
-}
+      const isAll = state?.dateMode === "all";
+      const map = {
+        all: "เคสทั้งหมด",
+        pending: "มาใหม่ / รอตอบ",
+        overdue: "เกิน 5 นาที",
+        done: "ตอบแล้ว / กำลังดำเนินการ",
+        quote: "รอตัดสินใจ / เสนอราคา",
+        won: "ขายได้",
+        lost: "ขายไม่ได้",
+        today_groups: isAll ? "กลุ่มทักทั้งหมด (ไม่ซ้ำกลุ่ม)" : "กลุ่มทักวันนี้ (ไม่ซ้ำกลุ่ม)",
+        today_dm: isAll ? "Line OA ทั้งหมด (ไม่ซ้ำคน)" : "Line OA (ไม่ซ้ำคน)"
+      };
+      return map[type] || "รายละเอียด KPI";
+    }
 
 function buildInboundRowsByType(sourceType) {
-  const targetYmd = getEffectiveDateYmd() || getLocalTodayYmd();
+  const targetYmd = getEffectiveDateYmd();
   const byKey = new Map();
 
   (Array.isArray(state.chats) ? state.chats : []).forEach(r => {
     if (!r || !String(r.customerMsg || "").trim()) return;
-    if (extractDateYmd(r.time || r.dateKey) !== targetYmd) return;
+    if (targetYmd && extractDateYmd(r.time || r.dateKey) !== targetYmd) return;
     const isGroup = isGroupChatRow(r);
     if ((sourceType === "group" && !isGroup) || (sourceType === "dm" && isGroup)) return;
 
@@ -1302,7 +1340,7 @@ function exportKpiDetailCsv() {
     }
 
     function buildFilterSummaryText() {
-      const scopeMap = { all: "ทุกช่องทาง", group: "กลุ่ม", dm: "1:1" }, dealMap = { all: "ทั้งหมด", won: "ขายได้", lost: "ขายไม่ได้", quote: "รอตัดสินใจ/เสนอราคา", ended: "จบการสนทนา" }, laneMap = { all: "ทุกเลน", pending: "มาใหม่/เกิน 5 นาที", overdue: "เกิน 5 นาที", done: "ตอบแล้ว/กำลังดำเนินการ", quote: "รอการตัดสินใจ/เสนอราคา", closed: "ปิดเคส" };
+      const scopeMap = { all: "ทุกช่องทาง", group: "กลุ่ม", dm: "Line OA" }, dealMap = { all: "ทั้งหมด", won: "ขายได้", lost: "ขายไม่ได้", quote: "รอตัดสินใจ/เสนอราคา", ended: "จบการสนทนา" }, laneMap = { all: "ทุกเลน", pending: "มาใหม่/เกิน 5 นาที", overdue: "เกิน 5 นาที", done: "ตอบแล้ว/กำลังดำเนินการ", quote: "รอการตัดสินใจ/เสนอราคา", closed: "ปิดเคส" };
       const dateText = state.dateMode === "all" ? "ทุกวันที่" : (state.dateMode === "date" ? state.selectedDate : `วันนี้ (${getLocalTodayYmd()})`);
       return [`วันที่: ${dateText}`, `ช่องทาง: ${scopeMap[state.scope] || "ทั้งหมด"}`, `เลน: ${laneMap[state.laneFocus] || "ทั้งหมด"}`, `ผลปิดเคส: ${dealMap[state.dealFilter] || "ทั้งหมด"}`, `แอดมิน: ${state.adminFilter === "all" ? "ทั้งหมด" : state.adminFilter}`, ...(state.search ? [`คำค้นหา: "${state.search}"`] : [])].join(" | ");
     }
@@ -1690,7 +1728,7 @@ function exportKpiDetailCsv() {
       document.querySelectorAll("[data-scope]").forEach(el => el.classList.toggle("active", el.dataset.scope === state.scope));
 
       const groupCount = dateScopedCards.filter(isGroupTarget).length;
-      document.getElementById("channelBadge").textContent = `กลุ่ม ${groupCount} • 1:1 ${dateScopedCards.length - groupCount}`;
+      document.getElementById("channelBadge").textContent = `กลุ่ม ${groupCount} • Line OA ${dateScopedCards.length - groupCount}`;
 
       const adminNames = [...new Set([...(state.allAdmins || []).map(a => a.name), ...state.admins, ...dateScopedCards.map(c => c.assignedAdmin).filter(Boolean), ...dateScopedCards.map(c => c.repliedBy).filter(Boolean)])];
       document.getElementById("adminTableBody").innerHTML = adminNames.map(name => {
@@ -2128,9 +2166,105 @@ function exportKpiDetailCsv() {
         fetchAdminListForLogin();
       }
     }
+function printHtmlSnapshot_(title, subtitle, bodyHtml) {
+      const host = document.getElementById("printModalHost");
+      if (!host) return window.print();
+      const who = authSession?.adminName || state.selectedAdmin || "-";
+      host.innerHTML = `
+        <div class="print-modal-head">
+          <div>
+            <h2 style="font-size:1.15rem; font-weight:700;">${escapeHtml(title)}</h2>
+            <div style="font-size:0.85rem; color:#334155;">${escapeHtml(subtitle || "")}</div>
+          </div>
+          <div style="font-size:0.82rem; color:#334155; text-align:right;">
+            บริษัท มีนทองซัพพลายส์ จำกัด<br>
+            พิมพ์เมื่อ: ${escapeHtml(new Date().toLocaleString("th-TH"))} | ผู้พิมพ์: ${escapeHtml(who)}
+          </div>
+        </div>
+        ${bodyHtml}
+      `;
+      document.body.classList.add("printing-modal");
+      const cleanup = () => {
+        document.body.classList.remove("printing-modal");
+        window.removeEventListener("afterprint", cleanup);
+      };
+      window.addEventListener("afterprint", cleanup);
+      window.print();
+      setTimeout(cleanup, 1200);
+    }
 
+    function printKpiDetailReport() {
+      const title = document.getElementById("kpiDetailTitle")?.textContent || "รายละเอียด KPI";
+      const sub = document.getElementById("kpiDetailSub")?.textContent || "";
+      const rows = kpiDetailState.filteredRows || [];
+      const tbody = rows.map((r, i) => `
+        <tr>
+          <td>${i + 1}</td>
+          <td><strong>${escapeHtml(formatTargetTitle(r.targetLabel, r.targetId))}</strong><br><span style="font-size:11px;color:#64748b;">${escapeHtml(r.targetId || "")}</span></td>
+          <td>${escapeHtml(r.status || "-")}</td>
+          <td>${escapeHtml(r.owner || "-")}</td>
+          <td>${escapeHtml(formatShortTime(r.time))}</td>
+          <td>${escapeHtml(r.text || "-")}</td>
+        </tr>
+      `).join("") || `<tr><td colspan="6">ไม่มีรายการ</td></tr>`;
+
+      printHtmlSnapshot_(
+        `รายงาน ${title}`,
+        sub,
+        `<table><thead><tr><th>#</th><th>กลุ่ม / ลูกค้า</th><th>สถานะ</th><th>คิว / ผู้ตอบ</th><th>เวลา</th><th>ข้อความล่าสุด</th></tr></thead><tbody>${tbody}</tbody></table>`
+      );
+    }
+
+    function printClosedLogsReport() {
+      const sub = document.getElementById("closedLogsModalSub")?.textContent || "";
+      const rows = closedLogModalState.lastRows || [];
+      const outcomeLabel = { won: "ขายได้", lost: "ขายไม่ได้", ended: "จบการสนทนา" };
+      const tbody = rows.map((r, i) => {
+        const out = String(r.outcome || "").toLowerCase();
+        return `
+          <tr>
+            <td>${i + 1}</td>
+            <td>${escapeHtml(r.closedAt || r.dateKey || "-")}</td>
+            <td><strong>${escapeHtml(resolveClosedLogLabel_(r))}</strong><br><span style="font-size:11px;color:#64748b;">${escapeHtml(r.targetId || "")}</span></td>
+            <td>${escapeHtml(outcomeLabel[out] || out || "-")}</td>
+            <td>${escapeHtml(r.code || "-")}</td>
+            <td>${escapeHtml(r.adminName || "-")}</td>
+            <td>${escapeHtml(r.source || "-")}</td>
+          </tr>
+        `;
+      }).join("") || `<tr><td colspan="7">ไม่มีรายการ</td></tr>`;
+
+      printHtmlSnapshot_(
+        `รายงานประวัติปิดเคส (${closedLogModalState.outcome || "all"})`,
+        sub,
+        `<table><thead><tr><th>#</th><th>เวลาปิด</th><th>กลุ่ม / ลูกค้า</th><th>ผลลัพธ์</th><th>โค้ด / ข้อความ</th><th>แอดมิน</th><th>ที่มา</th></tr></thead><tbody>${tbody}</tbody></table>`
+      );
+    }
+
+    function printCaseModalReport() {
+      const card = buildCards(state.chats).find(c => c.groupKey === state.activeCaseKey);
+      if (!card) return printReport();
+      const title = `บันทึกการสนทนา — ${formatTargetTitle(card.targetLabel, card.targetId)}`;
+      const sub = `ID: ${card.targetId || "-"} | คิว: ${card.assignedAdmin || "-"} | ผู้ตอบล่าสุด: ${card.repliedBy || "-"}`;
+      const rows = (card.messages || []).map((m, i) => `
+        <tr>
+          <td>${i + 1}</td>
+          <td>${escapeHtml(m.time || "-")}</td>
+          <td>${escapeHtml(m.text || "-")}</td>
+          <td>${escapeHtml(m.replyMsg || "-")}</td>
+          <td>${escapeHtml(m.repliedBy || "-")}</td>
+        </tr>
+      `).join("") || `<tr><td colspan="5">ไม่มีข้อความ</td></tr>`;
+
+      printHtmlSnapshot_(
+        title,
+        sub,
+        `<table><thead><tr><th>#</th><th>เวลา</th><th>ข้อความลูกค้า</th><th>คำตอบแอดมิน</th><th>ผู้ตอบ</th></tr></thead><tbody>${rows}</tbody></table>`
+      );
+    }
     init();
   </script>
+  <div id="printModalHost" style="display:none;"></div>
   <div id="closedLogsModal" class="closed-log-backdrop" onclick="if(event.target===this)closeClosedLogsModal()">
     <div class="closed-log-modal" role="dialog" aria-modal="true" aria-labelledby="closedLogsModalTitle">
       <div class="closed-log-head">
@@ -2147,9 +2281,10 @@ function exportKpiDetailCsv() {
         <button type="button" class="closed-log-tab" data-outcome="lost" onclick="setClosedLogsTab('lost')">ขายไม่ได้</button>
         <button type="button" class="closed-log-tab" data-outcome="ended" onclick="setClosedLogsTab('ended')">จบการสนทนา</button>
         <div class="closed-log-meta">
-          <span id="closedLogsCountLabel">0 รายการ</span>
-          <button type="button" class="closed-log-tab" onclick="exportClosedLogsCsv()">ส่งออก CSV</button>
-        </div>
+  <span id="closedLogsCountLabel">0 รายการ</span>
+  <button type="button" class="closed-log-tab" onclick="exportClosedLogsCsv()">ส่งออก CSV</button>
+  <button type="button" class="closed-log-tab" onclick="printClosedLogsReport()">พิมพ์รายงาน</button>
+</div>
       </div>
 
       <div class="closed-log-body">
@@ -2177,9 +2312,10 @@ function exportKpiDetailCsv() {
         <div class="row-time" id="kpiDetailSub">-</div>
       </div>
       <div style="display:flex; gap:6px; align-items:center;">
-        <button class="btn btn-sm" type="button" onclick="exportKpiDetailCsv()">ส่งออก CSV</button>
-        <button class="modal-close" type="button" onclick="closeKpiDetailModal()">×</button>
-      </div>
+  <button class="btn btn-sm" type="button" onclick="exportKpiDetailCsv()">ส่งออก CSV</button>
+  <button class="btn btn-sm btn-primary" type="button" onclick="printKpiDetailReport()">พิมพ์รายงาน</button>
+  <button class="modal-close" type="button" onclick="closeKpiDetailModal()">×</button>
+</div>
     </div>
 
     <div class="kpi-detail-toolbar">
